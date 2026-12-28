@@ -30,7 +30,7 @@ class Session {
     switch (m.t) {
       case 'hi': this.hello = 1; if (!this.isHost) this.n = Math.min(this.n, m.k | 0); if (Array.isArray(m.s) && !(this.score[0] + this.score[1])) this.score = [m.s[1] | 0, m.s[0] | 0]; if (this.rb && !m.m && this.app.match && !this.app.match.over && this.live) { this.lost(this.app.match, 'Bạn kia vừa vào lại phòng'); } if (m.v !== VER || m.h !== this.fp) this.diff = 1; this.you.name = String(m.n || '').slice(0, 16); break;
       case 'me': { const c = m.c | 0; this.you.c = c >= -2 && c < NCH ? c : 0; this.you.ready = m.r ? 1 : 0; this.you.name = String(m.n || '').slice(0, 16); break; }
-      case 'cfg': if (!this.isHost) this.cfg = { stage: clamp(m.stage | 0, -1, 4), live: m.live ? 1 : 0, wins: clamp(m.wins | 0, 1, 3) }; break;
+      case 'cfg': if (!this.isHost) this.cfg = { stage: clamp(m.stage | 0, -1, STAGE_INFO.length - 1), live: m.live ? 1 : 0, wins: clamp(m.wins | 0, 1, 3) }; break;
       case 'say': this.said = { i: clamp(m.i | 0, 0, SAY.length - 1), at: performance.now() }; if (this.bub) this.bub(SAY[this.said.i], 1); this.app.snd.ui('tick'); return;
       case 'go': if (!this.isHost && m.n > this.n) { this.n = m.n; this.start(m); } return;
       case 'h': if (this.rb) this.rb.onHash(m); return; case 's': if (this.rb) this.rb.onState(m); return;

@@ -6,7 +6,7 @@ import { cpus } from 'node:os';
 import { newMatch, step, PROBE } from '../js/core/sim.js';
 import { PH, HB, CELL, S, EV } from '../js/core/const.js';
 import { Bot } from '../js/ai/bot.js';
-import { CH, NCH } from '../js/core/data.js';
+import { CH, NCH, NST } from '../js/core/data.js';
 export const NAME = CH.map((c) => c.name);
 
 export function play(c0, c1, l0, l1, seed, live, stage, o0 = null, o1 = null, wins = 2) {
@@ -39,7 +39,7 @@ if (!isMainThread && !(workerData && workerData.until)) {
 }
 export async function run(N, L, live, base = 1000, pairs = null, data = null) {
   const jobs = [];
-  for (let k = 0; k < N; k++) for (let a = 0; a < NCH; a++) for (let b = a + 1; b < NCH; b++) { if (pairs && !pairs(a, b)) continue; const s = base + k * 36 + a * 6 + b; jobs.push(k & 1 ? [b, a, L, L, s, live, (k + a + b) % 5] : [a, b, L, L, s, live, (k + a + b) % 5]); }
+  for (let k = 0; k < N; k++) for (let a = 0; a < NCH; a++) for (let b = a + 1; b < NCH; b++) { if (pairs && !pairs(a, b)) continue; const s = base + k * 36 + a * 6 + b; jobs.push(k & 1 ? [b, a, L, L, s, live, (k + a + b) % NST] : [a, b, L, L, s, live, (k + a + b) % NST]); }
   return pool(jobs, data);
 }
 export function pool(jobs, data = null) {

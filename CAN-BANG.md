@@ -202,3 +202,13 @@ Khi máy đấu máy, hai việc sau chỉ xảy ra dưới 0,5% thời gian nê
 - Cauchy sống nhờ áp sát. Trong một bản thử, máy cầm Cauchy rụt rè hơn một chút thì cặp Cauchy và Dirichlet tụt từ khoảng 44% xuống 33%, dù luật không đổi.
 - Lệch theo trình độ. Trung bình hai mức thì không cặp nào quá 60%, nhưng tính riêng từng mức (số đã gộp các lượt đo) thì có. Máy vừa: Dirichlet thắng Cauchy 64%, Euler thắng Pythagoras 62%. Máy khó: Gauss thắng Dirichlet 61%. Chỉnh cho mức này đều hơn thì mức kia lại lệch, nên bộ số được chọn theo trung bình.
 - Chỉnh số xong nhớ chạy lại phần kiểm tra ghi trong `README.md`, và hai người chơi phải tải lại trang vì khác số là khác phiên bản.
+
+## Sàn Toulouse (bản 1.3)
+
+Sàn riêng của Fermat, sự kiện **Ba ngọn đèn**: ba đèn thả xuống ba ô ngẫu nhiên cách nhau ít nhất 3 ô, ai đứng dưới ngọn ở giữa lúc đèn lóe lên thì hồi xong mọi chiêu và thêm 8 năng lượng. Máy đấu không biết chạy tới đèn (cũng như với sự kiện của các sàn khác), nên bảng dưới chỉ cho thấy sàn không tự nghiêng về ai, chưa phải số liệu người thật.
+
+Tỉ lệ thắng hiệp trên riêng sàn này, bản đồ sống bật, máy vừa, khoảng 113 hiệp mỗi người (sai số chừng ±9):
+
+| Pythagoras | Euler | Gauss | Cauchy | Dirichlet | Fermat |
+|---|---|---|---|---|---|
+| 49 | 56 | 49 | 53 | 49 | 44 |

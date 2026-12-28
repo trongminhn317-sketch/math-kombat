@@ -1230,6 +1230,13 @@ function envHit(g, q, dmg, x, rad) {
 }
 
 // ---------- bản đồ sống ----------
+// ba ô khác nhau từ ô 2 tới ô 23, cách nhau ít nhất 3 ô, thả theo thứ tự ngẫu nhiên; evA gói ba ô theo thứ tự thả, evB là ô ở giữa
+function lamps(g) {
+  const a = rnd(g, 18); let b = rnd(g, 17), c = rnd(g, 16); if (b >= a) b++;
+  const lo = Math.min(a, b), hi = Math.max(a, b); if (c >= lo) c++; if (c >= hi) c++;
+  const at = (v) => v + 1 + 2 * ((v > a ? 1 : 0) + (v > b ? 1 : 0) + (v > c ? 1 : 0)), A = at(a), B2 = at(b), C2 = at(c);
+  g.evA = A | (B2 << 5) | (C2 << 10); g.evB = A + B2 + C2 - Math.min(A, B2, C2) - Math.max(A, B2, C2);
+}
 function stageTick(g) {
   if (g.live === 0) return;
   const st = STAGES[g.stage], el = ROUND_T - g.time; // số khung đã trôi qua trong hiệp
@@ -1244,6 +1251,7 @@ function stageTick(g) {
       if (g.stage === 1) g.evA = rnd(g, 2) ? 1 : -1;
       if (g.stage === 2) g.evA = g.evN & 1;           // lần lẻ: 1, 3, 6, 10, 15, 21; lần chẵn: soi gương qua giữa sàn
       if (g.stage === 4) { g.evA = 0; g.evB = 0; g.evC = 0; }
+      if (g.stage === 5) lamps(g);
       ev(g, EV.STAGE, g.stage, 0, g.evA);
     }
     return;
@@ -1274,6 +1282,18 @@ function stageTick(g) {
         const z = rnd(g, 4); g.evB++; ev(g, EV.STAGE, 4, 1, z, g.evB);
         if ((g.evA >> z) & 1) { spawn(g, K.GIFT, 0, z * 6 * CELL + 3 * CELL, 0); ev(g, EV.STAGE, 4, 2, z); g.evK = 0; g.evC = z + 1; } else g.evA |= 1 << z;
       }
+      return;
+    case 5:
+      if (g.evT % SV.lampGap === 1 && g.evT < SV.lampGap * 3) { const k = Math.floor(g.evT / SV.lampGap); ev(g, EV.STAGE, 5, 1, k, (g.evA >> (5 * k)) & 31); }
+      if (g.evT === SV.lampTel) {
+        ev(g, EV.STAGE, 5, 3, g.evB);
+        for (let q = 0; q < 2; q++) {
+          const p = g.p[q]; if (p.y > 0 || p.st === S.DOWN || p.st === S.THROWN || p.st === S.KO || abs(p.x - cellMid(g.evB)) >= SV.lampRad) continue;
+          p.cd1 = 0; p.cd2 = 0; p.cd3 = 0; if (p.ch === 0) { p.ch2 = 2; p.ch2t = 0; }
+          gainEn(p, SV.lampEn * EU); ev(g, EV.ENERGY, q, SV.lampEn, g.evB); ev(g, EV.STAGE, 5, 2, q, g.evB);
+        }
+      }
+      if (g.evT >= SV.lampTel + 40) g.evK = 0;
       return;
     default: g.evK = 0;
   }

@@ -115,7 +115,9 @@ export const STAGES = [
   { key: 'gottingen', name: 'Göttingen', first: 700, every: 840 },
   { key: 'paris', name: 'Paris', first: 0, every: 0 },
   { key: 'berlin', name: 'Berlin', first: 640, every: 960 },
+  { key: 'toulouse', name: 'Toulouse', first: 660, every: 900 },
 ];
+export const NST = STAGES.length;
 export const SV = {
   // Croton: dây đàn dài 24 ô, bấm ở 1/2 được quãng tám, 2/3 quãng năm, 3/4 quãng bốn
   nodes: [[12, 16], [8, 12], [16, 12], [6, 8], [18, 8]], nodeTel: 100, nodeRad: 950,
@@ -127,4 +129,6 @@ export const SV = {
   wallAt: [65, 45, 28, 14], wallTo: [o(2), o(3), o(3.5), o(3.75)], wallV: 40,
   // Berlin: 5 lá thư bỏ vào 4 ngăn, ngăn nào có hai thư trước thì mở quà
   letter: 34, giftT: 300, giftHp: 45, giftRad: o(1.5),
+  // Toulouse: ba ngọn đèn thả xuống ba ô, điểm có tổng khoảng cách tới ba đèn nhỏ nhất là ngọn ở giữa
+  lampGap: 34, lampTel: 190, lampRad: o(1.25), lampEn: 8,
 };

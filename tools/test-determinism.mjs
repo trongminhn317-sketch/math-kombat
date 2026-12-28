@@ -3,7 +3,7 @@
 import { newMatch, step } from '../js/core/sim.js';
 import { newState, copyState, packState, unpackState, hashState, assertInts, STATE_LEN } from '../js/core/state.js';
 import { B, SW } from '../js/core/const.js';
-import { NCH } from '../js/core/data.js';
+import { NCH, NST } from '../js/core/data.js';
 
 let seed = 1;
 const R = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
@@ -18,7 +18,7 @@ const say = (ok, name, extra = '') => { if (!ok) bad++; console.log((ok ? 'ĐÚN
 let e1 = 0, e2 = 0, e3 = 0;
 for (let c0 = 0; c0 < NCH; c0++) for (let c1 = 0; c1 < NCH; c1++) {
   seed = 777 + c0 * 31 + c1 * 7;
-  const N = 6000, t = tape(N), g = mk(c0, c1, (c0 + c1) % 5, 99 + c0), h = mk(c0, c1, (c0 + c1) % 5, 99 + c0);
+  const N = 6000, t = tape(N), g = mk(c0, c1, (c0 + c1) % NST, 99 + c0), h = mk(c0, c1, (c0 + c1) % NST, 99 + c0);
   g.p[0].en = g.p[1].en = h.p[0].en = h.p[1].en = 2000;
   const marks = [];
   for (let k = 0; k < N; k++) { step(g, t[k][0], t[k][1]); if (k % 50 === 0) marks.push(hashState(g)); if (k % 997 === 0) assertInts(g); }
@@ -30,7 +30,7 @@ for (let c0 = 0; c0 < NCH; c0++) for (let c1 = 0; c1 < NCH; c1++) {
     if (k % 333 === 0) { packState(cur, box); const n = newState(); unpackState(n, box); n.mute = 1; if (hashState(n) !== hashState(cur)) e2++; cur = n; }
   }
   // tua lùi: đoán sai nút của đối thủ rồi quay lại tính lại
-  const r = mk(c0, c1, (c0 + c1) % 5, 99 + c0); r.p[0].en = r.p[1].en = 2000;
+  const r = mk(c0, c1, (c0 + c1) % NST, 99 + c0); r.p[0].en = r.p[1].en = 2000;
   const save = newState();
   for (let k = 0; k < N;) {
     const n = Math.min(1 + Math.floor(R() * 8), N - k);

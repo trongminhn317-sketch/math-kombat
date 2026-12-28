@@ -5,12 +5,12 @@ import { cpus } from 'node:os';
 import { newMatch, step } from '../js/core/sim.js';
 import { PH, S, M } from '../js/core/const.js';
 import { Bot } from '../js/ai/bot.js';
-import { NCH } from '../js/core/data.js';
+import { NCH, NST } from '../js/core/data.js';
 import { N as NAME } from './lib.mjs';
 const W = 330;   // 5,5 giây
 
 function play(a, b, L, seed) {
-  const g = newMatch({ c0: a, c1: b, stage: seed % 5, live: 0, seed, wins: 2, skipIntro: 1 }), B = [new Bot(0, L, seed * 2 + 1), new Bot(1, L, seed * 2 + 2)], H = [[], []], U = [], out = [], was = [0, 0];
+  const g = newMatch({ c0: a, c1: b, stage: seed % NST, live: 0, seed, wins: 2, skipIntro: 1 }), B = [new Bot(0, L, seed * 2 + 1), new Bot(1, L, seed * 2 + 2)], H = [[], []], U = [], out = [], was = [0, 0];
   const flush = () => {
     const m = H[0].length;
     for (const [i, f] of U) { const e = Math.min(m - 1, f + W); out.push([i, 1, H[1 - i][f] - H[1 - i][e], H[i][f] - H[i][e]]); }

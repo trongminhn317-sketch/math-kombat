@@ -104,5 +104,6 @@ export const STAGE_INFO = [
   { n: 'Göttingen', sub: 'Đài thiên văn', ev: 'Sao băng', t: () => `Sao băng rơi lần lượt vào các ô 1, 3, 6, 10, 15, 21, mỗi ngôi ${SV.metD} sát thương. Lần sau thì soi gương qua giữa sàn. Chặn được.`, w: '1, 3, 6, 10, 15, 21 là các số tam giác, dãy trong nhật ký EUREKA của Gauss.' },
   { n: 'Paris', sub: 'Giảng đường École Polytechnique', ev: 'Hai bức tường hội tụ', t: () => 'Khi còn 65, 45, 28, 14 giây, hai tường tiến vào 2, 3, 3,5 rồi 3,75 ô mỗi bên. Sàn hẹp dần, nhưng không bao giờ quá 4 ô.', w: '2 + 1 + 1/2 + 1/4 + … là chuỗi hội tụ về 4: tổng vô hạn mà vẫn bị chặn.' },
   { n: 'Berlin', sub: 'Thư viện tủ ngăn kéo', ev: 'Năm thư, bốn ngăn', t: () => `Từng lá thư rơi vào một trong bốn ngăn. Ngăn nào có hai thư trước thì hiện quà hồi ${SV.giftHp} máu, ai tới trước được trước.`, w: 'Nhiều nhất năm lá thư là chắc chắn có quà: nguyên lý ngăn kéo.' },
+  { n: 'Toulouse', sub: 'Quảng trường gạch hồng', ev: 'Ba ngọn đèn', t: () => `Ba ngọn đèn lần lượt thả xuống ba ô. Lúc đèn lóe lên, ai đang đứng dưới ngọn ở giữa thì mọi chiêu hồi xong ngay, thêm ${SV.lampEn} năng lượng.`, w: 'Fermat hỏi: điểm nào có tổng khoảng cách tới ba điểm là nhỏ nhất? Nếu ba điểm nằm trên một đường thẳng thì đó là điểm ở giữa.' },
 ];
 export { UNI };

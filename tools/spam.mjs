@@ -5,7 +5,7 @@ import { cpus } from 'node:os';
 import { newMatch, step } from '../js/core/sim.js';
 import { PH, HB, CELL, B } from '../js/core/const.js';
 import { Bot } from '../js/ai/bot.js';
-import { CH, NCH } from '../js/core/data.js';
+import { CH, NCH, NST } from '../js/core/data.js';
 const NAME = CH.map((c) => c.name);
 const gapOf = (g, i) => Math.max(0, Math.abs(g.p[0].x - g.p[1].x) - 2 * HB) / CELL;
 const to = (g, i) => (g.p[1 - i].x > g.p[i].x ? B.R : B.L), away = (g, i) => (g.p[1 - i].x > g.p[i].x ? B.L : B.R);
@@ -24,7 +24,7 @@ export const LAZY = {
   'chỉ đứng chặn': (g, i) => away(g, i),
 };
 function play(name, me, foe, L, seed) {
-  const side = seed & 1, g = newMatch({ c0: side ? foe : me, c1: side ? me : foe, stage: seed % 5, live: 0, seed, wins: 2, skipIntro: 1 }), bot = new Bot(1 - side, L, seed * 3 + 1), F = LAZY[name]; let w, r, k = 0;
+  const side = seed & 1, g = newMatch({ c0: side ? foe : me, c1: side ? me : foe, stage: seed % NST, live: 0, seed, wins: 2, skipIntro: 1 }), bot = new Bot(1 - side, L, seed * 3 + 1), F = LAZY[name]; let w, r, k = 0;
   while (g.ph !== PH.MATCH && k++ < 40000) { const a = F(g, side), b = bot.input(g); step(g, side ? b : a, side ? a : b); }
   w = side ? g.w1 : g.w0; r = side ? g.w0 : g.w1;
   return [name, me, foe, w, r];

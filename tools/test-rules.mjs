@@ -1,7 +1,7 @@
 // So luật trong game với công thức viết tay: số đúng được tính lại ở đây từ bảng số, không gọi vào luật đấu.
 import { match, run, B, S, M, K, EV, CELL, N } from './lib.mjs';
-import { CH, NCH, UNI, EUREKA, MINES, SCALE } from '../js/core/data.js';
-import { hitFighter } from '../js/core/sim.js';
+import { CH, NCH, UNI, EUREKA, MINES, SCALE, SV } from '../js/core/data.js';
+import { hitFighter, step } from '../js/core/sim.js';
 let ok = 0, bad = 0;
 const eq = (name, got, want) => { if (got === want) { ok++; } else { bad++; console.log(`SAI  ${name}: ra ${got}, đúng phải là ${want}`); } };
 const yes = (name, c, extra = '') => { if (c) ok++; else { bad++; console.log(`SAI  ${name} ${extra}`); } };
@@ -191,5 +191,14 @@ eq('mìn 4n+1', MINES[0].filter((q) => q % 4 === 1).join(), '5,13,17'); eq('mìn
 { // bung ra
   const g = match(0, 2, { x0: 8, x1: 10.5 }); g.p[1].en = 1000; const d = driver([W, W, E, S1E]);
   run(g, 60, d, (q) => (q.p[1].cbN >= 2 && !q.p[1].burst ? ULT : 0)); yes('Bung ra', g.p[1].burst === 1 && g.p[1].en < 200, g.p[1].en);
+}
+{ // Toulouse: ba ngọn đèn. Ô ở giữa phải đúng là ô có tổng khoảng cách nhỏ nhất khi dò cả 24 ô
+  let good = 1, near = 0; const mids = new Set(); for (let s = 1; s <= 300; s++) {
+    const g = match(5, 0, { seed: s * 7919, stage: 5, live: 1, noTime: 0 }); while (g.evK === 0 && g.f < 2000) step(g, 0, 0);
+    const c = [0, 1, 2].map((k) => (g.evA >> (5 * k)) & 31), sum = (x) => c.reduce((q, v) => q + Math.abs(v - x), 0); let best = 0; for (let x = 0; x < 24; x++) if (sum(x) < sum(best)) best = x;
+    const r = c.slice().sort((x, y) => x - y); if (best !== g.evB || r[0] < 1 || r[2] > 22 || r[1] - r[0] < 3 || r[2] - r[1] < 3) good = 0; mids.add(g.evB); if (s > 6) continue;
+    const far = r[0]; g.p[0].x = g.evB * CELL + CELL / 2; g.p[1].x = far * CELL + CELL / 2; for (const p of g.p) { p.cd1 = p.cd3 = 900; p.cd2 = p.ch === 0 ? 0 : 900; } g.p[1].ch2 = 0; g.p[1].ch2t = 900; const e0 = g.p[0].en, e1 = g.p[1].en; let guard = 0; while (g.evT < SV.lampTel && guard++ < 400) step(g, 0, 0);
+    if (g.p[0].cd1 === 0 && g.p[0].cd2 === 0 && g.p[0].cd3 === 0 && g.p[0].en - e0 === SV.lampEn * 20 && g.p[1].cd1 > 0 && g.p[1].ch2 === 0 && g.p[1].en === e1) near++;
+  } yes('Ba đèn: ô giữa có tổng khoảng cách nhỏ nhất', good === 1); yes('Ba đèn: ô giữa đổi chỗ', mids.size >= 10, mids.size); eq('Ba đèn: chỉ người đứng giữa được hồi chiêu', near, 6);
 }
 console.log(`${ok} đúng, ${bad} sai`); process.exit(bad ? 1 : 0);
