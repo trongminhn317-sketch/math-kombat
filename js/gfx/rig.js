@@ -5,7 +5,7 @@ import { KEYS, targetPose, STANCE } from './poses.js';
 import { S, M } from '../core/const.js';
 
 // đỉnh đầu (kể cả mũ, tóc) cao bao nhiêu khi đứng thủ
-export const TOP = [255, 288, 328, 268, 268, 262, 274];
+export const TOP = [255, 288, 328, 268, 268, 262, 238];
 const IK = { r1: 0, r2: 0, x: 0, y: 0, hx: 0, hy: 0, st: 1 };
 function ik(jx, jy, tx, ty, l1, l2, bend) {
   let dx = tx - jx, dy = ty - jy, d = Math.hypot(dx, dy) || 0.01; const mx = (l1 + l2) * 0.998, st = d > mx ? Math.min(1.4, d / mx) : 1, a = l1 * st, b = l2 * st;
@@ -15,7 +15,7 @@ function ik(jx, jy, tx, ty, l1, l2, bend) {
 }
 
 export class Rig {
-  constructor(atlas, key, ch, pal, scale = 1) {
+  constructor(atlas, key, ch, pal, scale = ch === 6 ? 0.87 : 1) {   // Duck Sin đầu to nên thu cả người lại cho vừa cỡ với các nhân vật khác
     this.m = atlas.map; this.k = key; this.ch = ch; this.pal = pal; this.sk = SKEL[ch]; this.scale = scale; this.P = { ...STANCE[ch] }; this.n = 0; this.parts = []; for (let i = 0; i < 40; i++) this.parts.push({ s: null, x: 0, y: 0, r: 0, sx: 1, sy: 1, k: 0 });
     this.lag = 0; this.lagV = 0; this.flare = 0; this.flareV = 0; this.lx = null; this.tipX = 0; this.tipY = 0; this.hand = [0, 0]; this.ghosts = []; this.spin = 0; this.ex = 0; this.blink = 100; this.headAt = [0, 0]; this.chest = [0, 0]; this.suit = 0; this.phone = 0; this.book = 0; this.gx = 0; this.gy = 0;
   }
@@ -71,6 +71,7 @@ export class Rig {
       for (let i = 0; i < this.n; i++) { const p = this.parts[i], a = tr(p.x, p.y); p.x = a[0]; p.y = a[1]; p.r += P.rr; }
       this.hand = tr(...this.hand); this.back = tr(...this.back); this.tip = tr(...this.tip); if (this.nib) this.nib = tr(...this.nib); this.headAt = tr(...this.headAt); this.chest = tr(...this.chest); if (this.cape) this.cape = tr(...this.cape);
     }
+    if (this.scale !== 1) for (const k of ['hand', 'back', 'tip', 'headAt', 'chest']) this[k] = this[k].map((v) => v * this.scale);
   }
   dovePart(x, y) { const s = this.k; this.k = s + 'dv'; const f = Math.sin(this.spin * 14) * 0.25 + (this.flap || 0); this.part('w', x + 6, y - 14, -0.2 - f, 0.8, 0.8); this.part('b', x + 6, y - 12, 0, 0.8, 0.8); this.part('w', x + 4, y - 14, 0.35 + f, 0.8, 0.8); this.k = s; }
   // vẽ tại (X, Y) thế giới; face ±1. kx, ky: bóp ngang, kéo dọc lúc trúng đòn

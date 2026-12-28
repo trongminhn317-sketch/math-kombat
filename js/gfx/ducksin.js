@@ -31,7 +31,9 @@ function car(sc, G, i, x, d, t, vx, a = 1) {
 }
 // hai người bạn chạy ra hai bên cùng hét
 function pals(sc, G, i, f, d, t, out) {
-  for (const [n, s, k0] of [['pal1', -1, 0], ['pal2', 1, 4]]) { const u = ez.back(cl((t - k0) / 9)) * (1 - ez.in(cl(out))), sh = Math.sin(t * 2 + k0) * 2, x = f.x + d * (s * 128 - 4) + (1 - u) * s * d * 260; if (u <= 0) continue; G.blobE(x, 5, 54, 10, COL(SH, 0.4 * u), 1.1); put(sc, G, i, n, x + sh, Math.sin(t * 1.4 + k0) * -3, s < 0 ? d : -d, 1.02, 0.06 * Math.sin(t * 1.7)); if (f.rig.suit) { const g = map(sc, i, 'vgls'); if (g) G.sprite(g, x + sh + 4 * (s < 0 ? d : -d), -174, 0, s < 0 ? d * 0.8 : -d * 0.8, 0.8, COL(WH), 0); } }
+  if (f.palT === undefined || t < f.palT) f.palN = Math.abs(sc.fig[1 - i].x - f.x) < 290 ? 1 : 0;   // đối thủ đứng sát thì cả hai bạn đứng phía sau, không che ai
+  f.palT = t;
+  for (const [n, s, k0] of [['pal1', -1, 0], ['pal2', 1, 4]]) { const u = ez.back(cl((t - k0) / 9)) * (1 - ez.in(cl(out))), sh = Math.sin(t * 2 + k0) * 2, near = s > 0 && f.palN, x = f.x + d * (near ? -222 : s * 118 - 4) + (1 - u) * (near ? -1 : s) * d * 260; if (u <= 0) continue; G.blobE(x, 5, 54, 10, COL(SH, 0.4 * u), 1.1); put(sc, G, i, n, x + sh, Math.sin(t * 1.4 + k0) * -3, s < 0 || near ? d : -d, 0.9, 0.06 * Math.sin(t * 1.7)); if (f.rig.suit) { const g = map(sc, i, 'vgls'); if (g) G.sprite(g, x + sh + 4 * (s < 0 || near ? d : -d), -153, 0, (s < 0 || near ? d : -d) * 0.7, 0.7, COL(WH), 0); } }
 }
 const mouth = (f) => [f.x + (f.rig.headAt[0] + 14) * f.turn, -f.y + f.rig.headAt[1] + 30];
 
@@ -73,7 +75,7 @@ export const DUCKSIN = {
     const d = f.face, dust = sc.stage.dust || 0xe8dfc8;
     if (e.t === EV.SPAWN) return e.a >= K.CAR && e.a <= K.BIGD; if (e.t !== EV.DUK) return false;
     const x = X(e.b), y = Y(e.c), v = sc.fig[1 - e.p]; switch (e.a) {
-      case 0: { const s = map(sc, e.p, 'vgls'); F.add(8, (G, t, k) => { const h = f.rig.headAt; if (s) G.sprite(s, f.x + h[0] * f.turn, -f.y + h[1] - 190 * (1 - ez.in(k)), (1 - k) * 5, d, 1, COL(WH), 0); }); break; }
+      case 0: { const s = map(sc, e.p, 'vgls'); F.add(8, (G, t, k) => { const h = f.rig.headAt; if (s) G.sprite(s, f.x + h[0] * f.turn, -f.y + h[1] - 190 * (1 - ez.in(k)), (1 - k) * 5, d * f.rig.scale, f.rig.scale, COL(WH), 0); }); break; }
       case 1: { const y0 = -f.y - 110; F.smoke(f.x, 10, 0x3a3d4c, 1); F.ring(f.x, y0, 30, 170, 0x2a2d3a, 20, 22); F.rays(f.x, y0, 40, 210, 14, WH, 14, 8); F.star(f.x + 26 * d, -f.y - 176, 26, WH, { n: 4, life: 20 }); sc.dimKick(0.35, 0x0b0d16); f.fl = 5; f.fc = WH; break; }
       case 2: F.smoke(f.x, 6, 0xdfe6f2, 0.8); F.ring(f.x, -f.y - 110, 20, 120, P.m, 16, 10); break;
       case 3: F.num(f.x - 60 * d, -f.y - TOP[6] - 8, 'BÍP BÍP!', big(sc), 52, { rot: -0.06 * d, vx: 2 * d, life: 42 }); F.smoke(X(e.c), 8, dust, 1.2, -d); break;
@@ -89,7 +91,7 @@ export const DUCKSIN = {
       case 12: { const x0 = f.x + 40 * d, y0 = -f.y - 120; F.add(26, (G, t, k) => { duck(sc, G, e.p, x0 - d * 130 * k, y0 - 140 * Math.sin(k * 3), d, 0.8, t); }); F.num(x0, y0 - 40, 'Quạc! −50%', big(sc), 26, { rot: 0, life: 44 }); F.burst(x0, y0, 9, [YEL, WH], { k: 1 }); break; }
       case 13: sc.dimKick(0.55, shade(P.d, 0.4)); F.focus(f.x, -130, 22, { c: P.l, r: 260 }); for (const s of [-1, 1]) F.smoke(f.x + s * 130, 8, dust, 1, -s); break;
       case 14: { const m = mouth(f), c = ['#ffffff', '#ffd23f', '#ff7a5c'][e.b]; sc.shake(9 + e.b * 3); sc.punch(0.03 + e.b * 0.012, m[0] + 120 * d, m[1], d * 10, 0); F.ring(m[0], m[1], 30, 230, WH, 18, 22); F.shock(m[0] + 60 * d, m[1], 380, 0.04); F.num(f.x + (e.b - 1) * 100, -TOP[6] - 70, ['S', 'Ơ', 'NNNNN!'][e.b], big(sc, c), 92 + e.b * 8, { rot: (e.b - 1) * 0.08, vx: 0, up: 0.3, life: 62 - e.b * 15 }); break; }
-      case 15: F.num(f.x, -TOP[6] - 60, 'ĐÀN VỊT STOLZ!', big(sc), 48, { rot: -0.03, vx: 0, life: 60 }); F.smoke(X(e.c), 12, dust, 1.3, d); break;
+      case 15: F.smoke(X(e.c), 12, dust, 1.3, d); break;
       case 16: { sc.shake(24); sc.flash(0xfff2b0, 0.45, 0.05); sc.punch(0.09, x, y, d * 14, -8); F.hit(x, y, flip(d, -0.6), 3, P, P, { c: YEL, s: 46 }); F.star(x, y, 150, YEL, { n: 14, life: 24 }); F.focus(x, y, 20, { c: 0xfff2b0, r: 280, n: 40 }); F.slam(x, 2.2, P, dust); F.shock(x, y, 540, 0.055, 30); F.num(x, y - 150, 'QUẠCCC!!!', big(sc), 96, { rot: -0.08, vx: 0, life: 70 }); for (let q = 0; q < 26; q++) F.p(x, y, R(-10, 12), R(-14, -2), { k: 1, c: q & 1 ? YEL : 0xfff6d8, s: R(6, 13), life: 80, g: 0.16, dr: 0.95 }); break; }
       default: break;
     }

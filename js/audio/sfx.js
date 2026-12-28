@@ -124,7 +124,7 @@ export class Sfx {
       case 1: s.drum('dum', { g: 0.6, rate: 0.9, pan: P }); this.ping(2093, 0.2, P); this.paper(0.4, 0.16, P); break;
       case 3: s.clip('horn', { g: 0.75, pan: P }); s.clip('car', { g: 0.6, pan: P, rate: 1.15 }); break;
       case 4: s.clip('crash', { g: 1, pan: P }); this.boomy(1, P); break;
-      case 5: this.hu = s.clip(e.b ? 'nooo2' : 'nooo', { g: 1.05, pan: P, rev: 0.25 }); break;
+      case 5: this.hu = s.clip(e.b ? 'nooo2' : 'nooo', { g: 0.55, pan: P, rev: 0.25 }); break;
       case 6: s.clip('car', { g: 0.7, pan: P, rate: 0.95 }); s.drum('wood', { g: 0.4, pan: P }); break;
       case 7: if (this.hu) { this.hu(e.c >= 28 ? 0.3 : 0.08); this.hu = null; } if (e.c >= 28) { this.boomy(0.7, P); s.nz({ b: s.pink, f: 900, f1: 200, q: 0.6, d: 0.4, g: 0.6, pan: P }); } break;
       case 8: s.tone({ f: 700, f1: 350, d: 0.2, g: 0.16, pan: P }); s.tone({ f: 350, f1: 700, d: 0.2, g: 0.16, pan: P }); break;
@@ -132,7 +132,7 @@ export class Sfx {
       case 11: s.clip('quack', { g: 0.35, pan: P, rate: 1.5 + e.b * 0.06 }); break;
       case 12: s.clip('quack', { g: 0.8, pan: P, rate: 1.1 }); break;
       case 13: s.drum('school', { g: 0.7, rate: 0.8 }); break;
-      case 14: if (e.b === 0) s.clip('son', { g: 1.25, pan: P * 0.5, rev: 0.4 }); this.boomy(0.5 + e.b * 0.25, P); break;
+      case 14: if (e.b === 0) s.clip('son', { g: 0.8, pan: P * 0.5, rev: 0.4 }); this.boomy(0.5 + e.b * 0.25, P); break;
       case 15: for (let i = 0; i < 7; i++) s.clip('quack', { t: now + i * 0.11, g: 0.6, pan: P, rate: R(1.1, 1.7) }); break;
       case 16: s.clip('duck', { g: 1.1, rate: 0.62 }); s.clip('quack', { g: 1.2, rate: 0.55, rev: 0.4 }); s.clip('crash', { g: 0.7, rate: 0.8 }); this.boomy(1, P); s.drum('crash', { g: 0.5, rev: 0.4 }); break;
       default: break;

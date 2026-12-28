@@ -70,4 +70,4 @@ node tools/solve-combos.mjs --save        # chỉnh số xong thì tính lại n
 node tools/preload.mjs                    # chạy lại khi thêm hoặc bớt tệp js
 ```
 
-Phông chữ: Be Vietnam Pro, Dela Gothic One, STIX Two Text, giấy phép SIL OFL 1.1 trong `fonts/OFL.txt`. Giọng hét, tiếng xe và tiếng vịt lấy từ các bản thu CC0, nguồn ghi trong `snd/NGUON.md`. Phần còn lại tự viết, không dùng thư viện ngoài.
+Phông chữ: Be Vietnam Pro, Dela Gothic One, STIX Two Text, giấy phép SIL OFL 1.1 trong `fonts/OFL.txt`. Giọng hét là giọng đọc Piper (CC BY 4.0), tiếng xe và tiếng vịt lấy từ các bản thu CC0, nguồn ghi trong `snd/NGUON.md`. Phần còn lại tự viết, không dùng thư viện ngoài.

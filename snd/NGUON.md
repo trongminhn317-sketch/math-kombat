@@ -1,12 +1,14 @@
 # Nguồn các bản thu
 
-Tất cả lấy từ freesound.org, giấy phép CC0 (dùng tự do), đã cắt và chỉnh âm lượng.
+Tiếng xe, vịt, máy ảnh lấy từ freesound.org, giấy phép CC0 (dùng tự do), đã cắt và chỉnh âm lượng.
 
-| Tệp | Bản gốc trên Freesound |
+Tiếng hét là giọng đọc máy tiếng Việt: Piper, giọng `vi_VN-vais1000-medium` (https://huggingface.co/rhasspy/piper-voices), học từ bộ dữ liệu VAIS-1000 (https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus), giấy phép CC BY 4.0. Đã hạ trầm, kéo dài và làm to lên thành tiếng hét.
+
+| Tệp | Bản gốc |
 | --- | --- |
-| nooo.mp3 | 345933 nooo1.wav |
-| nooo2.mp3 | 345466 Male_Nooo_02 |
-| son.mp3 | dựng lại từ 345933 và 345466, chồng ba giọng |
+| nooo.mp3 | giọng đọc Piper, chữ "Nô" |
+| nooo2.mp3 | giọng đọc Piper, chữ "Nô", lên cao |
+| son.mp3 | giọng đọc Piper, chữ "Sơn", chồng ba giọng |
 | horn.mp3 | 423990 Car horn beep beep |
 | car.mp3 | 484191 V12 Engine - Short Rev |
 | crash.mp3 | 332057 Fast Collision Reverb |
