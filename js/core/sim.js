@@ -367,12 +367,12 @@ function startMove(g, i, p, o, mv, v) {
   if (mv >= M.S1) {
     ev(g, EV.CAST, i, mv, v);
     const d = CH[p.ch];
-    if (g.noCd === 0) {
+    if (g.noCd === 0 || (g.noCd === 2 && i === 1)) {      // 1: cả hai, 2: chỉ người chơi 1 (tập với máy)
       if (mv === M.S1) p.cd1 = d.s1.cd; else if (mv === M.S3) p.cd3 = d.s3.cd;
       else if (mv === M.S2) { if (p.ch === 0) { p.ch2--; if (p.ch2t === 0) p.ch2t = d.s2.cd; } else p.cd2 = d.s2.cd; }
     }
     if (mv === M.U) {
-      if (g.infEn === 0) p.en = 0;
+      if (g.infEn === 0 || (g.infEn === 2 && i === 1)) p.en = 0;
       p.nU++; if (p.ch !== 3) superFlash(g, i, v);           // Cauchy: chỉ dừng hình khi túm được
       if (p.ch === 4) killOwn(g, i, K.MINE);
     }
@@ -1314,7 +1314,7 @@ function timers(g, i) {
   if (p.shT > 0 && --p.shT === 0 && p.sh > 0) { p.sh = 0; ev(g, EV.SHIELDPOP, i, 2); }
   if (p.orbT > 0 && --p.orbT === 0) popOrb(g, i, 1 - i);
   if (p.ch === 3) pendTick(g, i, p);
-  if (g.infEn) p.en = EMAX;
+  if (g.infEn === 1 || (g.infEn === 2 && i === 0)) p.en = EMAX;
   if (g.regen && p.cbN === 0 && p.st !== S.HSTUN && p.st !== S.AIRHIT && p.st !== S.DOWN && p.orbT === 0 && p.sf > 40 && o.st !== S.ATK) p.hp = Math.min(CH[p.ch].hp, p.hp + 10);
 }
 
@@ -1322,7 +1322,7 @@ function timers(g, i) {
 export function newMatch(o) {
   const g = newState();
   g.stage = o.stage | 0; g.live = o.live ? 1 : 0; g.rng = (o.seed | 0) || 20260327; g.maxW = o.wins || 2;
-  g.train = o.train ? 1 : 0; g.infEn = o.infEn ? 1 : 0; g.noCd = o.noCd ? 1 : 0; g.regen = o.regen ? 1 : 0; g.noTime = o.noTime ? 1 : 0;
+  g.train = o.train ? 1 : 0; g.infEn = o.infEn | 0; g.noCd = o.noCd | 0; g.regen = o.regen ? 1 : 0; g.noTime = o.noTime ? 1 : 0;
   g.p[0].ch = o.c0 | 0; g.p[1].ch = o.c1 | 0; g.round = 0;
   startRound(g, 1); if (o.skipIntro) { g.ph = PH.FIGHT; g.pt = 0; g.p[0].st = 0; g.p[1].st = 0; }
   return g;
@@ -1343,7 +1343,7 @@ export function startRound(g, first) {
     const left = (i === 0) === (g.swap === 0);
     p.x = left ? 7 * CELL + CELL / 2 : 16 * CELL + CELL / 2; p.face = left ? 1 : -1; p.hp = CH[p.ch].hp; p.ch2 = p.ch === 0 ? 2 : 0; p.st = S.INTRO;
     p.prime = i === 0 ? pr : pr2;
-    if (g.infEn) p.en = EMAX;
+    if (g.infEn === 1 || (g.infEn === 2 && i === 0)) p.en = EMAX;
   }
   ev(g, EV.ROUND, 0, g.round);
 }

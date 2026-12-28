@@ -64,7 +64,7 @@ export function stage(app, q) {
 const me = (app, keys = 'solo', pad = 0) => ({ t: 'me', keys, pad, touch: 1 });
 export function startAI(app, c, stage, level = app.set.level) { return app.startMatch({ mode: 'ai', c, stage, live: app.set.live, wins: app.set.wins, level, you: 0, touchI: 0, ctl: [me(app), { t: 'ai', level }], names: ['Bạn', `Máy (${['dễ', 'vừa', 'khó'][level]})`], onEnd: (m) => results(app, m) }); }
 export function startTwo(app, c, stage) { const n = app.input.pads().length; return app.startMatch({ mode: 'two', c, stage, live: app.set.live, wins: app.set.wins, you: -1, ctl: [me(app, 'p1', n >= 2 ? 0 : -1), me(app, 'p2', n >= 2 ? 1 : n - 1)], names: ['Người 1', 'Người 2'], onEnd: (m) => results(app, m) }); }
-export function startTrain(app, c, stage = anyS()) { return app.startMatch({ mode: 'train', c, stage, live: 0, you: 0, touchI: 0, train: { inf: 1, nocd: 0, regen: 1, dummy: 'stand' }, ctl: [me(app), { t: 'dummy' }], names: null }).then((m) => { if (m) train(app, m); return m; }); }
+export function startTrain(app, c, stage = anyS()) { return app.startMatch({ mode: 'train', c, stage, live: 0, you: 0, touchI: 0, train: { inf: 1, nocd: 0, regen: 1, dummy: 'stand', level: app.set.level }, ctl: [me(app), { t: 'dummy' }], names: null }).then((m) => { if (m) train(app, m); return m; }); }
 
 // ---------- tạm dừng ----------
 export function pause(app, m, resume) {

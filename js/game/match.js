@@ -21,7 +21,7 @@ export class Match {
   }
   make() {
     const o = this.o; this.seed = o.seed || (Math.floor(Math.random() * 2e9) + 1); const t = this.train;
-    this.g = this.net ? this.net.g : newMatch({ c0: o.c[0], c1: o.c[1], stage: o.stage, live: o.live, seed: this.seed, wins: o.wins, train: t ? 1 : 0, infEn: t && t.inf ? 1 : 0, noCd: t && t.nocd ? 1 : 0, regen: t && t.regen ? 1 : 0, noTime: t ? 1 : 0, skipIntro: t || o.skip ? 1 : 0 });
+    this.g = this.net ? this.net.g : newMatch({ c0: o.c[0], c1: o.c[1], stage: o.stage, live: o.live, seed: this.seed, wins: o.wins, train: t ? 1 : 0, infEn: t && t.inf ? this.own() : 0, noCd: t && t.nocd ? this.own() : 0, regen: t && t.regen ? 1 : 0, noTime: t ? 1 : 0, skipIntro: t || o.skip ? 1 : 0 });
     this.inA.length = this.inB.length = this.snaps.length = 0; this.f0 = this.g.f; this.dmg = [this.sum(0), this.sum(1)]; this.over = 0; this.fin = null; this.side = 0; this.endT = 0;
     this.br = this.ctl.map((c, i) => (c.t === 'ai' ? new Brain(i, c.level, this.seed + i * 7 + 1, c.over) : null)); this.meter.reset(); this.snapPrev();
   }
@@ -46,7 +46,10 @@ export class Match {
     }
   }
   // người tập: đứng yên, chặn, nhảy, chặn sau đòn đầu, đánh trả ngay khi hết choáng
+  // năng lượng vô hạn, chiêu hồi ngay: tập với máy thì chỉ bạn được hưởng
+  own() { return this.train.dummy === 'ai' ? 2 : 1; }
   dummy(i) {
+    if (this.train.dummy === 'ai') { const L = this.train.level | 0; let b = this.br[i]; if (!b || b.lv !== L) { if (b) b.stop(); b = this.br[i] = new Brain(i, L, this.seed + i * 7 + 1); b.lv = L; } return b.input(this.g); } if (this.br[i]) { this.br[i].stop(); this.br[i] = null; }
     const t = this.train, g = this.g, p = g.p[i], o = g.p[1 - i], bk = o.x > p.x ? B.L : B.R, m = t.dummy; if (m === 'jump') return p.st === S.IDLE && g.f % 8 < 4 ? B.U : 0; const hit = p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.BSTUN || p.st === S.DOWN || p.st === S.RISE || p.st === S.HOLD; if (hit) this.dum.t = 45; else if (this.dum.t > 0) this.dum.t--;
     if (m === 'block' || (m === 'after' && this.dum.t > 0)) return hit ? bk : guard(g, i);
     if (m === 'hitback' && this.dum.t > 0 && (p.st === S.IDLE || p.st === S.WALK)) { this.dum.t = 0; return B.E; } return 0;

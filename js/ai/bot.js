@@ -241,7 +241,7 @@ function rollout(base, i, a, b, H) {
 
 // ---------- những cách đi đáng xét ----------
 function options(g, i, out) {
-  const p = g.p[i], o = g.p[1 - i], d = CH[p.ch], gap = gapOf(p, o), c = gap / CELL, T = g.noCd; out.length = 0;
+  const p = g.p[i], o = g.p[1 - i], d = CH[p.ch], gap = gapOf(p, o), c = gap / CELL, T = g.noCd === 1 || (g.noCd === 2 && i === 0); out.length = 0;
   const low = p.st === S.BSTUN || p.st === S.RISE; // vừa đỡ xong hoặc vừa ngồi dậy
   if (hurt(o)) { // đối thủ đang choáng: nối hoặc bày trận
     if (c < 2.6) out.push(A.W, A.E); if (c < 2) out.push(A.D);
