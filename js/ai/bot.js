@@ -99,7 +99,7 @@ function drive(g, i, m, t) {
       if (gapOf(p, o) <= need) return m === A.FW ? B.W : m === A.FE ? B.E : B.E | F;
       return t < 26 ? f : -1;
     }
-    case A.S2W: case A.S2E: if (p.ch === 6) { const big = p.hit !== 0 || p.mf < 22; return t === 0 ? BITS[m] : t < 12 || (p.st === S.ATK && p.mv === M.S2 && p.mph < 2 && big && t < 90) ? BITS[m] : -1; } return press(BITS[m]);   // Duck Sin giữ nút để hét tiếp
+    case A.S2W: case A.S2E: if (p.ch === 6 && m === A.S2W) { const big = p.hit !== 0 || p.mf < 22; return t === 0 ? BITS[m] : t < 12 || (p.st === S.ATK && p.mv === M.S2 && p.mph < 2 && big && t < 90) ? BITS[m] : -1; } return press(BITS[m]);   // Duck Sin giữ nút để hét tiếp
     default: return press(BITS[m]);
   }
 }
@@ -120,7 +120,7 @@ export function busy(p) {
       case 3: return p.mph === 8 ? (p.hit === 0 ? 22 : d.s1.blk) - f : 0; case 5: return f > d.s1.s ? d.s1.s + d.s1.r - f : 0; default: return d.s1.s + d.s1.r - f;
     }
     case M.S2: switch (p.ch) {
-      case 6: return p.mph === 2 ? d.s2.r - f : 0;
+      case 6: return p.mvv ? (f > d.s2.s + 3 * d.s2.gE + d.s2.tt ? d.s2.s + 3 * d.s2.gE + d.s2.tt + d.s2.tf + d.s2.rE - f : 0) : p.mph === 2 ? d.s2.r - f : 0;
       case 0: return f > d.s2.s ? d.s2.s + d.s2.r - f : 0; case 1: return f > d.s2.s ? d.s2.s + d.s2.r - f : 0;
       case 2: return (p.mvv ? d.s2.sE : d.s2.sW) + d.s2.r - f; case 3: return p.mph === 0 && f >= 26 ? 44 - f : 0; case 5: { const s = p.mvv ? d.s2.sE : d.s2.sW; return f > s ? s + d.s2.r - f : 0; } default: return d.s2.s + d.s2.r - f;
     }

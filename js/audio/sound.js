@@ -49,7 +49,7 @@ export class Sound {
   music(k) { this.want = k; if (this.s) { this.mu.play(k); this.duck(1); this.mu.heat(0); } }
   ui(k) { if (this.s && this.set.sfx > 0) this.fx.ui(k); }
   event(g, e) {
-    if (!this.s) return; if (this.set.sfx > 0) { let pan = 0; const sc = this.sc(), f = sc && e.p >= 0 && e.p < 2 && sc.fig[e.p]; if (f && e.t !== EV.STAGE) pan = Math.max(-1, Math.min(1, (f.x - sc.cam.x) * sc.cam.s / (sc.g.vw / 2))); this.fx.event(g, e, pan); }
+    if (!this.s) return; if (this.set.sfx > 0) { let pan = 0; const sc = this.sc(), f = sc && e.p >= 0 && e.p < 2 && sc.fig[e.p]; if (f && e.t !== EV.STAGE) pan = Math.max(-1, Math.min(1, (f.x - sc.cam.x) * sc.cam.s / (sc.g.vw / 2))); try { this.fx.event(g, e, pan); } catch (x) { console.error(x); } }   // tiếng có hỏng thì trận đấu vẫn chạy
     // nhạc nhỏ đi lúc cắt cảnh, dồn dập khi sắp ngã ngũ
     if (e.t === EV.SUPER || e.t === EV.KO) { const D = this.s.duckG.gain, t = this.s.c.currentTime; D.cancelScheduledValues(t); D.setTargetAtTime(0.25, t, 0.03); D.setTargetAtTime(this.dk, t + (e.t === EV.KO ? 1.6 : 0.8), 0.3); }
     if (e.t === EV.HIT || e.t === EV.ROUND) { const a = g.p[0], b = g.p[1], low = Math.min(a.hp / CH[a.ch].hp, b.hp / CH[b.ch].hp) < 0.28, last = g.w0 === g.maxW - 1 && g.w1 === g.maxW - 1; this.mu.heat(e.t === EV.ROUND ? (last ? 1 : 0) : low || last ? 1 : 0); }

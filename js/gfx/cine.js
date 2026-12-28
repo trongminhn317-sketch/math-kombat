@@ -26,7 +26,7 @@ export class Cine {
       default: break;
     }
   }
-  mkPortrait(g, i) { const sc = this.sc, f = sc.fig[i], r = new Rig(sc.atlas, i ? 'b' : 'a', sc.chs[i], f.rig.pal); const T = targetPose({ ...g.p[i], st: S.WIN }, g.p[1 - i], g, 30, i); T.ex = i >= 0 && sc.chs[i] === 6 ? 7 : 1; if (sc.chs[i] === 6) r.suit = g.p[i].suit > 0 ? 1 : 0; r.update(T, 1, 0, 0, true); this.sup.rig = r; }
+  mkPortrait(g, i) { const sc = this.sc, f = sc.fig[i], r = new Rig(sc.atlas, i ? 'b' : 'a', sc.chs[i], f.rig.pal); const T = targetPose({ ...g.p[i], st: S.WIN }, g.p[1 - i], g, 30, i); T.ex = i >= 0 && sc.chs[i] === 6 ? 8 : 1; if (sc.chs[i] === 6) r.suit = g.p[i].suit > 0 ? 1 : 0; r.update(T, 1, 0, 0, true); this.sup.rig = r; }
   // vào hiệp: nhìn thẳng vào trạng thái trận, vì sự kiện đầu trận có thể xảy ra trước khi có khung hình đầu tiên
   roundStart(g) { const first = g.round === 1, last = g.w0 === g.maxW - 1 && g.w1 === g.maxW - 1; this.intro = first ? 1 : 0; this.say(last ? 'HIỆP CUỐI' : 'HIỆP ' + g.round, { delay: first ? 92 : 58, life: 50, s: 112 }); }
   update(g, dt) {

@@ -50,7 +50,7 @@ export class Sfx {
       case EV.BLOCK: if (this.ok('bk' + p, 0.03)) { this.thump(230, 110, 0.09, 0.42, P); s.drum('wood', { g: 0.5, pan: P, rate: R(0.5, 0.56) }); s.nz({ b: s.pink, f: 520, q: 0.8, d: 0.12, g: 0.9, pan: P }); if (e.d > 0) this.thump(130, 60, 0.16, 0.4, P); } break;
       case EV.WHOOSH: if (e.a === 20) { this.whoosh(700, 2000, 0.08, 0.16, P); break; } if (e.a === M.E || e.a === M.JE) this.whoosh(360, 1300, 0.2, 0.32, P); else if (e.a === M.D) this.whoosh(420, 2400, 0.2, 0.28, P); else if (e.a === M.T) this.whoosh(300, 700, 0.12, 0.2, P); else this.whoosh(800, 2300, 0.1, 0.22, P); break;
       case EV.CAST: this.cast(g, g.p[p].ch, e.a, e.b, P); break;
-      case EV.SUPER: { s.nz({ f: 200, f1: 5200, q: 0.7, a: 0.5, d: 0.12, g: 0.34 }); s.tone({ f: 55, f1: 110, d: 0.6, a: 0.3, g: 0.4 }); s.drum('crash', { g: 0.4, rev: 0.3 }); s.drum('school', { g: 0.75, rate: 0.75, rev: 0.3 }); const c = g.p[p].ch, root = [146.8, 155.6, 164.8, 130.8, 174.6, 138.6][c]; this.arp(c === 3 ? 'reed' : 'bell', [root, root * st(7), root * 2, root * 2 * st(4), root * 2 * st(7), root * 4], 0.06, 0.24, 0, c === 3 ? { d: 0.2 } : {}); break; }
+      case EV.SUPER: { s.nz({ f: 200, f1: 5200, q: 0.7, a: 0.5, d: 0.12, g: 0.34 }); s.tone({ f: 55, f1: 110, d: 0.6, a: 0.3, g: 0.4 }); s.drum('crash', { g: 0.4, rev: 0.3 }); s.drum('school', { g: 0.75, rate: 0.75, rev: 0.3 }); const c = g.p[p].ch, root = [146.8, 155.6, 164.8, 130.8, 174.6, 138.6, 146.8][c]; this.arp(c === 3 ? 'reed' : 'bell', [root, root * st(7), root * 2, root * 2 * st(4), root * 2 * st(7), root * 4], 0.06, 0.24, 0, c === 3 ? { d: 0.2 } : {}); break; }
       case EV.LAUNCH: this.whoosh(300, 2600, 0.3, 0.3, P); s.tone({ f: 220, f1: 700, d: 0.22, g: 0.12, pan: P, type: 'triangle' }); break;
       case EV.LAND: this.thump(110, 50, 0.08, 0.3, P); this.paper(0.12, 0.07, P, 1400); break;
       case EV.JUMP: this.whoosh(500, 1500, 0.14, 0.14, P); break;
@@ -124,15 +124,18 @@ export class Sfx {
       case 1: s.drum('dum', { g: 0.6, rate: 0.9, pan: P }); this.ping(2093, 0.2, P); this.paper(0.4, 0.16, P); break;
       case 3: s.clip('horn', { g: 0.75, pan: P }); s.clip('car', { g: 0.6, pan: P, rate: 1.15 }); break;
       case 4: s.clip('crash', { g: 1, pan: P }); this.boomy(1, P); break;
-      case 5: this.hu = s.clip(e.b ? 'nooo2' : 'nooo', { g: 0.55, pan: P, rev: 0.25 }); break;
+      case 5: this.hu = e.b ? s.clip('may', { g: 0.85, pan: P, rev: 0.3 }) : s.clip('nooo', { g: 0.6, pan: P, rev: 0.25 }); break;
       case 6: s.clip('car', { g: 0.7, pan: P, rate: 0.95 }); s.drum('wood', { g: 0.4, pan: P }); break;
-      case 7: if (this.hu) { this.hu(e.c >= 28 ? 0.3 : 0.08); this.hu = null; } if (e.c >= 28) { this.boomy(0.7, P); s.nz({ b: s.pink, f: 900, f1: 200, q: 0.6, d: 0.4, g: 0.6, pan: P }); } break;
+      case 7: if (this.hu) { this.hu(e.c >= 28 ? 1.3 : 0.25); this.hu = null; } if (e.c >= 28) { this.boomy(0.7, P); s.nz({ b: s.pink, f: 900, f1: 200, q: 0.6, d: 0.4, g: 0.6, pan: P }); } break;
       case 8: s.tone({ f: 700, f1: 350, d: 0.2, g: 0.16, pan: P }); s.tone({ f: 350, f1: 700, d: 0.2, g: 0.16, pan: P }); break;
       case 9: s.clip('shutter', { g: 1, pan: P }); s.tone({ f: 2400, f1: 5200, d: 0.16, g: 0.08, pan: P }); break;
       case 11: s.clip('quack', { g: 0.35, pan: P, rate: 1.5 + e.b * 0.06 }); break;
       case 12: s.clip('quack', { g: 0.8, pan: P, rate: 1.1 }); break;
       case 13: s.drum('school', { g: 0.7, rate: 0.8 }); break;
       case 14: if (e.b === 0) s.clip('son', { g: 0.8, pan: P * 0.5, rev: 0.4 }); this.boomy(0.5 + e.b * 0.25, P); break;
+      case 17: this.boomy(0.2 + e.b * 0.05, P); break;
+      case 18: s.clip('to', { g: 1.1, pan: P * 0.5, rev: 0.5 }); break;
+      case 19: this.boomy(1, P); s.clip('crash', { g: 0.8, pan: P, rate: 0.6 }); s.drum('dum', { g: 0.9, rate: 0.55, pan: P }); break;
       case 15: for (let i = 0; i < 7; i++) s.clip('quack', { t: now + i * 0.11, g: 0.6, pan: P, rate: R(1.1, 1.7) }); break;
       case 16: s.clip('duck', { g: 1.1, rate: 0.62 }); s.clip('quack', { g: 1.2, rate: 0.55, rev: 0.4 }); s.clip('crash', { g: 0.7, rate: 0.8 }); this.boomy(1, P); s.drum('crash', { g: 0.5, rev: 0.4 }); break;
       default: break;

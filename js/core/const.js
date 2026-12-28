@@ -61,6 +61,7 @@ export const K = {
   WAVE: 21,   // một tiếng hét của chiêu cuối
   FLOCK: 22,  // đàn vịt con chạy thành dãy
   BIGD: 23,   // vịt khổng lồ chạy cuối dãy
+  TO: 24,     // chữ TỜ khổng lồ rơi xuống đầu đối thủ
 };
 
 // Giai đoạn trận

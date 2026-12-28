@@ -82,7 +82,7 @@ export class Touch {
       r.x = x; r.y = y; if (this.own === id) { this.steer(r, x, y); return; } const t = performance.now(); // ngón không giữ cần phải trượt dứt khoát mới giành lại được
       if (Math.hypot(x - r.sx, y - r.sy) > 12 * this.u) this.take(id, r); else if (t - r.at > 250) { r.sx = x; r.sy = y; r.at = t; } return;
     }
-    const u = this.u; if (r.k[0] === 'S' && !r.done) { r.lift = r.y - y; if (r.lift > 15 * u) { this.fire({ S1: B.S1E, S2: B.S2E, S3: B.S3E }[r.k]); r.done = 1; this.btn[r.k].classList.add('up'); if (this.ch === 6 && r.k === 'S2') this.held[id] = B.S2E; } return; }
+    const u = this.u; if (r.k[0] === 'S' && !r.done) { r.lift = r.y - y; if (r.lift > 15 * u) { this.fire({ S1: B.S1E, S2: B.S2E, S3: B.S3E }[r.k]); r.done = 1; this.btn[r.k].classList.add('up'); } return; }
     if (r.k === 'ULT' && !r.done) { if (Math.abs(x - r.x) > 15 * u) { this.fire(B.ULT, x > r.x ? B.R : B.L); r.done = 1; } return; }
     if (BIT[r.k]) { const n = this.hitBtn(x, y, 1); if (n && n !== r.k && BIT[n]) { this.btn[r.k].classList.remove('dn'); r.k = n; this.btn[n].classList.add('dn'); this.held[id] = BIT[n]; this.fire(BIT[n]); } }
   }

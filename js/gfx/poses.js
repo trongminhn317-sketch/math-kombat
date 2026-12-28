@@ -156,11 +156,12 @@ const SP = [
       if (f < c.on) return D(6, { hy: 0, ta: -0.04, hd: -0.14, fx: 20, fy: 50, bx: 30, by: -28, rate: 0.5 }); if (p.mvv && f > s) return D(6, { ta: 0.2, hy: 10, f1: 22, f2: -40, g1: -14, g2: -30, fx: 40, fy: -40, bx: -40, by: -20, rate: 0.6 }); return D(6, { ...arms, rate: 0.5 });
     },
     2(p, f, d, t) {
+      if (p.mvv) return D(6, { fx: 34, fy: 24, bx: -28, by: 30, ta: -0.05, hd: 0.06 + wob(t, 0.09, 0.015), hy: 0, f1: 22, g1: -24, ex: 8, rate: 0.5 });   // để người bạn hét thay
       if (p.mph === 0) return D(6, { ta: -0.3, hx: -12, hd: -0.3, fx: 24, fy: -6, bx: 20, by: -8, hy: 8, sy: 1.03, ex: 4, rate: 0.42 }); if (p.mph === 2) return D(6, { ta: 0.34, hy: 22, hd: 0.24, fx: 24, fy: 66, bx: 14, by: 66, ex: 2, rate: 0.4 });
-      const k = wob(t, 2.4, 1), h = { fx: -46, fy: -14 + k * 2, bx: 50, by: -10 - k * 2 }; return p.mvv ? D(6, { ta: -0.22, hd: -0.34 + k * 0.03, hx: -6, ...h, f1: 34, g1: -40, ex: 5, rate: 0.7 }) : D(6, { ta: 0.24 + k * 0.02, hd: k * 0.03, hx: 12, ...h, f1: 52, g1: -46, ex: 5, rate: 0.7 });
+      const k = wob(t, 2.4, 1), h = { fx: -46, fy: -14 + k * 2, bx: 50, by: -10 - k * 2 }; return D(6, { ta: 0.24 + k * 0.02, hd: k * 0.03, hx: 12, ...h, f1: 52, g1: -46, ex: 5, rate: 0.7 });
     },
     3(p, f, d) { const s = p.mvv ? d.s3.sE : d.s3.sW; if (f < s - 3) return D(6, { fx: 40, fy: 14, bx: 30, by: 30, hd: 0.22, ta: 0.04, rate: 0.4 }); return D(6, { fx: 78, fy: 50, pa: -0.05, ta: 0.12, hx: 8, f1: 42, bx: 44, by: 22, ex: 6, rate: 0.75 }); },
-    9(p, f, d, t) { const c = d.u, k = f - c.s; if (k < 0) return D(6, { ta: -0.34, hx: -14, hd: -0.35, fx: 26, fy: -20, bx: 20, by: -24, hy: 10, ex: 4, rate: 0.4 }); if (k < 3 * c.gap) { const q = (k % c.gap) < 4 ? 1 : 0; return D(6, { ta: 0.4 + q * 0.1, hd: wob(t, 2.2, 0.04), hx: 14 + q * 8, fx: -46, fy: -16, bx: 52, by: -12, f1: 58, g1: -50, ex: 5, rate: 0.7 }); } return D(6, { ta: 0.14, fx: 80, fy: -14, bx: 40, by: 40, f1: 40, ex: 7, rate: 0.6 }); },
+    9(p, f, d, t) { return D(6, { fx: 34, fy: 24, bx: -28, by: 30, ta: -0.05, hd: 0.06 + wob(t, 0.09, 0.015), hy: 0, f1: 22, g1: -24, ex: 8, rate: 0.5 }); },   // khoanh tay cau mày, để hai người bạn hét thay
   },
 ];
 // Fermat đang chờ bút quay về thì tay sau giơ sẵn ra đón

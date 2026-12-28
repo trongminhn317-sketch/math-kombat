@@ -807,19 +807,26 @@ const SPEC = [
     },
     s2(g, i, p, o, d) {                       // Nooooo: giữ nút để hét tiếp
       const c = d.s2;
-      if (p.mph === 0) { if (p.mf >= c.s) { p.mph = 1; p.mf = 0; p.sp = 0; ev(g, EV.DUK, i, 5, p.mvv); } return; }
+      if (p.mvv) {                            // bản E, một người bạn hét thay: mấy, cái, thằng, ngang... TỜ
+        const f = p.mf - c.s, L = 3 * c.gE; if (p.mf === 2) ev(g, EV.DUK, i, 5, 1);
+        if (f >= 0 && f <= L && f % c.gE === 0) { const n = spawn(g, K.WAVE, i, p.x + p.face * 1500, 0); n.v = 3 + f / c.gE; n.vx = p.face * d.u.v; n.aid = p.aid; ev(g, EV.DUK, i, 17, n.v - 3, n.x); }
+        if (f === L) { const n = spawn(g, K.TO, i, o.x, c.ty); n.vx = p.face; n.aid = p.aid; }
+        if (f >= L + c.tt + c.tf + c.rE) toIdle(p);
+        return;
+      }
+      if (p.mph === 0) { if (p.mf >= c.s) { p.mph = 1; p.mf = 0; p.sp = 0; ev(g, EV.DUK, i, 5, 0); } return; }
       if (p.mph === 2) { if (p.mf >= c.r) toIdle(p); return; }
-      const f = p.mf, up = p.mvv, on = f < c.min || (f < c.max[up] && (p.in & (B.S2W | B.S2E | B.W | B.E)) !== 0); p.sp = f;
-      const rg = up ? c.rgE + c.rgkE * f : Math.min(c.rgm, c.rg + c.rgk * f), top = c.y1 + (up ? c.upk * f : 0);
-      hush(g, i, p, rg, top);
+      const f = p.mf, on = f < c.min || (f < c.max && (p.in & (B.S2W | B.W)) !== 0); p.sp = f;
+      const rg = Math.min(c.rgm, c.rg + c.rgk * f);
+      hush(g, i, p, rg, c.y1);
       if (on && f % c.tick !== 1) return;
       const last = on ? 0 : f >= c.big ? 2 : 1, h = rst(HM[i], last === 2 ? c.end : c.d, 1, 'd2', p.aid); p.hph = 0;
-      h.hs = last ? 24 : c.hs; h.bs = c.bs; h.stop = last === 2 ? 10 : 2; h.proj = 1; h.dir = up ? 1 : 0; h.sd = p.face;
-      if (up) { h.kv = 12; h.kf = 6; h.lvy = c.lvy; h.lvx = 14; } else { h.kv = last ? 170 : c.kv; h.kf = last ? 10 : 7; if (last === 2) { h.lvy = 330; h.lvx = 190; h.kd = 1; } }
-      box(i, p, rg, c.y0, top, 0, 0);
+      h.hs = last ? 24 : c.hs; h.bs = c.bs; h.stop = last === 2 ? 10 : 2; h.proj = 1; h.dir = 0; h.sd = p.face;
+      h.kv = last ? 170 : c.kv; h.kf = last ? 10 : 7; if (last === 2) { h.lvy = 330; h.lvx = 190; h.kd = 1; }
+      box(i, p, rg, c.y0, c.y1, 0, 0);
       if (!on) {
         p.mph = 2; p.mf = 0; if (g.noCd === 0 || (g.noCd === 2 && i === 1)) p.cd2 = Math.min(c.cd, c.cd0 + c.cdk * f);
-        ev(g, EV.DUK, i, 7, up, f, rg);
+        ev(g, EV.DUK, i, 7, 0, f, rg);
       }
     },
     s3(g, i, p, o, d) {                       // giơ điện thoại ra: "Nhìn đây này!"
@@ -1265,13 +1272,13 @@ function objTick(g, k) {
       if (b.x < -4 * CELL || b.x > SW + 4 * CELL) clearObj(b);
       return;
     }
-    case K.WAVE: {
-      const c = CH[6].u; b.x += b.vx;
+    case K.WAVE: {                            // v 0 đến 2: ba tiếng SƠN, 3 đến 6: bốn chữ của Nooooo bản E
+      const c = CH[6].u, q = CH[6].s2, w = b.v > 2; b.x += b.vx;
       if (b.c === 0 && abs(b.x - v.x) < HB + 600 && v.y < c.h) {
-        rst(h, c.d, 2, 'dU', b.aid); h.hs = 36; h.bs = 24; h.kv = 46; h.kf = 7; h.stop = 6; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.x = b.x; h.y = 2800;
+        rst(h, w ? q.dE : c.d, w ? 1 : 2, w ? 'd2' : 'dU', b.aid); h.hs = b.v === 6 ? 44 : 36; h.bs = 24; h.kv = w ? 14 : 46; h.kf = 7; h.stop = w ? 4 : 6; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.x = b.x; h.y = 2800;
         if (hitFighter(g, i, vi, h) !== 0) b.c = 1;
       }
-      if (b.x < -3 * CELL || b.x > SW + 3 * CELL) clearObj(b);
+      if (b.x < -3 * CELL || b.x > SW + 3 * CELL || (w && b.t >= q.wl)) clearObj(b);
       return;
     }
     case K.FLOCK: {                           // dãy vịt con: con nào chạy qua cũng giẫm một phát
@@ -1290,6 +1297,19 @@ function objTick(g, k) {
         const r = hitFighter(g, i, vi, h); if (r !== 0) { b.c = 1; ev(g, EV.DUK, i, 16, h.x, r); }
       }
       if ((b.vx > 0 && b.x > SW + 4 * CELL) || (b.vx < 0 && b.x < -4 * CELL) || b.t > 300) clearObj(b);
+      return;
+    }
+    case K.TO: {                              // chữ TỜ: bóng đuổi theo đối thủ, khóa chỗ rồi rơi thẳng xuống. Chặn được, lướt ra kịp thì trượt
+      const c = CH[6].s2; if (b.t < c.tt && !(a.st === S.ATK && a.mv === M.S2 && a.mvv === 1)) { clearObj(b); return; }   // Duck Sin bị đánh ngã trước chữ TỜ thì câu nói dở dang
+      if (b.t < c.lock) b.x = v.x;
+      if (b.t === c.tt) ev(g, EV.DUK, i, 18, b.x);
+      b.y = b.t <= c.tt ? c.ty : b.t >= c.tt + c.tf ? 0 : Math.floor(c.ty * (c.tt + c.tf - b.t) / c.tf);
+      if (b.t === c.tt + c.tf) {
+        let r = 0;
+        if (abs(b.x - v.x) < HB + c.th) { rst(h, c.dT, 1, 'd2', b.aid); h.hs = 36; h.bs = 28; h.kv = 30; h.kf = 6; h.stop = 20; h.proj = 1; h.sd = b.vx; h.lvy = 330; h.lvx = 40; h.kd = 1; h.fin = 1; h.x = b.x; h.y = 2600; r = hitFighter(g, i, vi, h); }
+        ev(g, EV.DUK, i, 19, b.x, r); if (r === 1) ev(g, EV.DUK, i, 20, b.x);
+      }
+      if (b.t >= c.tt + c.tf + 34) clearObj(b);
       return;
     }
     case K.GIFT: {

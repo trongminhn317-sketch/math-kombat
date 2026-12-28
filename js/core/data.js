@@ -96,12 +96,14 @@ export const CH = [
     dash: { dur: 17, can: 13, len: o(5) }, bdash: { dur: 14, len: o(3.4), inv: 6 }, thr: { rg: o(0.8), d: 80 },
     // Xe đen: W gọi xe lao từ sau lưng tới, E nhảy lên nóc xe khoanh tay đi theo. Mặc vest: đòn mạnh hơn, không bị choáng
     s1: { on: 8, s: 12, r: 13, cd: 600, v: 680, back: o(3), half: o(2.2), h: o(2.1), d: 72, hs: 30, bs: 20, lvy: 560, lvx: 80, suit: 330, up: 6, sE: 15, hop: 7, roof: 2500, vE: 600, run: o(11), dE: 88, lvyE: 640 },
-    // Nooooo: giữ nút càng lâu sóng càng xa; W hét ngang, E ngửa mặt hét lên trời. cd0 + cdk × số khung đã hét
-    s2: { s: 8, r: 13, cd: 520, cd0: 110, cdk: 3, min: 12, max: [66, 48], tick: 8, d: 7, end: 26, big: 28, rg: o(2), rgk: 170, rgm: o(11), y0: o(0.4), y1: o(4.4), rgE: o(1.4), rgkE: 60, upk: 190, hs: 18, bs: 13, kv: 58, lvy: 420 },
+    // Nooooo. W: giữ nút càng lâu sóng càng xa, hồi chiêu = cd0 + cdk × số khung đã hét
+    // E: một người bạn hét "Mấy cái thằng ngang... TỜ": bốn chữ đẩy tới (d mỗi chữ, bay wl khung), rồi chữ TỜ rơi xuống đầu. lock: lúc bóng thôi đuổi theo
+    s2: { s: 8, r: 13, cd: 520, cd0: 110, cdk: 3, min: 12, max: 96, tick: 8, d: 7, end: 26, big: 28, rg: o(2), rgk: 170, rgm: o(11), y0: o(0.4), y1: o(4.4), hs: 18, bs: 13, kv: 58,
+      dE: 8, gE: 16, wl: 16, tt: 26, tf: 7, rE: 18, lock: 17, ty: 9000, dT: 84, th: 2100 },
     // Nhìn đây này: W nháy đèn gần cho choáng, E chụp một tấm từ xa cho đứng hình (kể cả đang bay)
     s3: { sW: 9, sE: 21, a: 3, r: 15, cd: 600, dW: 20, dE: 28, rgW: o(3), rgE: o(7), dz: 48, hold: 54, bs: 15 },
     // Sơnnnn: ba tiếng hét, đàn vịt (4 con và số vịt đang theo sau), cuối dãy là vịt khổng lồ
-    u: { s: 10, gap: 14, r: 12, inv: 40, d: 36, v: 700, h: 4600, nd: 4, dd: 10, vd: 460, sp: 1500, tick: 4, big: 84, bh: 3700, br: 1500 },
+    u: { s: 10, gap: 20, r: 30, inv: 40, d: 36, v: 700, h: 4600, nd: 4, dd: 10, vd: 460, sp: 1500, tick: 4, big: 84, bh: 3700, br: 1500 },
     ducks: 5,
   },
 ];

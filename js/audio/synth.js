@@ -12,7 +12,7 @@ export class Synth {
     // tiếng vang của một căn phòng nhỏ
     const n = Math.floor(sr * 1.5), ir = (this.ir = cu ? cu.ir : c.createBuffer(2, n, sr)); if (!cu) for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let lp = 0; for (let i = 0; i < n; i++) { const e = Math.pow(1 - i / n, 2.6); lp += (rnd() - lp) * (0.55 * e + 0.12); d[i] = lp * e * (i < 200 ? i / 200 : 1); } }
     const cv = c.createConvolver(); cv.buffer = ir; const back = G(0.55, this.out); cv.connect(back); this.revS = G(1, cv); this.revM = G(1, cv);
-    this.rec = cu ? cu.rec : {}; if (!cu) for (const k of ['nooo', 'nooo2', 'son', 'horn', 'car', 'crash', 'quack', 'duck', 'shutter']) fetch(new URL(`../../snd/${k}.mp3`, import.meta.url)).then((r) => r.arrayBuffer()).then((b) => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then((b) => { this.rec[k] = b; }).catch(() => {});
+    this.rec = cu ? cu.rec : {}; if (!cu) for (const k of ['nooo', 'son', 'may', 'to', 'horn', 'car', 'crash', 'quack', 'duck', 'shutter']) fetch(new URL(`../../snd/${k}.mp3`, import.meta.url)).then((r) => r.arrayBuffer()).then((b) => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then((b) => { this.rec[k] = b; }).catch(() => {});
     if (cu) { for (const k of ['white', 'pink', 'paper', 'rip']) this[k] = cu[k]; return; }
     this.white = this.noise(2, 0); this.pink = this.noise(2, 1); this.paper = this.crackle(1.6, 900); this.rip = this.crackle(1.2, 5200);
   }
