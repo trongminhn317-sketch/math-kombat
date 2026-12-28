@@ -1,6 +1,6 @@
 // Phòng chơi với bạn bè: tạo phòng, gửi đường dẫn, chọn người cùng nhau, đấu, đấu lại.
 import { h, btn, clamp } from './dom.js';
-import { Stand, face, seg, toggle, vars, moveCard, NCH, ALL, list as roster, hid, HV, nameOf, look, PICK, anyC, anyS } from './parts.js';
+import { Stand, face, seg, toggle, vars, moveCard, NCH, ALL, list as roster, mam, hid, HV, nameOf, look, PICK, anyC, anyS } from './parts.js';
 import { INFO, STAGE_INFO } from '../data/info.js';
 import { VER } from '../core/const.js';
 import { Room, ABC, canPlay } from '../net/room.js';
@@ -93,7 +93,7 @@ export function online(app, q) {
     live = 1; T.key = null; const cards = [...ALL, -2].map((c) => h('button.card', { type: 'button', 'data-mute': 1, style: hid(c) ? HV : c >= 0 ? vars(c) : {}, cls: c < 0 ? 'q' : hid(c) ? 'bian' : '', on: { click: () => { if (S.me.ready) return; S.me.c = c; if (c >= 0) { app.set.last[0] = c; app.save(); } app.snd.ui('pick'); S.push(); up(); if (c >= 0) A.set(c, 0, PICK[c]); } } }, c >= 0 ? look(c, 96) : h('span.qq', null, '?'), h('b', null, c >= 0 ? nameOf(c) : 'Ngẫu nhiên')));
     const slot = (s, i) => h('div.side', { cls: i ? 'r' : 'l' }, h('div.slot', null, h('em'), s.cv, h('div.bubble', { hidden: true }), h('div.nm', null, h('b'), h('small')))); const L = slot(A, 0), Rr = slot(D, 1), rd = btn('Sẵn sàng', () => { S.me.ready = S.me.ready ? 0 : 1; S.push(); up(); S.try(); }, 'main big def'); const cfg = h('div.cfg'), info = h('div.detail');
     const bub = (e) => (t) => { const b = e.querySelector('.bubble'); b.textContent = t; b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => { b.hidden = true; }, 2600); }; S.bub = bub(Rr); S.bubMe = bub(L);
-    body.replaceChildren(h('div.pk.lob', null, L, h('div.mid', null, h('div.cards', null, cards), info, cfg, h('div.row.rdy', null, h('div.says', null, S.says()), h('div.sp'), rd)), Rr)); R = { cards, L, Rr, rd, cfg, info, cf: '' }; up();
+    body.replaceChildren(h('div.pk.lob', null, L, h('div.mid', null, h('div.mams', null, h('div.cards', null, cards.filter((_, i) => i !== NCH - 1)), mam(cards[NCH - 1])), info, cfg, h('div.row.rdy', null, h('div.says', null, S.says()), h('div.sp'), rd)), Rr)); R = { cards, L, Rr, rd, cfg, info, cf: '' }; up();
   }
   function up() {
     const { cards, L, Rr, rd, cfg, info } = R; [[A, L, S.me, 'Bạn'], [D, Rr, S.you, 'Bạn kia']].forEach(([s, e, p, w], i) => { const v = p.c, al = i === 1 && S.me.c === S.you.c ? 1 : 0; s.set(v < 0 ? -1 : v, al); e.classList.toggle('rand', v < 0); for (const [k, x] of Object.entries(hid(v) ? HV : v >= 0 ? vars(v, al) : { '--m': '#5b5f6b', '--l': '#d6d2c6', '--d': '#22252b' })) e.style.setProperty(k, x); e.querySelector('em').textContent = p.name || w; e.querySelector('.nm b').textContent = v >= 0 ? nameOf(v) : 'Ngẫu nhiên'; e.querySelector('.nm small').textContent = p.ready ? '✔ Sẵn sàng' : 'Đang chọn'; e.classList.toggle('on', !!p.ready); });

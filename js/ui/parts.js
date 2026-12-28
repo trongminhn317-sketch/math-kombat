@@ -13,7 +13,7 @@ import { ACT, keyName } from '../game/input.js';
 void ACT;
 
 // Số nhân vật lấy thẳng từ dữ liệu: thêm người mới vào CH và INFO là mọi màn hình tự có thêm người đó
-export const NCH = INFO.length, ALL = INFO.map((_, i) => i), SEC = { open: 0 }, list = () => (SEC.open ? ALL : ALL.slice(0, NCH - 1)), anyC = () => Math.floor(Math.random() * list().length), anyS = () => Math.floor(Math.random() * STAGE_INFO.length);
+export const NCH = INFO.length, ALL = INFO.map((_, i) => i), SEC = { open: 0 }, list = () => ALL.slice(0, NCH - 1), full = () => (SEC.open ? ALL : list()), anyC = () => Math.floor(Math.random() * list().length), anyS = () => Math.floor(Math.random() * STAGE_INFO.length);
 export const PICK = [['S1E'], ['S2W'], ['E'], ['W', 'W2', 'E'], ['S1W'], ['S1W'], ['S3W']];   // động tác khi vừa được chọn
 const SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười', 'mười một', 'mười hai']; export const chu = (n) => SO[n] || String(n), Chu = (n) => chu(n)[0].toUpperCase() + chu(n).slice(1);
 
@@ -69,6 +69,8 @@ export const hid = (v) => v === NCH - 1 && !SEC.open, HV = { '--m': '#2b2e38', '
 // vào trận có nhân vật bí ẩn: từ đây mở luôn
 export function reveal(app, c) { if (SEC.open || !c.includes(NCH - 1)) return 0; SEC.open = 1; app.set.duck = 1; app.save(); return 1; }
 // công thức: chiều rộng tự co nếu khung hẹp
+// Duck Sin không ngồi chung hàng với nhà toán học: list() chỉ có sáu người kia, còn người này có mâm riêng
+export const mam = (...kids) => h('div.mam', null, h('small', null, 'Mâm riêng'), ...kids);
 export const fm = (k, cls = '') => { const f = FM[k]; if (!f) return h('span'); const s = h('span.fmx', { cls, html: fsvg(k) }), v = s.firstChild; const [, , w, H] = f[0]; v.style.height = 'auto'; v.style.width = ((w + 60) / 1000).toFixed(2) + 'em'; v.style.maxWidth = '100%'; v.style.aspectRatio = `${w + 60} / ${H + 60}`; return s; };
 export const FMK = [['pyt0', 'pyt1', 'pyt2', 'pyt3', 'pytU'], ['eul0', 'eul1', 'eul2', 'eul3', 'eulU'], ['gau0', 'gau1', 'gau2', 'gau3', 'gauU'], ['cau0', 'cau1', 'cau2', 'cau3', 'cauU'], ['dir0', 'dir1', 'dir2', 'dir3', 'dirU'], ['fmt0', 'fmt1', 'fmt2', 'fmt3', 'fmtU'], ['sn0', 'sn1', 'sn2', 'sn3', 'snU']];
 
