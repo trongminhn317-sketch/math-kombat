@@ -95,7 +95,7 @@ export class App {
   }
   // iPhone hay mất tiếng sau khi rời trang: quay lại thì hiện bảng Tạm dừng có nút bật lại tiếng. Đang chơi online thì chỉ hiện nút nhỏ, vì trận không dừng được.
   veLai() {
-    if (!IOS || !this.snd.s || !(this.set.sfx > 0 || this.set.mus > 0) || this.over.querySelector('.velai')) return; const cuu = () => { this.snd.cuu(); this.save(); };
+    if (!IOS || !this.set.bang || !this.snd.s || !(this.set.sfx > 0 || this.set.mus > 0) || this.over.querySelector('.velai')) return; const cuu = () => { this.snd.cuu(); this.save(); };
     if (this.net || (this.match && this.match.net)) { const b = h('button.btn.small.velai.noi', { type: 'button', on: { click: () => { cuu(); b.remove(); } } }, 'Mất tiếng? Bật lại'); this.over.append(b); setTimeout(() => b.remove(), 9000); return; }
     const nen = this.tuDung; this.tuDung = null; if (nen) nen.el.classList.add('hid'); let lan = 0; const nut = btn('Mất tiếng? Bật lại', () => { if (lan++) { location.reload(); return; } cuu(); loi.textContent = 'Đã bật lại, chờ một chút. Nghe thấy nhạc chưa?'; nut.textContent = 'Vẫn câm? Tải lại game'; }, ''), loi = h('p', null, 'Vào lại mà không nghe thấy gì thì bấm nút dưới.');
     const M = this.modal(h('div.paper.ask.velai', null, h('h3', null, 'Tạm dừng'), h('div.col', null, btn('Chơi tiếp', () => M.close(), 'main def'), loi, nut)), { cls: 'dim', onClose: () => { if (!nen) return; nen.el.classList.remove('hid'); if (this.modals.includes(nen)) nen.close(); } });
