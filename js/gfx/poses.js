@@ -209,7 +209,8 @@ export function targetPose(p, o, g, t, i) {
     case S.ATK: {
       const n = N[c];
       switch (p.mv) {
-        case M.W: return strike(c, f, d.W, n.W[p.wc === 2 ? 1 : 0]); case M.E: return strike(c, f, d.E, n.E); case M.D: return strike(c, f, d.D, n.D);
+        case M.W: return strike(c, f, d.W, n.W[p.wc === 2 ? 1 : 0]); case M.E: { const q = strike(c, f, d.E, n.E); return c === 6 && f < d.E.s + 12 ? { ...q, ex: 5 } : q; }   // Duck Sin há miệng quát BỰA!
+        case M.D: return strike(c, f, d.D, n.D);
         case M.JW: return { ...D(c, f < d.JW.s ? n.JW[0] : n.JW[1]), ex: 1, rate: f < d.JW.s ? 0.5 : 0.8 }; case M.JE: return { ...D(c, f < d.JE.s ? n.JE[0] : n.JE[1]), ex: 1, rate: f < d.JE.s ? 0.4 : 0.8 };
         case M.S1: return SP[c][1](p, f, d); case M.S2: return SP[c][2](p, f, d, t); case M.S3: return SP[c][3](p, f, d, t); case M.U: return SP[c][9](p, f, d, t);
         default: return ST[c];

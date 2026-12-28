@@ -9,6 +9,7 @@ Tiếng hét là giọng đọc máy tiếng Việt: Piper, giọng `vi_VN-vais1
 | nooo.mp3 | giọng joe, chữ "No" |
 | may.mp3 | giọng vais1000, "Mấy cái thằng ngang" |
 | to.mp3 | giọng vais1000, "Tờ" |
+| bua.mp3 | giọng vais1000, "bựa" |
 | son.mp3 | giọng đọc Piper, chữ "Sơn", chồng hai giọng |
 | horn.mp3 | 423990 Car horn beep beep |
 | car.mp3 | 484191 V12 Engine - Short Rev |
