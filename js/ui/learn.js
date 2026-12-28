@@ -62,7 +62,7 @@ export function startLesson(app, c, i) {
 }
 
 function room(app, m, c, i0) {
-  const LS = lessonsOf(c), foe = FOE(c), hall = HALL(c), root = h('div.lrn', { style: vars(c) }), strip = h('div.lrs'), okB = h('div.lrok'), root2 = app.root; root.append(strip, okB); root2.append(root); root2.classList.add('learning'); let i = i0, L, W, F, mode = 'card', M = null, t = 0, wait = 0, after = null, seed = 1 + Math.floor(Math.random() * 1e6), keys = [], j = 0, sw = 0, slow = 0, idle = 0, hintT = 0;
+  const LS = lessonsOf(c), foe = FOE(c), hall = HALL(c), root = h('div.lrn', { style: vars(c) }), strip = h('div.lrs'), okB = h('div.lrok'), root2 = app.root; root.append(strip, okB); root2.append(root); root2.classList.add('learning'); let i = i0, L, W, F, mode = 'card', M = null, t = 0, wait = 0, after = null, seed = 1 + Math.floor(Math.random() * 1e6), keys = [], j = 0, sw = 0, slow = 0, idle = 0, hintT = 0, giu = 0, lan = 0;
   const speed = () => { m.speed = slow ? 0.5 : 1; };
   const put = (demo) => { m.adopt(fresh(L, c, foe, hall, (seed += 13), demo)); t = 0; wait = 0; after = null; j = 0; idle = 0; };
 
@@ -87,14 +87,14 @@ function room(app, m, c, i0) {
 
   // ----- tập -----
   function practice() {
-    mode = 'try'; root2.classList.remove('lcon'); m.pad = null; m.top = 74; m.sc.hud.hide = 0; m.sc.hud.study = 1; m.ctl = [me(), { t: 'script', f: (_, g) => foeBits(g) }]; app.input.on = 1; app.input.clear(); app.input.layouts = ['solo']; F = new Foe(L.foe); put(0); W = new Watch(L, m.g); F.reset(); app.showPad(app.isTouch ? 1 : 0); if (!L.combo) slow = 0; speed(); strip.hidden = false; draw();
+    mode = 'try'; root2.classList.remove('lcon'); m.pad = null; m.top = 74; m.sc.hud.hide = 0; m.sc.hud.study = 1; m.ctl = [me(), { t: 'script', f: (_, g) => foeBits(g) }]; app.input.on = 1; app.input.clear(); app.input.layouts = ['solo']; F = new Foe(L.foe); lan = 0; put(0); W = new Watch(L, m.g); F.reset(); app.showPad(app.isTouch ? 1 : 0); if (!L.combo) slow = 0; speed(); strip.hidden = false; draw();
   }
   function foeBits(g) { const v = F.bits(g); if (F.say > 0) { const f = m.sc.fig[1]; m.sc.fx.num(f.x, -f.y - 176, String(F.say), m.sc.st('b', 80, '#ffd23f', '#22252b', 9), 84, { tag: 'cd', rot: 0, vx: 0, up: 0.1, life: 29 }); app.snd.ui('tick'); } return v; }
   // dải nhắc phía trên: phím cần bấm, câu nhắc, số lần đã đạt
   let dots, msg, row, slB;
   function draw() {
-    const q = W.cur; sw = side(m.g); keys = q.keys || L.keys; j = L.combo ? W.step : 0; row = h('div.lrk', null, keys.map((k) => keyEl(app, c, k, sw))); lit = row; dots = h('span.lrd', { 'aria-label': `${W.done}/${W.total}` }, Array.from({ length: W.total }, (_, k) => h('i', { cls: k < W.done ? 'on' : '' }))); msg = h('p', null, text(app, q.tip || L.tip)); slB = L.combo ? h('button.tb2', { type: 'button', 'data-snd': 'tick', tabindex: '-1', cls: slow ? 'on' : '', on: { click: (e) => { slow = slow ? 0 : 1; slB.classList.toggle('on', !!slow); speed(); e.currentTarget.blur(); } } }, 'Chậm') : null;
-    const T = (s, fn, cls = '') => h('button.tb2', { type: 'button', 'data-snd': 'page', tabindex: '-1', cls, on: { click: (e) => { e.currentTarget.blur(); fn(); } } }, s); strip.replaceChildren(h('div.lrt', null, h('div.lrh', null, h('b', null, L.combo ? `Combo: ${L.t}` : L.grp === 1 && L.k >= 0 && L.k < 3 ? L.s : L.t), row, dots), msg), h('div.lrb', null, slB, T('Xem mẫu', () => card()), T('Bỏ qua ›', () => jump(i + 1)))); hintT = 0; light();
+    const q = W.cur; sw = side(m.g); keys = q.keys || L.keys; j = L.combo ? W.step : 0; row = h('div.lrk', null, keys.map((k) => keyEl(app, c, k, sw))); lit = row; dots = h('span.lrd', { 'aria-label': `${W.done}/${W.total}` }, Array.from({ length: W.total }, (_, k) => h('i', { cls: k < W.done ? 'on' : '' }))); if (giu && lan) dots.append(h('b.lan', null, `${lan} lần`)); msg = h('p', null, text(app, q.tip || L.tip)); slB = L.combo ? h('button.tb2', { type: 'button', 'data-snd': 'tick', tabindex: '-1', cls: slow ? 'on' : '', on: { click: (e) => { slow = slow ? 0 : 1; slB.classList.toggle('on', !!slow); speed(); e.currentTarget.blur(); } } }, 'Chậm') : null;
+    const T = (s, fn, cls = '') => h('button.tb2', { type: 'button', 'data-snd': 'page', tabindex: '-1', cls, on: { click: (e) => { e.currentTarget.blur(); fn(); } } }, s); strip.replaceChildren(h('div.lrt', null, h('div.lrh', null, h('b', null, L.combo ? `Combo: ${L.t}` : L.grp === 1 && L.k >= 0 && L.k < 3 ? L.s : L.t), row, dots), msg), h('div.lrb', null, slB, T('Cố định', () => { giu = giu ? 0 : 1; draw(); }, giu ? 'on' : ''), T('Xem mẫu', () => card()), T('Bỏ qua ›', () => jump(i + 1)))); hintT = 0; light();
     m.sc.hud.under = below(app, strip);
   }
   // sáng phím kế tiếp trên dải nhắc và trên nút chạm
@@ -116,8 +116,8 @@ function room(app, m, c, i0) {
     if (!L.combo && j < keys.length && passed(keys[j], g, evs)) { if (++j >= keys.length) j = 0; }
     const r = W.tick(g, evs);
     if (r === 'ok') {
-      idle = 0; app.snd.ui(W.done >= W.total ? 'win' : 'pick'); if (navigator.vibrate && app.set.vib && app.touch.on) try { navigator.vibrate(25); } catch (e) { /* máy không rung */ } praise(W.done >= W.total ? 'Xong bài!' : GOOD[W.done % GOOD.length]); strip.classList.remove('bad');
-      if (W.done >= W.total) { mark(app, L); draw(); app.touch.hint(null); wait = 78; after = () => jump(i + 1); return; } draw(); if (L.stay || L.steps) { wait = 0; return; } wait = 54; after = again; return;
+      idle = 0; lan++; app.snd.ui(W.done >= W.total ? 'win' : 'pick'); if (navigator.vibrate && app.set.vib && app.touch.on) try { navigator.vibrate(25); } catch (e) { /* máy không rung */ } praise(W.done >= W.total && !giu ? 'Xong bài!' : GOOD[W.done % GOOD.length]); strip.classList.remove('bad');
+      if (W.done >= W.total) { mark(app, L); draw(); app.touch.hint(null); wait = giu ? 54 : 78; after = () => { if (!giu) { jump(i + 1); return; } W = new Watch(L, m.g); again(); draw(); }; return; } draw(); if (L.stay || L.steps) { wait = 0; return; } wait = 54; after = again; return;
     }
     if (r === 'miss') { hint(reason(W.last), 1); app.snd.ui('back'); if (!L.stay && !(L.foe && L.foe.t === 'strike' && gapOf(g) < 2.5)) { wait = 40; after = again; } j = 0; }
     if (hintT > 0 && --hintT === 0) hint(text(app, W.cur.tip || L.tip));
