@@ -131,10 +131,10 @@ kbd { display:inline-block; min-width:1.7em; padding:.02em .45em; border-radius:
 /* đủ bảy người thì thẻ trên đầu chỉ ghi tên người đang chọn cho khỏi tràn */
 .tabs:has(.tab:nth-child(7)) .tab:not(.on) span { display:none } .tabs:has(.tab:nth-child(7)) .tab:not(.on) { padding-right:.35rem }
 
-/* Duck Sin ngồi mâm riêng, tách khỏi hàng nhà toán học */
-.mams { display:flex; gap:1.1rem; align-items:stretch; flex:none } .mams > .cards { flex:1; min-width:0 } .mam { flex:none; display:flex; align-items:stretch; gap:.35rem; background:#12141c; border-radius:.5rem; padding:.25rem .3rem .25rem .15rem } .mam > small { writing-mode:vertical-rl; transform:rotate(180deg); text-align:center; color:#ffd23f; opacity:1; font-weight:900; font-size:.72rem; white-space:nowrap } .mam .card { width:4rem; flex:1; padding:.4rem .2rem .3rem }
-.arcf > .mam { display:flex; opacity:1; padding:.5rem .8rem .5rem .3rem; align-self:center; color:#fff } .arcf .mam > div { display:grid; justify-items:center; gap:.3rem; opacity:.7 } .arcf .mam > .ok { opacity:1 }
-.tab.mamt { margin-left:1.2rem; box-shadow:0 0 0 .22rem #12141c } .tab.mamt:not(.on) { padding:0 } .tab.mamt.on { background:#12141c; color:#ffd23f }
+/* Duck Sin ở ô riêng, tách khỏi hàng nhà toán học */
+.mams { display:flex; gap:1.3rem; align-items:stretch; flex:none } .mams > .cards { flex:1; min-width:0 } .mam { flex:none; display:flex; align-items:stretch; background:#12141c; border-radius:.5rem; padding:.3rem } .mam .card { width:4.4rem; flex:1; padding:.35rem .2rem .3rem }
+.arcf > .mam { display:flex; opacity:1; padding:.6rem 1rem; align-self:center; color:#fff } .arcf .mam > div { display:grid; justify-items:center; gap:.3rem; opacity:.7 } .arcf .mam > .ok { opacity:1 }
+.tab.mamt { margin-left:1.2rem; background:#12141c; border-radius:.5rem } .tab.mamt,.tabs:has(.tab:nth-child(7)) .tab.mamt:not(.on) { padding:.25rem .3rem } .tab.mamt.on { color:#ffd23f; padding-right:.8rem }
 
 /* ---------- xếp hạng ---------- */
 .rkg { flex:1; min-height:0; display:grid; grid-template-columns:19rem minmax(0,1fr); gap:1.4rem } .rkm { overflow-y:auto; scrollbar-width:none; touch-action:pan-y; display:flex; flex-direction:column; gap:.5rem; border-top:.45rem solid var(--c) } .rkm h3 { color:var(--c); font-size:2rem } .rkm .pts b { font:400 1.7rem var(--big) } .rkm dl { display:grid; grid-template-columns:1fr auto; gap:.2rem .8rem; margin:.3rem 0 } .rkm dd { margin:0; font-weight:900 }
