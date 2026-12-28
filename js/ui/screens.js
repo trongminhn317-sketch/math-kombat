@@ -13,7 +13,7 @@ import { train } from './train.js';
 import { arcade, arcadeEnd } from './arcade.js';
 import { online } from './online.js';
 import { learn, home } from './learn.js';
-import { rank, record, rankLabel } from './rank.js';
+import { rank, record, rankLabel, banned } from './rank.js';
 export { book, arcade, online, learn, rank };
 
 const top = (app, title, ...ex) => h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, title), h('div.sp'), ...ex);
@@ -44,7 +44,7 @@ export function pick(app, q) {
     [[A, L, 0], [D, Rr, 1]].forEach(([s, e, i]) => { if (solo && i) return; const v = sel[i]; s.set(v < 0 ? -1 : v, alt(i)); e.classList.toggle('on', turn === i && !solo); e.classList.toggle('rand', v === -2); const P = v >= 0 && !hid(v) ? PAL[v] : { m: '#5b5f6b', l: '#d6d2c6', d: '#22252b' }; e.style.setProperty('--m', P.m); e.style.setProperty('--l', P.l); e.style.setProperty('--d', P.d); e.querySelector('.nm b').textContent = v >= 0 ? nameOf(v) : v === -2 ? 'Ngẫu nhiên' : 'Chưa chọn'; e.querySelector('.nm small').textContent = v >= 0 ? (hid(v) ? 'Vào trận mới lộ mặt' : INFO[v].style) : v === -2 ? 'Vào trận mới biết là ai' : ''; });
     [...cards, rnd].forEach((c, i) => { const v = i < nx ? i : -2; c.classList.toggle('p1', sel[0] === v && (!two || !lock[0] || 1)); c.classList.toggle('p2', !solo && sel[1] === v); c.classList.toggle('h1', two && !lock[0] && cur[0] === i); c.classList.toggle('h2', two && !lock[1] && cur[1] === i); }); info();
   }
-  function info() { const I = INFO[shown]; const body = hid(shown) ? [h('div.dh', null, h('b', null, '???'), h('small', null, 'Nhân vật bí ẩn')), h('p', null, 'Không ai biết đây là ai. Chọn rồi vào trận, người này mới chịu lộ mặt.')] : [h('div.dh', null, h('b', null, I.name), h('small', null, I.epi + ' · ' + I.years)), h('p', null, I.how), h('div.dr', null, bars(shown), h('div.four', null, I.mv.map((m, i) => h('button.mvb', { type: 'button', style: vars(shown), 'data-snd': 'page', on: { click: () => app.modal(h('div.paper.sheet', null, moves(app, shown, i)), { dismiss: 1, cls: 'big' }) } }, moveIcon(shown, i, 34), h('span', null, m.n))))), h('div.pasl', null, h('small', null, 'Nội tại: ', h('b', null, I.pas.n)), fm(I.pas.fk), h('small', null, I.pas.t()))]; const box = solo ? Rr : detail; box.replaceChildren(...body); if (solo) detail.hidden = true; detail.style.setProperty('--m', PAL[shown].m); }
+  function info() { const I = INFO[shown]; const body = hid(shown) ? [h('div.dh', null, h('b', null, '???'), h('small', null, 'Nhân vật bí ẩn, bị cấm ở rank')), h('p', null, 'Không ai biết đây là ai. Chọn rồi vào trận, người này mới chịu lộ mặt.')] : [h('div.dh', null, h('b', null, I.name), h('small', null, I.epi + ' · ' + I.years)), h('p', null, banned([shown]) ? h('b', null, 'Bị cấm ở rank. ') : null, I.how), h('div.dr', null, bars(shown), h('div.four', null, I.mv.map((m, i) => h('button.mvb', { type: 'button', style: vars(shown), 'data-snd': 'page', on: { click: () => app.modal(h('div.paper.sheet', null, moves(app, shown, i)), { dismiss: 1, cls: 'big' }) } }, moveIcon(shown, i, 34), h('span', null, m.n))))), h('div.pasl', null, h('small', null, 'Nội tại: ', h('b', null, I.pas.n)), fm(I.pas.fk), h('small', null, I.pas.t()))]; const box = solo ? Rr : detail; box.replaceChildren(...body); if (solo) detail.hidden = true; detail.style.setProperty('--m', PAL[shown].m); }
   const real = (v) => (v >= 0 ? v : anyC()); function done() { if (!solo) { if (sel[0] >= 0) set.last[0] = sel[0]; if (sel[1] >= 0) set.last[1] = sel[1]; app.save(); } if (solo) { set.last[0] = sel[0]; app.save(); app.go('arcade', { ch: sel[0], run: 1 }, { replace: 1 }); } else if (mode === 'train') startTrain(app, [real(sel[0]), real(sel[1])]); else app.go('stage', { mode, sel: sel.slice() }); q.sel = sel.slice(); }
   paint();
   return { el, at: [0.5, 0.5, 1], a: 0.1, tick: (dt) => { A.tick(dt); if (!solo) D.tick(dt); }, enter: () => next.focus({ preventScroll: true }), key: (e) => {
@@ -86,7 +86,7 @@ export function summary(app, m) {
 }
 export function results(app, m) {
   if (m.o.mode === 'arcade') return arcadeEnd(app, m); const s = summary(app, m), you = m.o.you ?? -1, win = m.g.winner - 1 === you; if (you >= 0 && m.o.mode === 'ai' && win) { const r = app.set.rec, k = m.o.c[0] + '.' + m.o.level; r[k] = (r[k] || 0) + 1; app.save(); }
-  const rk = you >= 0 && m.o.mode === 'ai' ? record(app, m.o.c[you], m.g.winner ? (win ? 1 : -1) : 0, { lv: m.o.level }) : null;
+  const rk = you >= 0 && m.o.mode === 'ai' ? record(app, m.o.c, you, m.g.winner ? (win ? 1 : -1) : 0, { lv: m.o.level }) : null;
   app.touch.show(0); m.sc.hud.hide = 1; m.side = m.sc.fig[Math.max(0, m.g.winner - 1)] ? 190 : 0; let M; const cl = (f) => () => { M.close(); f(); }; const rp = m.fin && m.fin.src !== null ? btn('Xem lại pha kết liễu', () => { M.el.classList.add('hid'); if (!app.replay(m, () => { M.el.classList.remove('hid'); m.sc.hud.hide = 1; })) M.el.classList.remove('hid'); }, '') : null;
   // thắng máy thì mời lên một mức, thua thì cho xuống một mức
   const to = m.o.mode === 'ai' && m.g.winner ? m.o.level + (win ? 1 : -1) : -1, lv = to >= 0 && to < 3 ? btn(`Thử mức ${['Dễ', 'Vừa', 'Khó'][to]}`, cl(() => { app.set.level = to; app.save(); startAI(app, m.o.c.slice(), m.o.stage, to); }), '') : null;

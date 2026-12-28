@@ -222,3 +222,5 @@ Bản sau: Nooooo bản E đổi thành "Mấy cái thằng ngang... TỜ", ngư
 Sau đó máu nâng lại 900 theo ý chủ game, kèm luật thủy tinh: dùng xong TỜ hoặc chiêu cuối thì đánh đau hơn 30% trong 3 giây, nhưng ăn đòn đau hơn 50% trong 5 giây.
 
 Hạ độ chính xác xe và tiếng hét, sát thương giữ nguyên. Tham khảo Happy Chaos trong Guilty Gear Strive 2.01 (tâm ngắm không còn bám ngay, chờ lâu hơn mới bắn được). Xe: báo trước lâu hơn, chạy chậm hơn, vùng trúng hẹp và thấp hơn, quá 8 ô thì xe đuối (44 thay vì 72, choáng ít, không hất), hồi 11,5 giây thay vì 10, đứng nóc xe đi 8 ô thay vì 11. Nooooo: xa nhất 7 ô thay vì 11, nhảy cao là qua được, hồi chiêu lâu hơn. TỜ: bóng đuổi có tốc độ, vùng rơi hẹp hơn, bốn chữ đầu bay ngắn hơn. Thắng từ khoảng 75% còn khoảng 65%.
+
+Theo ý chủ game: tầm, tốc độ và vùng trúng của xe, Nooooo, TỜ trả về như trước lần hạ độ chính xác; chỉ hạ sát thương: xe 72 xuống 62, đứng nóc xe 88 xuống 56 vì trên nóc không ai chạm tới, Nooooo 7 xuống 6 mỗi nhịp, TỜ 84 xuống 70. Xe trúng người cách hơn 8 ô thì còn 38 (nóc xe 34), choáng ít. Duck Sin bị cấm ở rank.

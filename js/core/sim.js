@@ -1268,10 +1268,10 @@ function objTick(g, k) {
     }
     case K.CAR: {                             // xe đen chạy sát sàn: chặn được, nhảy qua được
       const c = CH[6].s1; b.x += b.vx;
-      const weak = b.v === 0 && b.t * c.v >= c.far;
-      if (weak && (b.t - 1) * c.v < c.far) ev(g, EV.DUK, i, 24, 0, b.x);
+      const cv = b.v ? c.vE : c.v, far = c.far + (b.v ? c.vE * (c.hop + 1) : c.back), weak = b.t * cv >= far;
+      if (weak && (b.t - 1) * cv < far) ev(g, EV.DUK, i, 24, 0, b.x);
       if (b.c === 0 && abs(b.x - v.x) < HB + c.half && v.y < c.h) {
-        rst(h, b.v ? c.dE : c.d, 1, 'd1', b.aid); h.hs = c.hs; h.bs = c.bs; h.kv = 160; h.bkv = 210; h.kf = 11; h.stop = 12; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.lvy = b.v ? c.lvyE : c.lvy; h.lvx = c.lvx; if (weak) { h.raw = c.dF; h.hs = c.hsF; h.bs = c.bsF; h.kv = 90; h.lvy = 0; h.lvx = 0; h.stop = 7; } h.x = v.x - h.sd * 900; h.y = 1500;
+        rst(h, b.v ? c.dE : c.d, 1, 'd1', b.aid); h.hs = c.hs; h.bs = c.bs; h.kv = 160; h.bkv = 210; h.kf = 11; h.stop = 12; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.lvy = b.v ? c.lvyE : c.lvy; h.lvx = c.lvx; if (weak) { h.raw = b.v ? c.dEF : c.dF; h.hs = c.hsF; h.bs = c.bsF; h.kv = 90; h.lvy = 0; h.lvx = 0; h.stop = 7; } h.x = v.x - h.sd * 900; h.y = 1500;
         const r = hitFighter(g, i, vi, h);
         if (r !== 0) { b.c = 1; ev(g, EV.DUK, i, 4, h.x, r); if (b.v && a.st === S.ATK && a.mv === M.S1 && a.mph === 1) a.hit = r === 1 ? 1 : 2; }
       }
@@ -1307,7 +1307,7 @@ function objTick(g, k) {
     }
     case K.TO: {                              // chữ TỜ: bóng đuổi theo đối thủ, khóa chỗ rồi rơi thẳng xuống. Chặn được, lướt ra kịp thì trượt
       const c = CH[6].s2; if (b.t < c.tt && !(a.st === S.ATK && a.mv === M.S2 && a.mvv === 1)) { clearObj(b); return; }   // Duck Sin bị đánh ngã trước chữ TỜ thì câu nói dở dang
-      if (b.t < c.lock) b.x += Math.max(-c.chase, Math.min(c.chase, v.x - b.x));
+      if (b.t < c.lock) b.x = v.x;
       if (b.t === c.tt) ev(g, EV.DUK, i, 18, b.x);
       b.y = b.t <= c.tt ? c.ty : b.t >= c.tt + c.tf ? 0 : Math.floor(c.ty * (c.tt + c.tf - b.t) / c.tf);
       if (b.t === c.tt + c.tf) {
