@@ -134,6 +134,8 @@ export class Sfx {
       case 13: s.drum('school', { g: 0.7, rate: 0.8 }); break;
       case 14: if (e.b === 0) s.clip('son', { g: 0.8, pan: P * 0.5, rev: 0.4 }); this.boomy(0.5 + e.b * 0.25, P); break;
       case 17: this.boomy(0.2 + e.b * 0.05, P); break;
+      case 21: this.arp('bell', [2093, 1568, 1245], 0.03, 0.22, P); break;
+      case 22: this.arp('reed', [196, 294, 392], 0.05, 0.2, P); break;
       case 18: s.clip('to', { g: 1.1, pan: P * 0.5, rev: 0.5 }); break;
       case 19: this.boomy(1, P); s.clip('crash', { g: 0.8, pan: P, rate: 0.6 }); s.drum('dum', { g: 0.9, rate: 0.55, pan: P }); break;
       case 15: for (let i = 0; i < 7; i++) s.clip('quack', { t: now + i * 0.11, g: 0.6, pan: P, rate: R(1.1, 1.7) }); break;

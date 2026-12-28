@@ -90,7 +90,7 @@ export const CH = [
     hov: { max: 22, add: 14 },
   },
   {
-    key: 'ducksin', name: 'Duck Sin', hp: 700, spd: 8,
+    key: 'ducksin', name: 'Duck Sin', hp: 900, spd: 8,
     W: W(27, 5), E: E(60, 11, { rg: o(2.6) }), D: D(56, 8, { rg: o(1.6), y1: o(6.5) }), JW: JW(28), JE: JE(60, { rg: o(1.5), y0: o(-1.8) }),
     // Lướt sóng: trượt 5 ô trên một đường hình sin
     dash: { dur: 17, can: 13, len: o(5) }, bdash: { dur: 14, len: o(3.4), inv: 6 }, thr: { rg: o(0.8), d: 80 },
@@ -105,6 +105,8 @@ export const CH = [
     // Sơnnnn: ba tiếng hét, đàn vịt (4 con và số vịt đang theo sau), cuối dãy là vịt khổng lồ
     u: { s: 10, gap: 20, r: 30, inv: 40, d: 36, v: 700, h: 4600, nd: 4, dd: 10, vd: 460, sp: 1500, tick: 4, big: 84, bh: 3700, br: 1500 },
     ducks: 5,
+    // phái thủy tinh: dùng xong TỜ hoặc chiêu cuối thì hăng trong hang khung, đánh đau hơn hP%, đồng thời rạn trong vo khung, ăn đòn đau hơn vP%
+    glass: { hang: 180, hP: 30, vo: 300, vP: 50 },
   },
 ];
 

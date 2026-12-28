@@ -233,9 +233,11 @@ function hitCore(g, ai, vi, h) {
     if (a.ch === 5 && h.cls < 2) addPage(g, ai);
     if (a.ch === 6) {
       if (a.suit > 0) { v.cbNum *= CH[6].s1.up; v.cbDen *= 5; }
+      if (a.hang > 0 && h.cls < 2) { v.cbNum *= 100 + CH[6].glass.hP; v.cbDen *= 100; }
       if (h.src !== 'dW' && h.src !== 'dJ' && h.cls < 2 && a.duck < CH[6].ducks) { a.duck++; ev(g, EV.DUK, ai, 11, a.duck); }
     }
     if (v.ch === 6 && v.duck > 0 && v.cbN === 1 && h.cls < 2) { v.duck--; v.cbDen *= 2; ev(g, EV.DUK, vi, 12, v.duck); }   // vịt con nhảy ra đỡ hộ: đòn đầu chỉ còn một nửa
+    if (v.ch === 6 && v.vo > 0) { v.cbNum *= 100 + CH[6].glass.vP; v.cbDen *= 100; }   // người thủy tinh
     a.hits++;
   }
   v.cbHits++;
@@ -811,7 +813,7 @@ const SPEC = [
         const f = p.mf - c.s, L = 3 * c.gE; if (p.mf === 2) ev(g, EV.DUK, i, 5, 1);
         if (f >= 0 && f <= L && f % c.gE === 0) { const n = spawn(g, K.WAVE, i, p.x + p.face * 1500, 0); n.v = 3 + f / c.gE; n.vx = p.face * d.u.v; n.aid = p.aid; ev(g, EV.DUK, i, 17, n.v - 3, n.x); }
         if (f === L) { const n = spawn(g, K.TO, i, o.x, c.ty); n.vx = p.face; n.aid = p.aid; }
-        if (f >= L + c.tt + c.tf + c.rE) toIdle(p);
+        if (f >= L + c.tt + c.tf + c.rE) { toIdle(p); glass(g, i, p); }
         return;
       }
       if (p.mph === 0) { if (p.mf >= c.s) { p.mph = 1; p.mf = 0; p.sp = 0; ev(g, EV.DUK, i, 5, 0); } return; }
@@ -850,10 +852,12 @@ const SPEC = [
         const q = spawn(g, K.BIGD, i, n.x - p.face * (m * c.sp + 1800), 0); q.a = m; q.vx = p.face * c.vd; q.aid = p.aid;
         ev(g, EV.DUK, i, 15, m, n.x);
       }
-      if (f >= 3 * c.gap + c.r) toIdle(p);
+      if (f >= 3 * c.gap + c.r) { toIdle(p); glass(g, i, p); }
     },
   },
 ];
+// Duck Sin dùng xong chiêu mạnh: đánh đau hơn một lúc, thủ yếu lâu hơn một chút
+function glass(g, i, p) { p.hang = CH[6].glass.hang; p.vo = CH[6].glass.vo; ev(g, EV.DUK, i, 22); }
 // tiếng hét gặp vật đang bay thì hai sóng ngược pha triệt tiêu nhau
 function hush(g, i, p, rg, top) {
   for (let k = 0; k < NO; k++) {
@@ -1443,6 +1447,7 @@ function timers(g, i) {
   if (p.rev > 0) p.rev--; if (p.revImm > 0) p.revImm--;
   if (p.tog > 0) p.tog--; if (p.nomul > 0) p.nomul--; if (p.flick > 0) p.flick--;
   if (p.linkT > 0) p.linkT--; if (p.splitT > 0) p.splitT--;
+  if (p.vo > 0 && --p.vo === 0) ev(g, EV.DUK, i, 23); if (p.hang > 0 && --p.hang === 0) ev(g, EV.DUK, i, 21);
   if (p.suit > 0 && --p.suit === 0) ev(g, EV.DUK, i, 2);
   if (p.chainT > 0 && --p.chainT === 0 && p.chain > 0) { p.chain = 0; ev(g, EV.CHAIN, i, 0, 0); }
   if (p.shT > 0 && --p.shT === 0 && p.sh > 0) { p.sh = 0; ev(g, EV.SHIELDPOP, i, 2); }

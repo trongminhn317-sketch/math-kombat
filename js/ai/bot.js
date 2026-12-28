@@ -194,7 +194,7 @@ function side(g, i) {
     case 1: v += p.dig * 9 + p.sh * 9; break;
     case 2: v += p.chain * 4 + (p.linkT > 0 ? 12 : 0); break;
     case 3: if (p.splitT > 0) v += 10; break;
-    case 6: v += p.duck * 5 + (p.suit > 0 ? 10 : 0); break;
+    case 6: v += p.duck * 5 + (p.suit > 0 ? 10 : 0) + (p.hang > 0 ? 5 : p.vo > 0 ? -8 : 0); break;
     case 4: v += p.blk * 6 + (p.flick > 0 ? 12 : 0); break;
     default: if (p.nomul > 0) v += 3;
   }

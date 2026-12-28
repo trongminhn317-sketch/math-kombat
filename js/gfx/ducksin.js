@@ -29,6 +29,7 @@ function car(sc, G, i, x, d, t, vx, a = 1) {
   G.blobE(x, 4, 150, 14, COL(SH, 0.5 * a), 1.2); put(sc, G, i, 'car', x, -28 + b, d, 1, Math.sin(t * 0.9) * 0.012 - 0.03, a); for (const w of [-79, 80]) { const s = map(sc, i, 'wheel'); if (s) G.sprite(s, x + w * d, -23, t * 0.55 * d, d, 1, COL(WH, a), 0); }
   const hx = x + d * 134, hy = -52; for (const [w, al] of [[150, 0.18], [90, 0.3], [40, 0.45]]) G.tri(hx, hy, hx + 330 * d, hy - w * 0.35, hx + 330 * d, hy + w * 0.5, COL(0xfff3b0, al * a), 0); G.blob(hx, hy, 60, COL(0xfff3b0, 0.9 * a), 1.4, true); void sp;
 }
+const CRACK = [[-4, 8, 10, -8, 4, -26, 20, -44], [10, -8, 28, -2, 36, -14], [-4, 8, -20, 16, -26, 34], [-4, 8, 6, 26, -2, 46], [4, -26, -14, -34, -20, -52]];
 const SAY = ['MẤY', 'CÁI', 'THẰNG', 'NGANG…'];
 // hai người bạn chạy ra hét. one: chỉ một người
 function pals(sc, G, i, f, d, t, out, one) {
@@ -59,6 +60,9 @@ export const DUCKSIN = {
     const d = p.face, t = sc.t;
     // vịt con theo sau thành hàng: đi trễ dần theo người
     const H = f.ducks || (f.ducks = [0, 1, 2, 3, 4].map((k) => f.x - d * (58 + k * 30))); for (let k = 0; k < 5; k++) { const lead = k ? H[k - 1] : f.x, gap = k ? 34 : 64, dx = lead - H[k]; if (Math.abs(dx) > 900) H[k] = lead - d * gap; else if (Math.abs(dx) > gap) H[k] += (dx - Math.sign(dx) * gap) * 0.16; if (k < p.duck) { const mv = Math.abs(dx) > gap + 3; duck(sc, G, i, H[k], 4, mv ? Math.sign(dx) : d, 0.6, mv ? t * 0.7 + k : 0.4 * Math.sin(t * 0.07 + k)); } }
+    // rạn như thủy tinh: vết nứt trắng trên người; hăng: viền đỏ rực bên ngoài
+    if (p.vo > 0) { const h = p.hang > 0, left = p.vo, a = cl(left / 40) * (left < 60 && Math.floor(t / 5) & 1 ? 0.4 : 1), y0 = -f.y - 104; if (h) { G.blobE(f.x, y0, 100, 140, COL(0xff4a2a, 0.3 * a), 1.3); for (let k = 0; k < 6; k++) { const q = (t * 0.03 + k / 6) % 1, x0 = f.x + Math.sin(k * 2.4) * 62; kite(G, x0, -f.y - 20 - q * 190, x0 + Math.sin(t * 0.2 + k) * 8, -f.y - 62 - q * 190, 7 * (1 - q), COL(k & 1 ? YEL : 0xff5a3a, a * (1 - q)), 0.4); } }
+      for (const L of CRACK) { const q = L.map((v, n) => (n & 1 ? y0 + v : f.x + v * d)); G.path(q, 6, COL(INK, 0.45 * a), 1); G.path(q, 3, COL(0xe6f8ff, a), 1); } }
     if (p.suit > 0 && p.suit < 90 && (Math.floor(t / 5) & 1)) G.circle(f.x, -f.y - 120, 100, COL(WH, 0.25), 4);
     if (p.st !== S.ATK) return;
     if (p.mv === M.S2 && p.mvv) { const c = C.s2, q = p.mf - c.s, L = 3 * c.gE, end = L + c.tt + c.tf + c.rE; pals(sc, G, i, f, d, p.mf + 3, (q - end + 9) / 9, 1); if (q >= 0 && q < end - 9 && !(q > L + 12 && q < L + c.tt)) { const [x, y] = palMouth(f, d); waves(sc, G, x, y, d, 0, 200, t, P, 0.8); } }
@@ -100,6 +104,9 @@ export const DUCKSIN = {
       case 14: { const m = palMouth(f, d), wx = f.x - (f.palN ? 172 * d : 0), c = ['#ffffff', '#ffd23f', '#ff7a5c'][e.b]; sc.shake(9 + e.b * 3); sc.punch(0.03 + e.b * 0.012, m[0] + 120 * d, m[1], d * 10, 0); F.ring(m[0], m[1], 30, 230, WH, 18, 22); F.shock(m[0] + 60 * d, m[1], 380, 0.04); F.num(wx + (e.b - 1) * 100, -TOP[6] - 70, ['S', 'Ơ', 'NNNNN!'][e.b], big(sc, c), 92 + e.b * 8, { rot: (e.b - 1) * 0.08, vx: 0, up: 0.3, life: 62 - e.b * 15 }); break; }
       case 15: F.smoke(X(e.c), 12, dust, 1.3, d); break;
       case 16: { sc.shake(24); sc.flash(0xfff2b0, 0.45, 0.05); sc.punch(0.09, x, y, d * 14, -8); F.hit(x, y, flip(d, -0.6), 3, P, P, { c: YEL, s: 46 }); F.star(x, y, 150, YEL, { n: 14, life: 24 }); F.focus(x, y, 20, { c: 0xfff2b0, r: 280, n: 40 }); F.slam(x, 2.2, P, dust); F.shock(x, y, 540, 0.055, 30); F.num(x, y - 150, 'QUẠCCC!!!', big(sc), 96, { rot: -0.08, vx: 0, life: 70 }); for (let q = 0; q < 26; q++) F.p(x, y, R(-10, 12), R(-14, -2), { k: 1, c: q & 1 ? YEL : 0xfff6d8, s: R(6, 13), life: 80, g: 0.16, dr: 0.95 }); break; }
+      case 21: F.burst(f.x, -f.y - 104, 14, [WH, 0xbfeaff], { v0: 3, v1: 8 }); F.num(f.x, -f.y - TOP[6] - 10, 'Hết hăng, còn rạn!', sc.st('b', 60, '#c8f0ff', '#12182e', 7), 30, { rot: 0, vx: 0, life: 56 }); break;
+      case 22: F.ring(f.x, -f.y - 104, 30, 210, 0xff4a2a, 22, 22); F.num(f.x, -f.y - TOP[6] - 10, 'HĂNG! đánh đau, thủ yếu', sc.st('b', 60, '#ffb199', '#3a0d08', 7), 30, { rot: 0, vx: 0, life: 70 }); break;
+      case 23: F.smoke(f.x, 6, 0xdfe6f2, 0.8); break;
       case 17: { const m = palMouth(f, d); sc.shake(4 + e.b); F.ring(m[0], m[1], 20, 150, WH, 12, 18); F.num(m[0] + d * 20 + (e.b & 1 ? 26 : -26), m[1] - 110 - (e.b & 1) * 26, SAY[e.b], big(sc, ['#ffffff', '#ffd23f', '#ff7a5c', '#ff9ac0'][e.b]), 52 + e.b * 6, { rot: (e.b & 1 ? 1 : -1) * 0.06, vx: 0, up: 0.3, life: 30 + (e.b === 3 ? 14 : 0) }); break; }
       case 18: { const m = palMouth(f, d); F.ring(m[0], m[1], 30, 260, 0xff5a4a, 22, 20); F.shock(m[0], m[1], 380, 0.04); break; }
       case 19: { sc.shake(30); sc.flash(WH, 0.5, 0.06); sc.punch(0.1, x, -120, 0, 26); F.slam(x, 2.8, P, dust); F.shock(x, -60, 620, 0.065, 32); F.focus(x, -90, 20, { c: WH, r: 280, n: 36 }); for (const s of [-1, 1]) F.smoke(x + s * 90, 10, dust, 1.4, s); if (e.c) F.star(x, -90, 170, 0xff5a4a, { n: 14, life: 20 }); break; }
