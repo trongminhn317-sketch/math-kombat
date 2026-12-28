@@ -13,7 +13,8 @@ import { train } from './train.js';
 import { arcade, arcadeEnd } from './arcade.js';
 import { online } from './online.js';
 import { learn, home } from './learn.js';
-export { book, arcade, online, learn };
+import { rank, record, rankLabel } from './rank.js';
+export { book, arcade, online, learn, rank };
 
 const top = (app, title, ...ex) => h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, title), h('div.sp'), ...ex);
 
@@ -23,7 +24,7 @@ export function title(app) {
   const L = (w, k) => h('span.lw', null, ...[...w].map((c, i) => h('span.ch', { 'data-t': c, style: { '--c': PAL[(i + k) % NCH].m, '--r': [-5, 3, -2, 4, -3, 5][(i * 2 + k) % 6] + 'deg', '--i': i + k * 4 } }, c)));
   const two = !app.isTouch || app.input.pads().length > 1; const it = (t, sub, fn, cls = '') => h('button.btn.item', { type: 'button', cls, on: { click: fn } }, h('b', null, t), h('small', null, sub));
   const menu = h('nav.menu', null, it('Đấu với máy', 'Ba mức, chọn người và sàn', () => app.go('pick', { mode: 'ai' }), 'c0 def'), it('Chơi với bạn bè', 'Tạo phòng, gửi đường dẫn là vào', () => app.go('online'), 'c1'), two ? it('Hai người một máy', 'Chung bàn phím hoặc tay cầm', () => app.go('pick', { mode: 'two' }), 'c2') : null, it('Vượt ải', `Hạ lần lượt ${chu(roster().length + 1)} đối thủ`, () => app.go('arcade'), 'c3'), it('Luyện tập', 'Học từng chiêu, từng combo của mỗi người', () => app.go('learn'), 'c4'), it('Sổ định lý', 'Mỗi chiêu là một định lý, xem thử được', () => app.go('book', { ch: 0 }), 'c5'));
-  const el = h('section', null, h('div.left', null, h('h1.logo', { 'aria-label': 'Math Kombat' }, L('MATH', 0), L('KOMBAT', 1)), h('p.tag', null, `${Chu(NCH - 1)} nhà toán học, một kẻ bí ẩn. Mỗi chiêu là một định lý.`), row), h('div.right', null, menu, h('div.row.minis', null, btn('Cách chơi', () => help(app), 'small'), btn('Cài đặt', () => app.go('settings'), 'small'), app.canFull && !app.isTouch ? btn('Toàn màn hình', () => app.full(), 'small') : null)));
+  const el = h('section', null, h('div.left', null, h('h1.logo', { 'aria-label': 'Math Kombat' }, L('MATH', 0), L('KOMBAT', 1)), h('p.tag', null, `${Chu(NCH - 1)} nhà toán học, một kẻ bí ẩn. Mỗi chiêu là một định lý.`), row), h('div.right', null, menu, h('div.row.minis', null, btn(rankLabel(app), () => app.go('rank'), 'small rkbtn'), btn('Cách chơi', () => help(app), 'small'), btn('Cài đặt', () => app.go('settings'), 'small'), app.canFull && !app.isTouch ? btn('Toàn màn hình', () => app.full(), 'small') : null)));
   return { el, at: [0.33, 0.36, 1.25], a: 0.2, tick: (dt) => cast.tick(dt), enter: () => { [...'MATHKOMBAT'].forEach((_, i) => setTimeout(() => app.snd.ui('drop'), 90 + i * 70)); } };
 }
 export function nogl(app) { return { el: h('section', null, h('div.paper.ask', null, h('h3', null, 'Trình duyệt chưa vẽ được cảnh đấu'), h('p', null, 'Game cần WebGL 2. Hãy cập nhật trình duyệt, bật tăng tốc phần cứng, hoặc mở bằng Chrome, Edge, Firefox hay Safari bản mới.'), btn('Về trang đầu', () => app.go('title', {}, { root: 1 }), 'main def'))) }; }
@@ -85,11 +86,12 @@ export function summary(app, m) {
 }
 export function results(app, m) {
   if (m.o.mode === 'arcade') return arcadeEnd(app, m); const s = summary(app, m), you = m.o.you ?? -1, win = m.g.winner - 1 === you; if (you >= 0 && m.o.mode === 'ai' && win) { const r = app.set.rec, k = m.o.c[0] + '.' + m.o.level; r[k] = (r[k] || 0) + 1; app.save(); }
+  const rk = you >= 0 && m.o.mode === 'ai' ? record(app, m.o.c[you], m.g.winner ? (win ? 1 : -1) : 0, { lv: m.o.level }) : null;
   app.touch.show(0); m.sc.hud.hide = 1; m.side = m.sc.fig[Math.max(0, m.g.winner - 1)] ? 190 : 0; let M; const cl = (f) => () => { M.close(); f(); }; const rp = m.fin && m.fin.src !== null ? btn('Xem lại pha kết liễu', () => { M.el.classList.add('hid'); if (!app.replay(m, () => { M.el.classList.remove('hid'); m.sc.hud.hide = 1; })) M.el.classList.remove('hid'); }, '') : null;
   // thắng máy thì mời lên một mức, thua thì cho xuống một mức
   const to = m.o.mode === 'ai' && m.g.winner ? m.o.level + (win ? 1 : -1) : -1, lv = to >= 0 && to < 3 ? btn(`Thử mức ${['Dễ', 'Vừa', 'Khó'][to]}`, cl(() => { app.set.level = to; app.save(); startAI(app, m.o.c.slice(), m.o.stage, to); }), '') : null;
   const hoc = m.o.mode === 'ai' && you >= 0 && !win ? btn(`Học chơi ${INFO[m.o.c[you]].name}`, cl(() => home(app, m.o.c[you])), '') : null; // thua máy thì mời vào học đúng người vừa dùng
-  M = app.modal(h('div.paper.res', null, h('h3', { cls: you < 0 || win ? 'win' : 'lose' }, s.head), h('p.sub', null, s.sub), h('div.resb', null, s.stats, s.th), h('div.row', null, btn('Đấu lại', cl(() => { m.again({ seed: 0 }); m.sc.hud.hide = 0; app.showPad(app.isTouch ? 1 : 0); }), 'main def'), hoc, lv, rp, btn('Đổi nhân vật', cl(() => app.leaveMatch('pick', { mode: m.o.mode, sel: m.o.c.slice() }).then(() => fixStack(app))), ''), hoc ? null : btn('Đổi sàn', cl(() => app.leaveMatch('stage', { mode: m.o.mode, sel: m.o.c.slice(), s: m.o.stage }).then(() => { fixStack(app); app.stack.splice(1, 0, { name: 'pick', params: { mode: m.o.mode, sel: m.o.c.slice() } }); })), ''), btn('Trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' }))), { cls: 'side' }); if (!win && you >= 0) app.snd.ui('back');
+  M = app.modal(h('div.paper.res', null, h('h3', { cls: you < 0 || win ? 'win' : 'lose' }, s.head), h('p.sub', null, s.sub), rk, h('div.resb', null, s.stats, s.th), h('div.row', null, btn('Đấu lại', cl(() => { m.again({ seed: 0 }); m.sc.hud.hide = 0; app.showPad(app.isTouch ? 1 : 0); }), 'main def'), hoc, lv, rp, btn('Đổi nhân vật', cl(() => app.leaveMatch('pick', { mode: m.o.mode, sel: m.o.c.slice() }).then(() => fixStack(app))), ''), hoc ? null : btn('Đổi sàn', cl(() => app.leaveMatch('stage', { mode: m.o.mode, sel: m.o.c.slice(), s: m.o.stage }).then(() => { fixStack(app); app.stack.splice(1, 0, { name: 'pick', params: { mode: m.o.mode, sel: m.o.c.slice() } }); })), ''), btn('Trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' }))), { cls: 'side' }); if (!win && you >= 0) app.snd.ui('back');
 }
 
 // ---------- cách chơi ----------

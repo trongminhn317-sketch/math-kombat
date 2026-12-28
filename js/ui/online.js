@@ -7,6 +7,7 @@ import { Room, ABC, canPlay } from '../net/room.js';
 import { Rollback, rulesHash } from '../net/rollback.js';
 import { qrSvg } from '../net/qr.js';
 import { summary, basics } from './screens.js';
+import { card, meet, record } from './rank.js';
 
 const SAY = ['Chào nhé!', 'Hay quá!', 'Để nghĩ đã…', 'Nhầm dấu rồi', 'Đấu lại đi', 'Q.E.D.'];
 const link = (code) => location.origin + location.pathname.replace(/index\.html$/, '') + '#' + code;
@@ -24,13 +25,14 @@ class Session {
   send(o) { return this.room.json(o); }
   push() { this.send({ t: 'me', c: this.me.c, r: this.me.ready, n: this.me.name }); if (this.isHost) this.send({ t: 'cfg', ...this.cfg }); }
   on(t, d) {
-    const V = this.view; if (t === 'code') this.keep(); if (t === 'link') { this.keep(); this.send({ t: 'hi', v: VER, h: this.fp, n: this.me.name, m: this.rb ? this.n : 0, k: this.n, s: this.score }); this.push(); if (!this.rb) this.app.snd.ui('join'); } else if (t === 'bin') { if (this.rb) this.rb.recv(d); return; } else if (t === 'msg') { this.msg(d); return; } if (V) V(t, d); if (t === 'state' && this.over && (d === 'left' || d === 'lost')) this.over(d);
+    const V = this.view; if (t === 'code') this.keep(); if (t === 'link') { this.keep(); this.send({ t: 'hi', v: VER, h: this.fp, n: this.me.name, m: this.rb ? this.n : 0, k: this.n, s: this.score }); this.send(card(this.app)); this.push(); if (!this.rb) this.app.snd.ui('join'); } else if (t === 'bin') { if (this.rb) this.rb.recv(d); return; } else if (t === 'msg') { this.msg(d); return; } if (V) V(t, d); if (t === 'state' && this.over && (d === 'left' || d === 'lost')) this.over(d);
   }
   msg(m) {
     switch (m.t) {
       case 'hi': this.hello = 1; if (!this.isHost) this.n = Math.min(this.n, m.k | 0); if (Array.isArray(m.s) && !(this.score[0] + this.score[1])) this.score = [m.s[1] | 0, m.s[0] | 0]; if (this.rb && !m.m && this.app.match && !this.app.match.over && this.live) { this.lost(this.app.match, 'Bạn kia vừa vào lại phòng'); } if (m.v !== VER || m.h !== this.fp) this.diff = 1; this.you.name = String(m.n || '').slice(0, 16); break;
       case 'me': { const c = m.c | 0; this.you.c = c >= -2 && c < NCH ? c : 0; this.you.ready = m.r ? 1 : 0; this.you.name = String(m.n || '').slice(0, 16); break; }
       case 'cfg': if (!this.isHost) this.cfg = { stage: clamp(m.stage | 0, -1, STAGE_INFO.length - 1), live: m.live ? 1 : 0, wins: clamp(m.wins | 0, 1, 3) }; break;
+      case 'rk': this.foe = meet(this.app, m); return;
       case 'say': this.said = { i: clamp(m.i | 0, 0, SAY.length - 1), at: performance.now() }; if (this.bub) this.bub(SAY[this.said.i], 1); this.app.snd.ui('tick'); return;
       case 'go': if (!this.isHost && m.n > this.n) { this.n = m.n; this.start(m); } return;
       case 'h': if (this.rb) this.rb.onHash(m); return; case 's': if (this.rb) this.rb.onState(m); return;
@@ -43,7 +45,7 @@ class Session {
   go() { const R = (v) => (v >= 0 ? v : anyC()), rtt = this.room.rtt || 60; this.busy = 1; const m = { t: 'go', n: ++this.n, c: [R(this.me.c), R(this.you.c)], stage: this.cfg.stage >= 0 ? this.cfg.stage : anyS(), live: this.cfg.live, wins: this.cfg.wins, seed: 1 + Math.floor(Math.random() * 2e9), delay: rtt < 45 ? 2 : rtt < 115 ? 3 : 4 }; this.send(m); this.start(m); }
   maybe() { if (this.isHost && this.want && this.wantYou && this.open && !this.busy) this.go(); }
   async start(m) {
-    this.want = this.wantYou = 0; this.me.ready = this.you.ready = 0; this.over = null; this.view = null; const app = this.app, i = this.idx, nm = [this.isHost ? this.me.name : this.you.name, this.isHost ? this.you.name : this.me.name].map((s, k) => s || (k === i ? 'Bạn' : 'Bạn kia')); while (app.modals.length) app.modals[app.modals.length - 1].close();
+    this.want = this.wantYou = 0; this.me.ready = this.you.ready = 0; this.over = null; this.view = null; this.foe0 = this.foe; const app = this.app, i = this.idx, nm = [this.isHost ? this.me.name : this.you.name, this.isHost ? this.you.name : this.me.name].map((s, k) => s || (k === i ? 'Bạn' : 'Bạn kia')); while (app.modals.length) app.modals[app.modals.length - 1].close();
     const rb = (this.rb = new Rollback({ params: { c0: m.c[0], c1: m.c[1], stage: m.stage, live: m.live, seed: m.seed, wins: m.wins }, me: i, delay: m.delay, rtt: this.room.rtt, bin: (b) => this.room.bin(b), json: (o) => this.room.json(o) })); while (app.busy) await new Promise((r) => setTimeout(r, 30)); if (this.rb !== rb) return;
     const ctl = [{ t: 'none' }, { t: 'none' }]; ctl[i] = { t: 'me', keys: 'solo', pad: 0, touch: 1 }; const M = await app.startMatch({ mode: 'net', c: m.c, stage: m.stage, live: m.live, wins: m.wins, you: i, touchI: i, ctl, names: nm, net: rb, onEnd: (x) => this.end(x) }); this.busy = 0; if (!M) { if (this.rb === rb) this.rb = null; return; } rb.last = performance.now(); this.live = performance.now(); this.watch(M, rb); M.onPause = () => this.menu(M);
   }
@@ -58,9 +60,9 @@ class Session {
   }
   menu(M) { const app = this.app; app.input.on = 0; app.input.clear(); app.touch.show(0); app.snd.ui('page'); const c = M.o.c[M.o.you]; const m = app.modal(h('div.paper.pause', null, h('div.pcol', null, h('h3', null, 'Đang đấu online'), h('p', null, 'Trận vẫn chạy trong lúc bảng này mở.'), btn('Đấu tiếp', () => m.close(), 'main def'), btn('Rời phòng', async () => { m.close(); this.quit(); }, '', { 'data-snd': 'back' })), h('div.pmv', null, h('div.pl', null, basics(app, c), [-1, 0, 1, 2, 3].map((k) => moveCard(app, c, k, { short: 1 }))))), { pause: 1, cls: 'dim', onClose: () => { if (app.match === M && !M.over) { app.input.on = 1; app.showPad(app.isTouch ? 1 : 0); } } }); }
   end(M) {
-    const app = this.app, s = summary(app, M), i = this.idx, w = M.g.winner - 1; if (w >= 0) this.score[w === i ? 0 : 1]++; app.touch.show(0); M.sc.hud.hide = 1; M.side = 190; const note = h('p.note'), rb = btn('Đấu lại', () => { this.want = 1; this.send({ t: 're' }); rb.disabled = true; upd(); this.maybe(); }, 'main def'); let box;
+    const app = this.app, s = summary(app, M), i = this.idx, w = M.g.winner - 1; if (w >= 0) this.score[w === i ? 0 : 1]++; const rk = record(app, M.o.c[i], w < 0 ? 0 : w === i ? 1 : -1, this.foe0 || {}); this.send(card(app)); app.touch.show(0); M.sc.hud.hide = 1; M.side = 190; const note = h('p.note'), rb = btn('Đấu lại', () => { this.want = 1; this.send({ t: 're' }); rb.disabled = true; upd(); this.maybe(); }, 'main def'); let box;
     const upd = () => { note.textContent = this.gone ? 'Bạn kia đã rời phòng.' : this.want ? 'Đang chờ bạn kia bấm Đấu lại…' : this.wantYou ? 'Bạn kia muốn đấu lại!' : `Tỉ số ${this.score[0]} : ${this.score[1]}`; }; this.gone = 0; this.again = upd; this.over = () => { this.gone = 1; rb.disabled = true; upd(); };
-    const W = w === i; box = app.modal(h('div.paper.res', null, h('h3', { cls: W ? 'win' : w < 0 ? '' : 'lose' }, s.head), h('p.sub', null, s.sub), h('div.resb', null, s.stats, s.th), note, h('div.row.says', null, this.says()), h('div.row', null, rb, btn('Đổi nhân vật', () => { box.close(); this.send({ t: 'lb' }); this.toLobby(0); }), btn('Rời phòng', () => { box.close(); this.quit(); }, '', { 'data-snd': 'back' }))), { cls: 'side' }); this.bub = (t) => app.toast(`${this.you.name || 'Bạn kia'}: ${t}`); upd();
+    const W = w === i; box = app.modal(h('div.paper.res', null, h('h3', { cls: W ? 'win' : w < 0 ? '' : 'lose' }, s.head), h('p.sub', null, s.sub), rk, h('div.resb', null, s.stats, s.th), note, h('div.row.says', null, this.says()), h('div.row', null, rb, btn('Đổi nhân vật', () => { box.close(); this.send({ t: 'lb' }); this.toLobby(0); }), btn('Rời phòng', () => { box.close(); this.quit(); }, '', { 'data-snd': 'back' }))), { cls: 'side' }); this.bub = (t) => app.toast(`${this.you.name || 'Bạn kia'}: ${t}`); upd();
   }
   says() { return SAY.map((s, i) => btn(s, () => { this.send({ t: 'say', i }); if (this.bubMe) this.bubMe(s); }, 'small', { 'data-snd': 'tick' })); }
   toLobby() { this.want = this.wantYou = 0; this.me.ready = 0; this.busy = 0; this.over = null; this.again = null; this.rb = null; const app = this.app; if (app.match || app.busy === 2) app.leaveMatch('online', { s: this }).then(() => { app.stack.unshift({ name: 'title', params: {} }); this.push(); }); else { this.push(); if (this.view) this.view('msg', {}); } }
