@@ -1,7 +1,7 @@
 // Các màn hình ngoài trận đấu.
 import { IOS } from '../audio/sound.js';
 import { h, btn, clamp } from './dom.js';
-import { Stand, Cast, bars, seg, toggle, slider, face, fm, moveIcon, moveCard, thCard, vars, keycap, FMK, NCH, list as roster, mam, ALL, hid, HV, nameOf, look, PICK, anyC, anyS, chu, Chu } from './parts.js';
+import { Stand, Cast, bars, seg, toggle, slider, face, fm, moveIcon, moveCard, thCard, vars, keycap, FMK, NCH, list as roster, mam, ALL, SEC, hid, HV, nameOf, look, PICK, anyC, anyS, chu, Chu } from './parts.js';
 import { INFO, STAGE_INFO } from '../data/info.js';
 import { PAL } from '../gfx/c2d.js';
 import { ACT, DEF_KEYS, keyName } from '../game/input.js';
@@ -37,7 +37,7 @@ export function pick(app, q) {
   const rnd = h('button.card.q', { type: 'button', 'data-mute': 1, on: { click: () => choose(-2) } }, h('span.qq', null, '?'), h('b', null, 'Ngẫu nhiên'), h('i.mk'));
   const lv = mode === 'ai' ? h('div.lab', null, h('span', null, 'Máy đấu'), seg([[0, 'Dễ'], [1, 'Vừa'], [2, 'Khó']], set.level, (v) => { set.level = v; app.save(); })) : null; const next = btn(mode === 'train' ? 'Vào tập ›' : solo ? 'Bắt đầu ›' : 'Chọn sàn ›', () => done(), 'main def');
   const TT = { ai: 'Đấu với máy', two: 'Hai người', train: 'Tập tự do', arcade: 'Vượt ải' }[mode]; const k = set.keys; const hint = two ? h('p.hint', null, 'Người 1: ', h('kbd', null, keyName(k.p1.L)), ' ', h('kbd', null, keyName(k.p1.R)), ' chọn, ', h('kbd', null, keyName(k.p1.W)), ' chốt.  Người 2: ', h('kbd', null, keyName(k.p2.L)), ' ', h('kbd', null, keyName(k.p2.R)), ' chọn, ', h('kbd', null, keyName(k.p2.W)), ' chốt.') : null;
-  const el = h('section', null, top(app, TT, hint, lv, btn('Bảng chiêu', () => hid(shown) ? app.toast('Vào trận với nhân vật này rồi mới xem được chiêu.') : app.modal(h('div.paper.sheet', null, moves(app, shown)), { dismiss: 1, cls: 'big' })), next), h('div.pk', null, L, h('div.mid', null, h('div.mams', null, h('div.cards', null, cards.slice(0, -1), rnd), mam(cards[nx - 1])), detail), Rr));
+  const el = h('section', null, top(app, TT, hint, lv, btn('Bảng chiêu', () => hid(shown) && !SEC.open ? app.toast('Vào trận với nhân vật này rồi mới xem được chiêu.') : app.modal(h('div.paper.sheet', null, moves(app, shown)), { dismiss: 1, cls: 'big' })), next), h('div.pk', null, L, h('div.mid', null, h('div.mams', null, h('div.cards', null, cards.slice(0, -1), rnd), mam(cards[nx - 1])), detail), Rr));
   function choose(c, i = turn) { const real = c; if (solo) { sel[0] = c === -2 ? anyC() : c; } else { sel[i] = real; if (!two || i === turn) turn = i === 0 ? 1 : 0; if (two) lock[i] = 1; } app.snd.ui('pick'); const s = i ? D : A, v = sel[i]; if (v >= 0) { shown = v; } paint(i); if (v >= 0) s.set(v, alt(i), PICK[v].slice(0, 2)); }
   const alt = (i) => (i === 1 && sel[0] === sel[1] ? 1 : 0);
   function paint() {
