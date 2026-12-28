@@ -22,6 +22,7 @@ export const STYLE = [
   { pref: 0.8, k: 3.0, corner: 4, idle: 0 },   // Cauchy: dính sát
   { pref: 4.0, k: 1.4, corner: 5, idle: 0, en: 0.5 },   // Dirichlet: khống chế ô đất, rung chuông không tiếc năng lượng
   { pref: 2.8, k: 1.6, corner: 5, idle: 0, en: 0.6 },   // Fermat: tầm vừa, ném bút rồi lao vào kẹp hai đầu
+  { pref: 2.6, k: 1.4, corner: 5, idle: 0, en: 0.6 },   // Duck Sin: hét đẩy ra, nháy đèn rồi gọi xe
 ];
 // learn: độ tin vào thói quen của đối thủ mà máy đã đếm được.
 // turn: tỉ lệ kịp đổi hướng chặn khi bút của Fermat bay về từ sau lưng.
@@ -98,6 +99,7 @@ function drive(g, i, m, t) {
       if (gapOf(p, o) <= need) return m === A.FW ? B.W : m === A.FE ? B.E : B.E | F;
       return t < 26 ? f : -1;
     }
+    case A.S2W: case A.S2E: if (p.ch === 6) { const big = p.hit !== 0 || p.mf < 22; return t === 0 ? BITS[m] : t < 12 || (p.st === S.ATK && p.mv === M.S2 && p.mph < 2 && big && t < 90) ? BITS[m] : -1; } return press(BITS[m]);   // Duck Sin giữ nút để hét tiếp
     default: return press(BITS[m]);
   }
 }
@@ -112,18 +114,22 @@ export function busy(p) {
   switch (p.mv) {
     case M.W: return nm(d.W); case M.E: return nm(d.E); case M.D: return nm(d.D);
     case M.S1: switch (p.ch) {
+      case 6: return p.mvv || f <= d.s1.s ? 0 : d.s1.s + d.s1.r - f;
       case 0: return p.mph === 2 ? (p.hit === 1 ? d.s1.hit : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
       case 1: return f > d.s1.s ? d.s1.s + d.s1.r - f : 0; case 2: return d.s1.s + d.s1.r - f;
       case 3: return p.mph === 8 ? (p.hit === 0 ? 22 : d.s1.blk) - f : 0; case 5: return f > d.s1.s ? d.s1.s + d.s1.r - f : 0; default: return d.s1.s + d.s1.r - f;
     }
     case M.S2: switch (p.ch) {
+      case 6: return p.mph === 2 ? d.s2.r - f : 0;
       case 0: return f > d.s2.s ? d.s2.s + d.s2.r - f : 0; case 1: return f > d.s2.s ? d.s2.s + d.s2.r - f : 0;
       case 2: return (p.mvv ? d.s2.sE : d.s2.sW) + d.s2.r - f; case 3: return p.mph === 0 && f >= 26 ? 44 - f : 0; case 5: { const s = p.mvv ? d.s2.sE : d.s2.sW; return f > s ? s + d.s2.r - f : 0; } default: return d.s2.s + d.s2.r - f;
     }
     case M.S3: switch (p.ch) {
+      case 6: { const s = p.mvv ? d.s3.sE : d.s3.sW; return f > s ? s + d.s3.a + d.s3.r - f : 0; }
       case 0: return p.mph === 0 && f >= 26 ? 46 - f : 0; case 1: return (p.mvv ? d.s3.sE : d.s3.sW) + d.s3.r - f; case 5: return p.mph === 1 && f > d.s3.g + d.s3.a ? d.s3.g + d.s3.a + (p.hit === 0 ? d.s3.miss : d.s3.blk) - f : 0; default: return d.s3.s + d.s3.r - f;
     }
     case M.U: switch (p.ch) {
+      case 6: return f > d.u.s + 2 * d.u.gap ? d.u.s + 3 * d.u.gap + d.u.r - f : 0;
       case 0: return f > d.u.s + 16 ? d.u.s + 16 + d.u.r - f : 0; case 1: return p.mph === 4 ? d.u.miss - f : p.mph === 3 ? d.u.r - f : 0;
       case 2: return f > d.u.s + 32 ? d.u.s + 32 + d.u.r - f : 0; case 3: return p.mph === 0 && f > d.u.s + 4 ? d.u.s + 4 + d.u.miss - f : 0; case 5: return f > d.u.s ? d.u.s + d.u.r - f : 0; default: return d.u.s + d.u.r - f;
     }
@@ -138,6 +144,7 @@ function chase(p, o, gap) { // nối đòn khi vừa đánh trúng
     case 0: if (p.cd1 === 0 && gap < 2600) return B.S1E; if (p.ch2 > 0) return B.S2W; return 0;
     case 1: if (p.cd2 === 0 && gap < 3000) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 2: if (p.cd2 === 0) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
+    case 6: if (p.cd3 === 0 && gap < 3 * CELL && p.mv !== M.S3) return B.S3W; if (p.cd1 === 0) return B.S1W; if (p.cd2 === 0) return B.S2W; return 0;
     case 5: if (p.cd3 === 0 && gap < 3 * CELL && o.lau === 0) return B.S3W; if (p.cd2 === 0) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 3: if (p.cd3 === 0 && o.orbT === 0) return B.S3W; if (p.cd1 === 0 && gap < d.s1.rg) return B.S1W; return 0;
     default: if (p.cd2 === 0) return B.S2W; return 0;
@@ -187,6 +194,7 @@ function side(g, i) {
     case 1: v += p.dig * 9 + p.sh * 9; break;
     case 2: v += p.chain * 4 + (p.linkT > 0 ? 12 : 0); break;
     case 3: if (p.splitT > 0) v += 10; break;
+    case 6: v += p.duck * 5 + (p.suit > 0 ? 10 : 0); break;
     case 4: v += p.blk * 6 + (p.flick > 0 ? 12 : 0); break;
     default: if (p.nomul > 0) v += 3;
   }

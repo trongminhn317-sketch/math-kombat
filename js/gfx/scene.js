@@ -92,7 +92,7 @@ export class Scene {
     this.world(); Z.floor(G, g); if (this.dim > 0.01) { G.box(-900, -16, W + 1800, 400, COL(this.dimC, this.dim * 0.55)); }
     Z.live && Z.live(G, g); floorObjects(this, G, g);
     // bóng người trên sàn
-    for (let i = 0; i < 2; i++) { const f = this.fig[i]; if (!f || f.a <= 0.02) continue; const h = Math.max(0, f.y), k = 1 / (1 + h / 160); const w = [62, 74, 66, 78, 76, 72][this.chs[i]] * (f.z ?? 1); G.blobE(f.x + 4, 6, w * (0.6 + 0.6 * k), 11 * (0.5 + 0.5 * k), COL(0x10121a, 0.42 * k * f.a), 1.1); }
+    for (let i = 0; i < 2; i++) { const f = this.fig[i]; if (!f || f.a <= 0.02) continue; const h = Math.max(0, f.y), k = 1 / (1 + h / 160); const w = [62, 74, 66, 78, 76, 72, 70][this.chs[i]] * (f.z ?? 1); G.blobE(f.x + 4, 6, w * (0.6 + 0.6 * k), 11 * (0.5 + 0.5 * k), COL(0x10121a, 0.42 * k * f.a), 1.1); }
     this.fx.draw(0); backObjects(this, G, g); for (let i = 0; i < 2; i++) selfBack(this, G, g, i);
     const o = this.front, order = [1 - o, o]; for (const i of order) this.fighter(G, g, i);
     for (let i = 0; i < 2; i++) selfFront(this, G, g, i); frontObjects(this, G, g); this.fx.draw(1); if (this.info.boxes) this.info.boxes(this, G, g);
@@ -116,6 +116,7 @@ export class Scene {
       const nx = x / 20, ny = y / 20; f.vx = this.snap ? 0 : lerp(f.vx, (nx - f.x) / Math.max(0.25, dt), 0.5); f.vy = this.snap ? 0 : lerp(f.vy, (f.y - ny) / Math.max(0.25, dt), 0.5); f.x = nx; f.y = ny; if (this.snap) { f.turn = p.face; }
       if (f.face !== p.face) { f.face = p.face; } f.turn += (p.face - f.turn) * (1 - Math.pow(0.55, dt)); if (Math.abs(f.turn - p.face) < 0.05) f.turn = p.face;
       const T = targetPose(p, o, g, this.t, i), r = f.rig; r.dove = this.chs[i] === 4 && !(p.st === S.ATK && (p.mv === M.S1 || p.mv === M.U)) ? 1 : 0; r.noq = this.chs[i] === 5 && quillOut(g, i) ? 1 : 0;
+      if (this.chs[i] === 6) { r.suit = p.suit > 0 ? 1 : 0; r.phone = p.st === S.WIN || (p.st === S.ATK && p.mv === M.S3) ? 1 : 0; r.book = !r.suit && (p.st === S.IDLE || p.st === S.WALK || p.st === S.INTRO) ? 1 : 0; }
       if (this.chs[i] === 5) f.z = this.shrink(f, p, dt); r.flap = p.st === S.AIR || p.st === S.AIRHIT || p.st === S.WIN ? 0.5 : 0;
       r.update(T, p.stop > 0 && p.st !== S.ATK ? dt * 0.35 : dt * fz, f.vx * p.face, f.vy, this.snap); r.solve();
       if (f.fl > 0) f.fl = Math.max(0, f.fl - dt); if (f.eq > 0) f.eq = Math.max(0, f.eq - dt); const rc = f.rec; f.kx = f.ky = 1; let push = 0; if (rc) { rc.t += dt; const q = Math.exp(-rc.t / (3.5 + rc.p)), w = Math.cos(rc.t * 0.62) * q * Math.min(2.2, rc.p); f.kx = 1 - (rc.u ? 0.09 : 0.12) * w; f.ky = 1 + (rc.u ? 0.14 : 0.07) * w; push = rc.d * 7 * q * Math.min(2.4, rc.p); if (rc.t > 26) f.rec = null; }
@@ -138,7 +139,7 @@ export class Scene {
     if (on && r.tip) { const m = p.face, tip = p.ch === 3 && p.mv === M.W && p.wc !== 2 ? r.back : p.ch === 4 && r.drw && p.mv !== M.W ? [r.drw[0] + r.drw[2], r.drw[1]] : p.ch === 4 && p.mv === M.W && p.wc === 2 ? r.back : p.ch === 0 && p.mv === M.W && p.wc === 2 ? r.back : p.ch === 5 && (p.mv === M.W || p.mv === M.JW) ? r.nib : r.tip, c = r.chest; f.tr.push({ x: f.x + tip[0] * m, y: -f.y + tip[1], x1: f.x + lerp(c[0], tip[0], 0.45) * m, y1: -f.y + lerp(c[1], tip[1], 0.45), t: 0 }); }
   }
   ghost(f, p, dt) {
-    const fast = p.st === S.DASH || p.st === S.ADASH || (p.st === S.ATK && ((p.ch === 0 && (p.mv === M.S1 || p.mv === M.S3) && p.mph <= 1 && p.mf > 4) || (p.ch === 1 && p.mv === M.U && p.mph >= 1 && p.mph <= 2) || (p.ch === 3 && p.mv === M.U && p.mph === 0 && p.mf > CH[3].u.s - 6) || (p.ch === 5 && p.mv === M.S3 && p.mph === 0)));
+    const fast = p.st === S.DASH || p.st === S.ADASH || (p.st === S.ATK && ((p.ch === 0 && (p.mv === M.S1 || p.mv === M.S3) && p.mph <= 1 && p.mf > 4) || (p.ch === 1 && p.mv === M.U && p.mph >= 1 && p.mph <= 2) || (p.ch === 3 && p.mv === M.U && p.mph === 0 && p.mf > CH[3].u.s - 6) || (p.ch === 5 && p.mv === M.S3 && p.mph === 0) || (p.ch === 6 && p.mv === M.S1 && p.y > 0)));
     for (let i = f.gh.length - 1; i >= 0; i--) { f.gh[i].t += dt; if (f.gh[i].t > 14) f.gh.splice(i, 1); }
     f.ghT -= dt; if (fast && f.ghT <= 0 && f.a > 0.5) { f.ghT = this.opt.q > 0 ? 3 : 5; const r = f.rig, n = r.n, P = new Array(n); for (let i = 0; i < n; i++) { const q = r.parts[i]; P[i] = [q.s, q.x, q.y, q.r, q.sx, q.sy, q.k]; } f.gh.push({ x: f.x, y: f.y, face: p.face, P, t: 0, z: f.z ?? 1 }); }
   }

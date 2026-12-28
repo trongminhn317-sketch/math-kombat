@@ -1,6 +1,6 @@
 // Học chơi: danh sách bài của từng nhân vật, thẻ bài có mẫu chạy bên cạnh, rồi tập với dải nhắc và nút sáng lên cho tới khi làm được.
 import { h, btn } from './dom.js';
-import { Stand, face, fm, vars, moveIcon, keycap, ALL, PICK } from './parts.js';
+import { Stand, face, fm, vars, moveIcon, keycap, list as roster, PICK } from './parts.js';
 import { INFO } from '../data/info.js';
 import { lessonsOf, GROUPS, FOE, HALL } from '../data/lessons.js';
 import { fresh, play, passed, Foe, Watch, gapOf } from '../game/lesson.js';
@@ -40,7 +40,7 @@ const SIGN = { move: 'M3 12h18M7 7l-5 5 5 5M17 7l5 5-5 5', up: 'M12 21V4M5 11l7-
 function sign(k) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'sgn'); p.setAttribute('d', SIGN[k]); s.append(p); return s; }
 function badge(c, L, px = 34) { return L.k !== undefined && L.k >= 0 ? moveIcon(c, L.k, px) : h('span.pasi', null, L.grp === 2 ? '∑' : SIGN[L.sign] ? sign(L.sign) : L.sign || '★'); }
 export function learn(app, q) {
-  let c = q.ch ?? Math.max(0, app.set.last[0]); if (!(c >= 0)) c = 0; const st = new Stand(app, { face: 1, idle: 1 }), tabs = ALL.map((i) => h('button.tab', { type: 'button', style: vars(i), 'data-snd': 'page', 'aria-label': INFO[i].name, on: { click: () => { c = i; paint(1); } } }, face(i, 40), h('span', null, INFO[i].name)));
+  let c = q.ch ?? Math.max(0, app.set.last[0]); if (!(c >= 0)) c = 0; const st = new Stand(app, { face: 1, idle: 1 }), tabs = roster().map((i) => h('button.tab', { type: 'button', style: vars(i), 'data-snd': 'page', 'aria-label': INFO[i].name, on: { click: () => { c = i; paint(1); } } }, face(i, 40), h('span', null, INFO[i].name)));
   const left = h('div.lhl'), list = h('div.lhr'), foot = h('footer.lhf'); const el = h('section', null, h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, 'Luyện tập'), h('div.tabs', null, tabs)), h('div.lh', null, left, list), foot);
   function paint(pop) {
     q.ch = c; const I = INFO[c], L = lessonsOf(c), [a, n] = progress(app, c), nx = nextOf(app, c); tabs.forEach((t, i) => t.classList.toggle('on', i === c)); for (const [k, v] of Object.entries(vars(c))) el.style.setProperty(k, v); app.sketch.show(c); st.set(c, 0, pop ? PICK[c].slice(0, 2) : null);

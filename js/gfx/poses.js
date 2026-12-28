@@ -14,6 +14,7 @@ const ST = [
   { ...Z, hy: 12, ta: 0.1, hd: 0.02, fx: 50, fy: -2, bx: 54, by: -14, f1: 34, g1: -40 },
   { ...Z, hy: 3, ta: 0.05, hd: 0, fx: 56, fy: 40, bx: 32, by: -52, f1: 26, g1: -34 },
   { ...Z, hy: 5, ta: 0.07, hd: 0, fx: 40, fy: 34, bx: 40, by: -38, f1: 27, g1: -36, pa: -0.34, px: 0.5 },   // px của Fermat: góc bút lông ở tay sau
+  { ...Z, hy: 3, ta: 0.02, hd: 0, fx: 14, fy: 36, bx: 32, by: -28, f1: 22, g1: -26 }   // tay trước ôm sách, tay sau đẩy gọng kính,
 ];
 export const STANCE = ST;
 const D = (c, o) => ({ ...ST[c], ...o });
@@ -61,6 +62,13 @@ const N = [
     D: [{ hy: 34, ta: 0.56, fx: 22, fy: 62, pa: 0.8, bx: -34, by: 10, px: 0.9 }, { fx: 38, fy: -78, pa: -1.15, ta: -0.16, hy: -8, hx: 10, f1: 30, g1: -24, a2: 0.6, bx: -50, by: 30, px: 1.6 }],
     JW: [{ bx: 0, by: -30, px: -1.1, f1: 20, f2: -34, g1: -18, g2: -40 }, { bx: 72, by: 46, px: -0.9, ta: 0.42, f1: 26, f2: -32, g1: -32, g2: -36, fx: 10, fy: 30 }],
     JE: [{ fx: -10, fy: -76, pa: -1.9, bx: 6, by: -70, px: 0.2, ta: -0.3, f1: 18, f2: -42, g1: -18, g2: -46 }, { fx: 58, fy: 64, pa: 0.95, ta: 0.72, rr: 0.15, f1: 12, f2: -34, g1: -46, g2: -38, bx: -48, by: -38, px: 1.4 }],
+  },
+  { // Duck Sin
+    W: [[{ fx: 10, fy: 8, ta: -0.06, hx: -4 }, { fx: 92, fy: -8, ta: 0.32, hx: 12, bx: 6, by: 20, f1: 46 }], [{ bx: 4, by: 6, ta: 0.02 }, { bx: 94, by: -14, ta: 0.4, hx: 16, fx: 4, fy: 34, f1: 48 }]],
+    E: [{ hy: 14, ta: -0.12, hx: -10, f1: 14, f2: -34, a1: -0.4, fx: 26, fy: -20, bx: -20, by: 20 }, { ta: -0.5, hx: 16, hy: 0, f1: 108, f2: -92, a1: -0.7, g1: -12, fx: -40, fy: 30, bx: 44, by: -40 }],
+    D: [{ hy: 38, ta: 0.5, fx: 10, fy: 66, bx: 30, by: 10 }, { fx: 30, fy: -86, ta: -0.2, hy: -12, hx: 10, bx: -46, by: 34, f1: 28, f2: -8, g1: -24, a2: 0.7 }],
+    JW: [{ fx: 20, fy: 0, f1: 20, f2: -44, g1: -14, g2: -30 }, { ta: 0.2, f1: 52, f2: -64, a1: 0.4, g1: -34, g2: -20, fx: 48, fy: 34, bx: -40, by: 0 }],
+    JE: [{ fx: 20, fy: -66, bx: -20, by: -66, ta: -0.16, f1: 16, f2: -56, g1: -10, g2: -58 }, { ta: 0.1, f1: 12, f2: -6, g1: -10, g2: -4, a1: 0.2, a2: 0.2, fx: 56, fy: -56, bx: -56, by: -56 }],
   },
 ];
 
@@ -142,6 +150,18 @@ const SP = [
     },
     9(p, f, d, t) { const s = d.u.s; if (f < s - 3) return D(5, { ta: 0.1, hd: 0.22, fx: 46, fy: -4, pa: -0.5, bx: 66 + wob(t, 0.9, 9), by: -22 + wob(t, 1.3, 4), px: 0.35 + wob(t, 0.9, 0.12), rate: 0.5 }); return f < s + 9 ? D(5, { ta: 0.5, hx: 20, fx: 90, fy: -12, pa: -0.1, f1: 60, g1: -50, bx: -46, by: 6, px: 1.3, ex: 1, rate: 0.85 }) : D(5, { ta: 0.1, fx: 60, fy: 10, bx: -30, by: 30, px: 1.2, ex: 3, rate: 0.2 }); },
   },
+  { // DUCK SIN
+    1(p, f, d) {
+      const c = d.s1, s = p.mvv ? c.sE : c.s, arms = { fx: 34, fy: 24, bx: -28, by: 30, ta: -0.06, hd: -0.05, f1: 22, g1: -24, hy: 0 }; if (p.mph === 1) return D(6, { ...arms, ta: -0.14, f1: 30, g1: -30, rate: 0.6 });
+      if (f < c.on) return D(6, { hy: 0, ta: -0.04, hd: -0.14, fx: 20, fy: 50, bx: 30, by: -28, rate: 0.5 }); if (p.mvv && f > s) return D(6, { ta: 0.2, hy: 10, f1: 22, f2: -40, g1: -14, g2: -30, fx: 40, fy: -40, bx: -40, by: -20, rate: 0.6 }); return D(6, { ...arms, rate: 0.5 });
+    },
+    2(p, f, d, t) {
+      if (p.mph === 0) return D(6, { ta: -0.3, hx: -12, hd: -0.3, fx: 24, fy: -6, bx: 20, by: -8, hy: 8, sy: 1.03, ex: 4, rate: 0.42 }); if (p.mph === 2) return D(6, { ta: 0.34, hy: 22, hd: 0.24, fx: 24, fy: 66, bx: 14, by: 66, ex: 2, rate: 0.4 });
+      const k = wob(t, 2.4, 1), h = { fx: -46, fy: -14 + k * 2, bx: 50, by: -10 - k * 2 }; return p.mvv ? D(6, { ta: -0.22, hd: -0.34 + k * 0.03, hx: -6, ...h, f1: 34, g1: -40, ex: 5, rate: 0.7 }) : D(6, { ta: 0.24 + k * 0.02, hd: k * 0.03, hx: 12, ...h, f1: 52, g1: -46, ex: 5, rate: 0.7 });
+    },
+    3(p, f, d) { const s = p.mvv ? d.s3.sE : d.s3.sW; if (f < s - 3) return D(6, { fx: 40, fy: 14, bx: 30, by: 30, hd: 0.22, ta: 0.04, rate: 0.4 }); return D(6, { fx: 78, fy: 50, pa: -0.05, ta: 0.12, hx: 8, f1: 42, bx: 44, by: 22, ex: 6, rate: 0.75 }); },
+    9(p, f, d, t) { const c = d.u, k = f - c.s; if (k < 0) return D(6, { ta: -0.34, hx: -14, hd: -0.35, fx: 26, fy: -20, bx: 20, by: -24, hy: 10, ex: 4, rate: 0.4 }); if (k < 3 * c.gap) { const q = (k % c.gap) < 4 ? 1 : 0; return D(6, { ta: 0.4 + q * 0.1, hd: wob(t, 2.2, 0.04), hx: 14 + q * 8, fx: -46, fy: -16, bx: 52, by: -12, f1: 58, g1: -50, ex: 5, rate: 0.7 }); } return D(6, { ta: 0.14, fx: 80, fy: -14, bx: 40, by: 40, f1: 40, ex: 7, rate: 0.6 }); },
+  },
 ];
 // Fermat đang chờ bút quay về thì tay sau giơ sẵn ra đón
 export const quillOut = (g, i) => { for (const b of g.o) if (b.k === K.QUILL && b.ow === i) return b.a === 0 ? 1 : 2; return 0; };
@@ -152,6 +172,7 @@ const WIN = [
   (t) => D(3, { fx: 28, fy: 6, bx: 26, by: 2, ta: -0.06, hy: 0, f1: 26, g1: -26, hd: wob(t, 0.09, 0.05), ex: 3 }),
   (t) => D(4, { fx: 44, fy: -46 + wob(t, 0.12, 4), bx: 30, by: 30, hd: -0.12, f1: 18, g1: -22, ex: 3 }),
   (t) => D(5, { fx: 50, fy: 2, pa: -0.55, bx: 68 + wob(t, 0.36, 8), by: -22 + wob(t, 0.52, 4), px: 0.36 + wob(t, 0.36, 0.12), hd: 0.06 + wob(t, 0.07, 0.07), ta: 0, f1: 18, g1: -20, ex: 3 }),
+  (t) => D(6, { fx: 60, fy: 52 + wob(t, 0.24, 5), pa: 0.06, bx: 36, by: -30, hd: -0.06 + wob(t, 0.24, 0.08), ta: -0.06 + wob(t, 0.12, 0.05), hy: Math.abs(wob(t, 0.12, 7)), f1: 20, g1: -22, ex: 6 }),
 ];
 
 export function targetPose(p, o, g, t, i) {
@@ -167,10 +188,11 @@ export function targetPose(p, o, g, t, i) {
     case S.DASH: {
       const fw = p.cdir === p.face;
       if (c === 3) return D(3, { hy: 22, ta: 0.8, hx: 12, fx: 30, fy: -6, bx: 20, by: 20, f1: 50 + Math.cos(t * 0.9) * 20, g1: -60 - Math.cos(t * 0.9) * 20, a2: 0.6, ex: 1, rate: 0.7 });
+      if (c === 6) return D(6, { hy: 20 + wob(t, 0.5, 6), ta: fw ? 0.16 : -0.1, f1: 38, g1: -34, a1: wob(t, 0.5, 0.2), a2: wob(t, 0.5, 0.2), fx: 62, fy: -8, bx: -52, by: -14, ex: 3, rate: 0.6 });   // lướt ván trên sóng sin
       if (c === 4) return D(4, { hy: 34, ta: 0.4, sx: 0.6, sy: 0.8, fx: 20, fy: 20, bx: 10, by: 10, rate: 0.5 });
       return D(c, { hy: ST[c].hy + 14, ta: fw ? 0.62 : -0.2, hx: 8, f1: 46 + Math.cos(t * 0.85) * 26, f2: Math.min(0, Math.sin(t * 0.85) * -16), g1: -58 - Math.cos(t * 0.85) * 20, g2: Math.min(0, Math.sin(t * 0.85) * 16), a2: 0.6, fx: ST[c].fx + 10, bx: -40, by: 20, rate: 0.6 });
     }
-    case S.BDASH: return D(c, { ta: -0.3, hy: ST[c].hy + 8, hx: -6, f1: 44, f2: -10, g1: -16, g2: -18, fx: 50, fy: 0, bx: 44, by: -6, rate: 0.6 });
+    case S.BDASH: if (c === 6) return D(6, { ta: 0.12, hy: 4, f1: 24 + wob(t, 0.8, 18), g1: -24 - wob(t, 0.8, 18), a2: 0.5, fx: 30, fy: 50, bx: 20, by: -30, hd: 0.2, rate: 0.6 }); return D(c, { ta: -0.3, hy: ST[c].hy + 8, hx: -6, f1: 44, f2: -10, g1: -16, g2: -18, fx: 50, fy: 0, bx: 44, by: -6, rate: 0.6 });
     case S.BSTUN: return D(c, { ta: -0.16, hy: ST[c].hy + 10, hx: -6, hd: 0.1, fx: 36, fy: -30, bx: 40, by: -22, pa: c === 1 ? 0.1 : c === 2 ? -1.3 : c === 5 ? -1.2 : -0.8, f1: 28, g1: -46, ex: 1, rate: 0.7, cl: 0.1 });
     case S.HSTUN: { const hi = p.cbHits & 1, k = p.sp === 1 ? wob(t, 0.12, 0.1) : 0; return D(c, { ta: (hi ? -0.42 : 0.4) + k, hd: (hi ? -0.35 : 0.3) + k * 2, hx: hi ? -14 : -18, hy: ST[c].hy + (hi ? 6 : 18), fx: hi ? 54 : 34, fy: hi ? 8 : 40, bx: hi ? 40 : 20, by: hi ? -20 : 40, f1: 24, g1: -50, ex: p.sp === 1 ? 3 : 2, rate: 0.65 }); }
     case S.HOLD: return D(c, { ta: -0.3 + wob(t, 1.7, 0.05), hd: -0.3, fx: 48, fy: -20, bx: -44, by: -20, f1: 20, f2: p.y > 0 ? -10 : 0, g1: -30, ex: 2, rate: 0.5 });
@@ -188,16 +210,16 @@ export function targetPose(p, o, g, t, i) {
       switch (p.mv) {
         case M.W: return strike(c, f, d.W, n.W[p.wc === 2 ? 1 : 0]); case M.E: return strike(c, f, d.E, n.E); case M.D: return strike(c, f, d.D, n.D);
         case M.JW: return { ...D(c, f < d.JW.s ? n.JW[0] : n.JW[1]), ex: 1, rate: f < d.JW.s ? 0.5 : 0.8 }; case M.JE: return { ...D(c, f < d.JE.s ? n.JE[0] : n.JE[1]), ex: 1, rate: f < d.JE.s ? 0.4 : 0.8 };
-        case M.S1: return SP[c][1](p, f, d); case M.S2: return SP[c][2](p, f, d); case M.S3: return SP[c][3](p, f, d, t); case M.U: return SP[c][9](p, f, d, t);
+        case M.S1: return SP[c][1](p, f, d); case M.S2: return SP[c][2](p, f, d, t); case M.S3: return SP[c][3](p, f, d, t); case M.U: return SP[c][9](p, f, d, t);
         default: return ST[c];
       }
     }
     default: return ST[c];
   }
 }
-const lay = (c) => [74, 82, 108, 78, 84, 86][c];
+const lay = (c) => [74, 82, 108, 78, 84, 86, 84][c];
 function walk(c, p, t) {
-  const a = ST[c], fw = p.vx * p.face > 0 ? 1 : -1, sp = [0.21, 0.2, 0.15, 0.17, 0.19, 0.2][c], ph = t * sp * fw, st = [36, 32, 34, 30, 32, 34][c], lf = [14, 13, 11, 10, 13, 13][c];
+  const a = ST[c], fw = p.vx * p.face > 0 ? 1 : -1, sp = [0.21, 0.2, 0.15, 0.17, 0.19, 0.2, 0.21][c], ph = t * sp * fw, st = [36, 32, 34, 30, 32, 34, 34][c], lf = [14, 13, 11, 10, 13, 13, 14][c];
   const c1 = Math.cos(ph), s1 = Math.sin(ph);
   return { ...a, hy: a.hy + Math.abs(c1) * 3 - 1, ta: a.ta + fw * 0.05 + s1 * 0.02, f1: 4 + c1 * st, f2: Math.min(0, s1 * -lf), g1: -4 - c1 * st, g2: Math.min(0, s1 * lf), a1: s1 > 0 ? -c1 * 0.3 : 0, a2: s1 < 0 ? c1 * 0.3 : 0, fy: a.fy + c1 * 3, bx: a.bx - c1 * 8, fx: a.fx + c1 * 5, rate: 0.45 };
 }

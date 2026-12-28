@@ -6,7 +6,7 @@ import { INFO } from './info.js';
 import { COMBOS } from './combos.js';
 import { DEMO } from './scenes.js';
 
-const [P, E, G, C, D, F] = CH, w = B.W, e = B.E;
+const [P, E, G, C, D, F, N] = CH, w = B.W, e = B.E;
 const s = (f) => (Math.round(f / 6) / 10).toString().replace('.', ',') + ' giây';   // khung ra giây
 
 // ---------- đối thủ khi tập ----------
@@ -108,6 +108,16 @@ const SKILL = [
     { id: 's3E', what: `Trượt 6 ô, chui qua người rồi đánh từ sau lưng, ${F.s3.dE}.`, use: 'Đối thủ đang thủ phải đổi hướng mới đỡ được. Trúng thì nối ngay W W E.', tip: 'Chui qua người rồi đánh từ sau lưng', at: { gap: 2 }, n: 2, ok: hit(3, 1), miss: 'Trồi lên hụt tầm. Cách chừng 1 đến 3 ô là vừa.' },
     { id: 'u', keys: ['ULT', 'W', 'W', 'E'], what: `Ném một trang sách, trúng thì mất ${F.u.d} và lời ghi bên lề dính vào người. Sau 6 giây, tới năm 1995, nổ ${F.u.base} cộng ${F.u.page} cho mỗi trang.`, use: `Dán được rồi thì dồn đánh ngay: mỗi đòn trúng thêm một trang, nhiều nhất ${F.u.max} trang.`, tip: 'Dán trúng rồi đánh dồn cho tới năm 1995', at: { gap: 3 }, long: 480, n: 1, ok: (x) => got(x, EV.FER, 0, 6) },
   ],
+  [ // Duck Sin
+    { id: 'pas', keys: ['W', 'W', 'E'], what: `Đòn nặng và chiêu trúng thì thêm một vịt con đi theo, nhiều nhất ${N.ducks} con. Bị đánh thì một con nhảy ra đỡ hộ nửa đòn đầu.`, use: 'Càng nhiều vịt thì chiêu cuối càng đông. Bị trúng đòn là mất bớt vịt.', tip: 'Đánh W W E trúng để có vịt con', at: { gap: 0.6 }, n: 3, ok: (x) => got(x, EV.DUK, 0, 11), miss: 'Chỉ đòn nặng E và chiêu mới gọi được vịt.' },
+    { id: 's1W', what: `Đeo kính, mặc vest, rồi xe đen lao từ sau lưng tới, ${N.s1.d}.`, use: `Mặc vest ${s(N.s1.suit)}: đòn mạnh hơn và không bị choáng. Gọi xe ngay khi đối thủ đang đơ là chắc nhất.`, tip: 'Gọi xe tông trúng đối thủ', at: { gap: 3 }, n: 2, ok: hit(1, 0) },
+    { id: 's1E', what: `Nhảy lên nóc xe, khoanh tay đi theo, ${N.s1.dE}.`, use: 'Đứng trên nóc thì không đòn nào chạm tới. Dùng để băng qua mưa đạn mà vào.', tip: 'Đứng nóc xe tông trúng đối thủ', at: { gap: 5 }, n: 2, ok: hit(1, 1) },
+    { id: 's2W', what: 'Giữ nút để hét Nooooo. Giữ càng lâu sóng càng xa, tối đa 11 ô, và tiếng cuối hất văng đối thủ.', use: 'Hét trúng đồ đang bay tới thì đồ tan mất. Thả nút sớm thì thu về nhanh và hồi chiêu nhanh hơn.', tip: 'Bấm rồi giữ nút tới khi tiếng hét hất văng đối thủ', at: { gap: 3 }, n: 2, ok: (x) => { if (x.dmg.d2 > 0) x.m.a = 1; const q = x.ev.find((v) => v.t === EV.DUK && v.p === 0 && v.a === 7); if (!q) return false; const r = x.m.a && q.b === 0 && q.c >= N.s2.big; x.m.a = 0; return !!r; }, miss: 'Thả nút sớm quá. Giữ lâu hơn nửa giây.' },
+    { id: 's2E', what: 'Ngửa mặt hét lên trời. Sóng dựng đứng trên đầu và giữ người trúng lơ lửng.', use: 'Bắt người hay nhảy vào. Họ rơi xuống thì đánh nối tiếp.', tip: 'Hét trúng khi đối thủ ở sát', at: { gap: 0.8 }, n: 2, ok: hit(2, 1), miss: 'Sóng này không đi ngang xa. Lại gần hơn.' },
+    { id: 's3W', what: `Giơ điện thoại nháy đèn trong 3 ô, ${N.s3.dW}, choáng ${s(N.s3.dz)}.`, use: 'Choáng gần một giây: lướt vào đánh W W E, hoặc gọi xe.', tip: 'Nháy đèn trúng đối thủ', at: { gap: 1.6 }, n: 2, ok: hit(3, 0), miss: 'Đứng xa quá. Chỉ chói trong 3 ô.' },
+    { id: 's3E', what: `Chụp một tấm tới 7 ô, ${N.s3.dE}, đứng hình ${s(N.s3.hold)}.`, use: 'Ra chậm nhưng bắt được cả người đang nhảy.', tip: 'Chụp trúng từ xa', at: { gap: 5 }, n: 2, ok: hit(3, 1) },
+    { id: 'u', what: `Hai người bạn ra cùng hét SƠN ba tiếng, rồi đàn vịt chạy qua, cuối cùng là vịt khổng lồ ${N.u.big}.`, use: `Đàn có ${N.u.nd} con cộng số vịt đang đi theo. Gom vịt trước rồi hãy gọi.`, tip: 'Gọi chiêu cuối, để vịt khổng lồ húc trúng', at: { gap: 4 }, long: 300, n: 1, ok: (x) => got(x, EV.DUK, 0, 16) },
+  ],
 ];
 
 // ---------- mẹo từng combo ----------
@@ -118,6 +128,7 @@ const TRICK = [
   ['Sau Chiêu 1 bấm thêm W, W để đủ 8 cú đấm.', 'E với tới từ xa. E chạm thì vào Chiêu 1, rồi W, W.', 'Đánh nhảy trước, chạm đất là nối trọn bài cơ bản.', 'Bật quả cầu trước rồi đánh trọn bài cơ bản. Cả tổng nổ ra một lần.'],
   ['Ba đòn liền tay. Dirichlet không kết bằng chiêu, mà dồn đối thủ vào bẫy.', 'Bồ câu đôi trúng thì họ choáng nửa giây: lướt vào đánh W W E.', 'Choáng rồi lướt vào W W E. E vừa chạm thì rải mìn ngay dưới chân họ.', 'Rải mìn trước, thả bồ câu, rồi lướt tới đánh E khi họ bị mìn hất lên.'],
   ['E vừa chạm thì ném bút: trúng lượt đi, rồi trúng cả lượt về.', 'Ném bút từ xa, lướt vào đúng lúc bút quay về. Đánh W W E rồi chui theo.', 'Chui ra sau lưng, đánh trúng thì nối W W E rồi ném bút.', 'Giữ hướng lên ở đỉnh cú nhảy rồi bổ E xuống. Chạm đất thì nối W W E và ném bút.'],
+  ['E vừa chạm thì gọi xe: đối thủ còn khựng, xe tới là dính.', 'Nháy đèn trúng là họ đơ gần một giây. Lướt vào, đánh W W E rồi gọi xe.', 'Chụp từ xa cho họ đứng hình, lướt vào đánh W W E rồi hét.', 'Nháy đèn, lướt vào W W E, E vừa chạm thì gọi SƠNNNN.'],
 ];
 const STEP = { J: 'F+U', JE: 'E', JW: 'W', D: 'D+E', U: 'ULT', '→': 'DASH' };
 export const tokens = (b) => b.s.split(/[ +]/);

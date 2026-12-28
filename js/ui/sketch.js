@@ -30,6 +30,10 @@ const DRAW = [
     ln(A, P, seg(t, 3.2, 0.6), 5, c); ln(P, B, seg(t, 3.8, 0.6), 5, c); const k = seg(t, 4.5, 0.6), a = Math.atan2(M - A[1], P[0] - A[0]); if (k > 0) { g.arc(P[0], P[1], 46, 3, Math.PI, a * k, c); g.arc(P[0], P[1], 46, 3, 0, -a * k, c); ln(P, [P[0], P[1] - 150], k, 1.6, l, 12); }
     [[A, 0.6], [B, 0.8], [B1, 1.9], [P, 3]].forEach(([p, at]) => { const q = seg(t, at, 0.3); if (q > 0) { g.circle(p[0], p[1], 10 * q, 0xffffffff); g.circle(p[0], p[1], 7 * q, c); } });
   },
+  (g, t, c, l) => { // điểm quay trên đường tròn đơn vị vẽ ra đồ thị sin
+    const R = 90, X = -150, k0 = seg(t, 0, 0.9); if (k0 > 0) g.arc(X, 0, R, 4, 0, -TAU * k0, c); const k1 = seg(t, 0.5, 0.8); if (k1 > 0) { g.line(-260, 0, -260 + 540 * k1, 0, 1.6, l); g.line(X, 130, X, 130 - 260 * k1, 1.6, l); }
+    const T = Math.max(0, t - 1.3) * 1.5, a = Math.min(T, TAU * 1.05), y = -Math.sin(T) * R; if (T > 0) { const p = []; for (let i = 0; i <= 60; i++) { const q = a * i / 60; p.push(-30 + q * 46, -Math.sin(T > a ? q + T - a : q) * R); } g.path(p, 5, c); const x = X + Math.cos(T) * R; g.line(X, 0, x, y, 3, c); g.line(x, y, -30 + a * 46, y, 1.6, l, 0, 0, 10); g.circle(x, y, 7, c); g.circle(-30 + a * 46, y, 7, c); }
+  },
 ];
 export class Sketch {
   constructor(cv) { this.cv = cv; this.g = new C2(cv.getContext('2d')); this.t = 0; this.i = Math.floor(Math.random() * DRAW.length); this.at = [0.34, 0.42, 1]; this.a = 0.5; this.only = -1; }

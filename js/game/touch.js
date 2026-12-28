@@ -1,5 +1,5 @@
 // Nút chạm cho điện thoại: cần di chuyển nổi bên trái, cụm nút xếp vòng cung bên phải.
-// Chạm nút chiêu ra bản W, vuốt lên ra bản E. Nút chiêu cuối chỉ hiện khi dùng được, lúc bị đánh thì đổi thành Bung ra.
+// Chạm nút chiêu ra bản W, vuốt lên ra bản E. Giữ nút Chiêu 2 của Duck Sin thì hét tiếp. Nút chiêu cuối chỉ hiện khi dùng được, lúc bị đánh thì đổi thành Bung ra.
 import { B, S, EMAX, M } from '../core/const.js';
 import { CH } from '../core/data.js';
 import { C2, PAL, ALT } from '../gfx/c2d.js';
@@ -82,7 +82,7 @@ export class Touch {
       r.x = x; r.y = y; if (this.own === id) { this.steer(r, x, y); return; } const t = performance.now(); // ngón không giữ cần phải trượt dứt khoát mới giành lại được
       if (Math.hypot(x - r.sx, y - r.sy) > 12 * this.u) this.take(id, r); else if (t - r.at > 250) { r.sx = x; r.sy = y; r.at = t; } return;
     }
-    const u = this.u; if (r.k[0] === 'S' && !r.done) { r.lift = r.y - y; if (r.lift > 15 * u) { this.fire({ S1: B.S1E, S2: B.S2E, S3: B.S3E }[r.k]); r.done = 1; this.btn[r.k].classList.add('up'); } return; }
+    const u = this.u; if (r.k[0] === 'S' && !r.done) { r.lift = r.y - y; if (r.lift > 15 * u) { this.fire({ S1: B.S1E, S2: B.S2E, S3: B.S3E }[r.k]); r.done = 1; this.btn[r.k].classList.add('up'); if (this.ch === 6 && r.k === 'S2') this.held[id] = B.S2E; } return; }
     if (r.k === 'ULT' && !r.done) { if (Math.abs(x - r.x) > 15 * u) { this.fire(B.ULT, x > r.x ? B.R : B.L); r.done = 1; } return; }
     if (BIT[r.k]) { const n = this.hitBtn(x, y, 1); if (n && n !== r.k && BIT[n]) { this.btn[r.k].classList.remove('dn'); r.k = n; this.btn[n].classList.add('dn'); this.held[id] = BIT[n]; this.fire(BIT[n]); } }
   }
@@ -100,8 +100,8 @@ export class Touch {
   }
   // gọi đúng một lần mỗi khung luật
   poll() {
-    this.f++; for (const [, r] of this.ptr) if (r.t === 'btn' && !r.done && this.f - r.f >= (r.k[0] === 'S' ? 8 : 6)) { if (r.k[0] === 'S') { if (r.lift > 3 * this.u && this.f - r.f < 15) continue; // ngón tay đang vuốt lên thì chờ thêm chút
-        this.fire({ S1: B.S1W, S2: B.S2W, S3: B.S3W }[r.k]); r.done = 1; } else if (r.k === 'ULT' && this.f - r.f >= 9) { this.fire(B.ULT); r.done = 1; } }
+    this.f++; for (const [id, r] of this.ptr) if (r.t === 'btn' && !r.done && this.f - r.f >= (r.k[0] === 'S' ? 8 : 6)) { if (r.k[0] === 'S') { if (r.lift > 3 * this.u && this.f - r.f < 15) continue; // ngón tay đang vuốt lên thì chờ thêm chút
+        this.fire({ S1: B.S1W, S2: B.S2W, S3: B.S3W }[r.k]); r.done = 1; if (this.ch === 6 && r.k === 'S2') this.held[id] = B.S2W; } else if (r.k === 'ULT' && this.f - r.f >= 9) { this.fire(B.ULT); r.done = 1; } }
     let v = this.dir; if (this.dirT > 0) { this.dirT--; v = (v & ~(B.L | B.R)) | this.dirB; } for (const k in this.held) v |= this.held[k]; if (this.gap) { v &= ~this.gap; this.gap = 0; } if (this.pulseT > 0) { v |= this.pulse; if (--this.pulseT === 0) this.pulse = 0; } return v;
   }
   // cập nhật hồi chiêu, năng lượng lên nút (chỉ ghi khi có thay đổi)

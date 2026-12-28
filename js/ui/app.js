@@ -1,4 +1,5 @@
 // Khung của cả game: co giãn theo màn hình, chuyển trang, mở trận, tạm dừng, thông báo.
+import { SEC, reveal } from './parts.js';
 import { $, h, btn, navMove, focusables, wait, clamp } from './dom.js';
 import { load, save } from './store.js';
 import { Input } from '../game/input.js';
@@ -13,7 +14,7 @@ const STEPS = [[2, 2], [2, 1.4], [1, 1.4], [1, 1], [0, 1], [0, 0.75]];
 
 export class App {
   constructor(screens) {
-    this.SC = screens; this.set = load(); this.root = $('#app'); this.ui = $('#ui'); this.over = $('#over'); this.cv = $('#cv'); this.stack = []; this.scr = null; this.match = null; this.scene = null; this.safe = { l: 0, r: 0, t: 0, b: 0 }; this.modals = []; this.busy = 0;
+    this.SC = screens; this.set = load(); SEC.open = this.set.duck ? 1 : 0; this.root = $('#app'); this.ui = $('#ui'); this.over = $('#over'); this.cv = $('#cv'); this.stack = []; this.scr = null; this.match = null; this.scene = null; this.safe = { l: 0, r: 0, t: 0, b: 0 }; this.modals = []; this.busy = 0;
     this.isTouch = matchMedia('(pointer: coarse)').matches || /[?&]touch=1/.test(location.search); this.qi = this.isTouch ? ((navigator.deviceMemory || 4) <= 3 ? 3 : 2) : 0; this.input = new Input(this.set); this.snd = new Sound(this.set, () => (this.match || this.demo ? this.scene : null)); this.touch = new Touch($('#pad'), this);
     this.probe = h('div', { style: { position: 'fixed', visibility: 'hidden', 'pointer-events': 'none', 'padding-left': 'env(safe-area-inset-left)', 'padding-right': 'env(safe-area-inset-right)', 'padding-top': 'env(safe-area-inset-top)', 'padding-bottom': 'env(safe-area-inset-bottom)' } }); document.body.append(this.probe);
     this.sketch = new Sketch($('#bg')); this.pauseB = h('button.pauseb', { type: 'button', 'aria-label': 'Tạm dừng', on: { click: () => this.askPause() } }, h('i'), h('i')); this.root.append(this.pauseB); this.layout = this.layout.bind(this); this.wire(); this.layout(); this.loop = this.loop.bind(this); this.last = 0; requestAnimationFrame(this.loop);
@@ -85,7 +86,7 @@ export class App {
   showPad(on) { const m = this.match, i = m ? m.o.touchI : undefined; if (i === undefined) { this.touch.show(0); return; } const same = m.o.c[0] === m.o.c[1]; this.touch.show(on, m.o.c[i], same && i === 1); }
   async startMatch(o) {
     if (this.busy) return null; this.busy = 2; if (this.isTouch && !this.set.nofull) this.full(true); this.snd.ui('page'); this.root.classList.add('turn', 'loadm'); await wait(200); this.endMatch(); this.hideUi(); this.demoBox = null; this.root.insertBefore(this.cv, this.root.firstChild); try { this.getScene(); } catch (e) { this.busy = 0; this.root.classList.remove('turn', 'loadm'); console.error(e); this.go('nogl', {}, { root: 1 }); return null; }
-    this.sizeScene(); const m = (this.match = new Match(this, o)); this.last0 = o; m.start(); this.root.classList.add('ingame'); this.showPad(this.isTouch ? 1 : 0); await wait(60); this.root.classList.add('turned'); this.busy = 0; await wait(220); this.root.classList.remove('turn', 'turned', 'loadm'); return this.match === m ? m : null; // trận đã bị bỏ ngay lúc lật trang thì thôi
+    this.sizeScene(); const m = (this.match = new Match(this, o)); this.last0 = o; const lo = reveal(this, o.c); m.start(); this.root.classList.add('ingame'); this.showPad(this.isTouch ? 1 : 0); await wait(60); this.root.classList.add('turned'); this.busy = 0; if (lo) { this.snd.ui('win'); this.toast('Nhân vật bí ẩn lộ diện: DUCK SIN, hoàng tử Sin số học!', 3600); } await wait(220); this.root.classList.remove('turn', 'turned', 'loadm'); return this.match === m ? m : null; // trận đã bị bỏ ngay lúc lật trang thì thôi
   }
   endMatch() { if (this.match) { this.match.stop(); this.match = null; } this.root.classList.remove('ingame', 'training'); this.touch.show(0); }
   async leaveMatch(name = 'title', params = {}, o = { root: 1 }) {

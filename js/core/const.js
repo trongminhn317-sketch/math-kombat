@@ -1,5 +1,5 @@
 // Hằng số chung của luật đấu. Mọi vị trí, tốc độ đều là SỐ NGUYÊN để hai máy không bao giờ tính lệch nhau.
-export const VER = '1.3';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
+export const VER = '1.4';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
 export const FPS = 60;
 export const CELL = 1200;          // 1 ô = 1200 đơn vị
 export const NC = 24;              // sàn 24 ô
@@ -57,6 +57,10 @@ export const K = {
   RAY: 17,    // tia sáng của Fermat
   PAGE: 18,   // trang sách của chiêu cuối
   LEM: 19,    // lời ghi bên lề dán trên người đối thủ, chạy từ năm 1637 tới 1995
+  CAR: 20,    // xe đen của Duck Sin
+  WAVE: 21,   // một tiếng hét của chiêu cuối
+  FLOCK: 22,  // đàn vịt con chạy thành dãy
+  BIGD: 23,   // vịt khổng lồ chạy cuối dãy
 };
 
 // Giai đoạn trận
@@ -71,4 +75,5 @@ export const EV = {
   THROWDMG: 37, CLAMP: 38, NOMUL: 39, SHIELDPOP: 40, BIGHIT: 41, COMBOEND: 42, ENERGY: 43, PREWARN: 44,
   STEP: 45, ARMOR: 46, NOPE: 47,
   FER: 48,   // Fermat. a = 0 lơ lửng, 1 bút quay đầu, 2 bắt lại bút, 3 ngắm tia, 4 dán lời ghi, 5 thêm một trang, 6 năm 1995, 7 thu nhỏ, 8 lớn lại, 9 rơi bút
+  DUK: 49,   // Duck Sin. a = 0 kính rơi xuống, 1 mặc vest, 2 hết vest, 3 xe tới, 4 xe đâm, 5 bắt đầu hét, 6 nhảy lên nóc xe, 7 dứt tiếng hét, 8 hét tan vật bay, 9 nháy đèn, 10 đứng hình, 11 thêm vịt con, 12 vịt con đỡ hộ, 13 gọi bạn, 14 một tiếng SƠN, 15 thả đàn vịt, 16 vịt khổng lồ húc
 };

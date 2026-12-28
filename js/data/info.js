@@ -1,7 +1,7 @@
 // Lời giới thiệu nhân vật, chiêu và định lý. Mọi con số lấy thẳng từ data.js nên luôn khớp với luật đang chạy.
 import { CH, UNI, SV, MINES } from '../core/data.js';
 const s = (f) => (Math.round(f / 6) / 10).toString().replace('.', ',') + ' giây';   // khung ra giây
-const [P, E, G, C, D, F] = CH;
+const [P, E, G, C, D, F, N] = CH;
 const rt = (v) => { const i = v.indexOf(' / '); return i < 0 ? v : v.slice(0, i); };
 export { rt };
 
@@ -95,6 +95,21 @@ export const INFO = [
     ],
     tips: ['Đứng cách chừng 3 ô rồi ném bút bản E: họ chặn được lượt đi, nhưng lượt về tới từ sau lưng. Lướt vào đúng lúc đó mà đánh tiếp.', 'Giữ ↑ ở đỉnh cú nhảy cho đối thủ chặn hụt nhịp, rồi mới bổ sách xuống.', 'Dán được trang sách thì dồn đánh ngay: mỗi đòn trúng thêm một trang, nổ càng đau.'],
     combos: [['Cơ bản', 'W W E S1W'], ['Bút về tay', 'S1E → W W E S3W'], ['Chui ra sau lưng', 'S3E W W E S1W'], ['Bổ sách từ đỉnh', 'J JE W W E S1W']],
+  },
+  {
+    name: 'Duck Sin', epi: 'Hoàng tử Sin số học', years: 'duck sin, duck stolz 🦆', style: 'Bí ẩn, dùng miệng là chính', shape: 'Đồ thị sin',
+    how: 'Hét cho đối thủ dạt ra, nháy đèn cho họ choáng rồi gọi xe tông. Đánh trúng thì vịt con chạy theo, càng nhiều vịt thì chiêu cuối càng đông.',
+    bars: { 'Tốc độ': 4, 'Sức đánh': 5, 'Tầm xa': 4, 'Chịu đòn': 3, 'Dễ dùng': 5 },
+    W: 'Đấm theo nhịp sin', E: 'Đá vòng một chu kỳ', D: 'Hất lên tới đỉnh sin', dash: 'Trượt 5 ô trên một đường sin', air: 'Dậm mông kiểu vịt',
+    pas: { n: 'Đàn vịt con Stolz', fk: 'sn0', t: () => `Đòn nặng và chiêu trúng thì thêm một vịt con đi theo, nhiều nhất ${N.ducks} con. Bị đánh trúng thì một con nhảy ra đỡ hộ: đòn đầu chỉ đau một nửa.`, th: 'Định lý Stolz: nếu (bₙ) tăng ra vô cực và tỉ số của các hiệu có giới hạn thì tỉ số aₙ/bₙ cũng có đúng giới hạn đó.', w: 'Stolz xét từng bước tăng thêm: mỗi lần trúng cũng tăng thêm đúng một con vịt.', x: 'Otto Stolz công bố định lý này năm 1885.' },
+    mv: [
+      { n: 'Đeo kính, xe đen đâm', fk: 'sn1', c: 'sn1', t: () => `Kính râm rơi xuống, áo hoàng tử hóa thành vest đen, rồi xe lao tới. Mặc vest ${s(N.s1.suit)}: đòn mạnh hơn 1/5 và không bị choáng.`, w: ['Gọi xe', () => `Xe lao từ sau lưng tới, ${N.s1.d}, hất đối thủ lên. Nhảy qua hoặc chặn được.`], e: ['Đứng nóc xe', () => `Nhảy lên nóc xe khoanh tay đi theo, ${N.s1.dE}. Đứng trên nóc thì không đòn nào chạm tới.`], th: 'Dời đồ thị sin sang trái π/2 thì được đồ thị cos.', y: 'Chỉ dời pha một chút mà sin thành cos. Đeo thêm cặp kính là thành người khác.' },
+      { n: 'Nooooooo', fk: 'sn2', c: 'sn2', t: () => `Giữ nút càng lâu thì tiếng hét càng xa và càng đau. Hét trúng nốt nhạc, vòng quay, số, ngũ giác hay bút đang bay thì chúng tan mất.`, w: ['Hét ngang', () => `Sóng đi tới, xa nhất 11 ô. Giữ hơn ${s(N.s2.big)} thì tiếng cuối hất văng đối thủ.`], e: ['Hét lên trời', () => 'Sóng dựng đứng trên đầu, bắt người đang nhảy rồi giữ họ lơ lửng.'], th: 'Hai sóng cùng biên độ lệch pha nhau π thì cộng lại bằng 0.', y: 'Tai nghe chống ồn cũng làm vậy: phát ra sóng ngược pha để dập tiếng ồn. Tiếng Nooo dập luôn cả đồ đang bay tới.' },
+      { n: 'Nhìn đây này!', fk: 'sn3', c: 'sn3', t: () => 'Giơ điện thoại có dòng MnF VMO 2027 ra rồi nháy đèn. Ai nhìn vào là đứng đơ, tha hồ đánh tiếp.', w: ['Nháy gần', () => `Trong 3 ô, ${N.s3.dW}, choáng ${s(N.s3.dz)}.`], e: ['Chụp từ xa', () => `Tới 7 ô, ${N.s3.dE}, đứng hình ${s(N.s3.hold)}, bắt cả người đang nhảy.`], th: 'Khi x tiến về 0 thì sin x và x gần như bằng nhau.', y: 'Nhìn thật gần số 0 thì đường sin trông y như một đoạn thẳng nằm yên. Đối thủ nhìn màn hình cũng nằm yên như vậy.' },
+      { n: 'SƠNNNNNN', fk: 'snU', c: 'snU', t: () => `Hai người bạn chạy ra cùng hét ba tiếng, mỗi tiếng ${N.u.d}. Sau đó đàn vịt Stolz chạy qua: ${N.u.nd} con cộng số vịt đang đi theo, mỗi con ${N.u.dd}. Cuối dãy là vịt khổng lồ đeo kính râm, ${N.u.big}.`, th: 'Dãy có giới hạn L thì trung bình cộng của n số hạng đầu cũng tiến về L.', y: 'Đây là hệ quả của định lý Stolz. Đàn vịt con nào cũng chạy về một chỗ, nên cả đàn cũng dồn về đúng chỗ đó: chỗ đối thủ đang đứng.' },
+    ],
+    tips: ['Nháy đèn trúng thì đừng vội: đối thủ đứng đơ gần một giây, đủ để gọi xe hoặc đánh trọn W W E.', 'Đối thủ hay ném đồ từ xa thì cứ hét ngang, vừa tan đồ vừa đẩy họ ra góc.', 'Gom đủ 5 vịt con rồi mới gọi SƠNNNN, đàn vịt sẽ dài gấp đôi.'],
+    combos: [['Cơ bản', 'W W E S1W'], ['Nhìn đây rồi xe tông', 'S3W → W W E S1W', 1.4], ['Chụp từ xa', 'S3E → W W E S2W', 4], ['Vịt gọi bạn', 'S3W → W W E U', 1.4]],
   },
 ];
 

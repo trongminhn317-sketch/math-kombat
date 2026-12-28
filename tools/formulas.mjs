@@ -13,6 +13,7 @@ const F = {
   cau0: '\\forall\\varepsilon>0\\ \\exists N:\\ m,n\\ge N\\ \\Rightarrow\\ |x_m-x_n|<\\varepsilon', cau1: '\\frac{x_1+x_2+\\dots+x_n}{n}\\ge\\sqrt[n]{x_1x_2\\cdots x_n}', cau2: '(a_1b_1+\\dots+a_nb_n)^2\\le(a_1^2+\\dots+a_n^2)(b_1^2+\\dots+b_n^2)', cau3: 'f(x+y)=f(x)+f(y)', cauU: '\\frac{x+y}{2}-\\sqrt{xy}=\\frac{(\\sqrt{x}-\\sqrt{y})^2}{2}\\ge 0', amgm: '\\frac{x+y}{2}\\ge\\sqrt{xy}',
   dir0: '|q\\alpha-p|\\le\\frac{1}{N+1}', dir1: '\\left\\lceil\\frac{k}{n}\\right\\rceil', dir2: 'D(x)=\\begin{cases}1,&x\\in\\mathbb{Q}\\\\0,&x\\notin\\mathbb{Q}\\end{cases}', dir3: 'a,\\ a+d,\\ a+2d,\\ a+3d,\\dots', dirU: '\\left\\lceil\\frac{5}{4}\\right\\rceil=2',
   fmt0: "f'(x_0)=0", fmt1: 'a^p\\equiv a \\pmod p', fmt2: '\\theta_1=\\theta_2', fmt3: 'n_0>n_1>n_2>\\dots', fmtU: 'x^n+y^n\\ne z^n,\\ n\\ge 3',
+  sn0: '\\lim\\frac{a_n}{b_n}=\\lim\\frac{a_{n+1}-a_n}{b_{n+1}-b_n}', sn1: '\\sin\\left(x+\\frac{\\pi}{2}\\right)=\\cos x', sn2: '\\sin x+\\sin(x+\\pi)=0', sn3: '\\lim_{x\\to 0}\\frac{\\sin x}{x}=1', snU: '\\frac{a_1+a_2+\\dots+a_n}{n}\\to L',
   // nhãn ngắn hiện trong trận
   fw5: 'a^5\\equiv a\\pmod 5', fw7: 'a^7\\equiv a\\pmod 7', ftm: 't=\\min', fth: '\\theta_1=\\theta_2', fdn: 'n_0>n_1>n_2', fnt: 'x^n+y^n=z^n', fd0: "f'(x_0)=0",
   c0a: '3+4=7', c0b: '\\sqrt{3^2+4^2}=5', n32: '\\frac{3}{2}', n43: '\\frac{4}{3}', n21: '\\frac{3}{2}\\cdot\\frac{4}{3}=2', r2: '\\sqrt{2}\\notin\\mathbb{Q}', rt2: '\\sqrt{2}',

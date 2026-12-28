@@ -18,6 +18,7 @@ export class C2 {
   line(x0, y0, x1, y1, w, c, gw, gc, dash = 0, phase = 0, duty = 0.6) { this.m(); const g = this.c; this.st(w, c); if (dash) { g.setLineDash([dash * duty, dash * (1 - duty)]); g.lineCap = 'butt'; g.lineDashOffset = -phase; } g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); if (dash) g.setLineDash([]); }
   gline() {}
   circle(x, y, r, c, w = 0) { if (r <= 0) return; this.m(); const g = this.c; g.beginPath(); g.arc(x, y, r, 0, 6.2832); if (w > 0) { this.st(w, c); g.stroke(); } else { g.fillStyle = css(c); g.fill(); } }
+  oval(x, y, rx, ry, rot, c, w = 0) { if (rx <= 0 || ry <= 0) return; this.m(); const g = this.c; g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, 6.2832); if (w > 0) { this.st(w, c); g.stroke(); } else { g.fillStyle = css(c); g.fill(); } }
   arc(x, y, r, w, a0, sw, c) { if (r <= 0 || sw <= 0) return; this.m(); this.st(w, c); this.c.lineCap = 'butt'; this.c.beginPath(); this.c.arc(x, y, r, a0, a0 + sw); this.c.stroke(); }
   rect(x, y, w, h, c, r = 0, lw = 0, rot = 0) { this.m(x, y, rot); const g = this.c; g.beginPath(); if (r > 0 && g.roundRect) g.roundRect(-w / 2, -h / 2, w, h, r); else g.rect(-w / 2, -h / 2, w, h); if (lw > 0) { this.st(lw, c); g.lineJoin = 'miter'; g.stroke(); } else { g.fillStyle = css(c); g.fill(); } }
   box(x, y, w, h, c, r = 0, lw = 0) { this.rect(x + w / 2, y + h / 2, w, h, c, r, lw); }
@@ -56,7 +57,7 @@ export class Figure {
   }
   update(dt) {
     this.t += dt; const p = this.p; if (p.st !== S.IDLE) { this.f += dt; p.mf = Math.floor(this.f); p.sf = p.mf; if (this.f >= this.len) this.next(); }
-    const T = targetPose(p, this.o, NONE, this.t, 0), r = this.rig; r.dove = this.ch === 4 && !(p.st === S.ATK && (p.mv === M.S1 || p.mv === M.U)) ? 1 : 0; r.flap = p.st === S.WIN ? 0.5 : 0; r.update(T, dt, 0, 0, this.first); this.first = 0; r.solve();
+    const T = targetPose(p, this.o, NONE, this.t, 0), r = this.rig; r.dove = this.ch === 4 && !(p.st === S.ATK && (p.mv === M.S1 || p.mv === M.U)) ? 1 : 0; if (this.ch === 6) { r.suit = p.st === S.ATK && p.mv === M.S1 && p.mf > 8 ? 1 : 0; r.phone = p.st === S.WIN || (p.st === S.ATK && p.mv === M.S3) ? 1 : 0; r.book = p.st === S.IDLE ? 1 : 0; if (p.st === S.ATK && p.mv === M.S2) p.mph = p.mf > 8 ? 1 : 0; } r.flap = p.st === S.WIN ? 0.5 : 0; r.update(T, dt, 0, 0, this.first); this.first = 0; r.solve();
   }
   // (x, y): chỗ bàn chân đứng, theo đơn vị của C2
   draw(g, x, y, face = 1, z = 1, o = {}) { g.img = this.sh.img; g.dark = this.sh.dark; this.rig.draw(g, x, y, face, { z, shadow: o.shadow ?? 0.22, a: o.a ?? 1 }); }

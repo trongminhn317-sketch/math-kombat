@@ -1,6 +1,6 @@
 # Math Kombat
 
-Game đối kháng 2D trên trình duyệt. Sáu nhà toán học, mỗi chiêu là một định lý. Chạy trên máy tính và điện thoại, không cần cài gì.
+Game đối kháng 2D trên trình duyệt. Sáu nhà toán học và nhân vật bí ẩn Duck Sin (thẻ ???, vào trận mới lộ mặt), mỗi chiêu là một định lý. Chạy trên máy tính và điện thoại, không cần cài gì.
 
 ## Chơi
 
@@ -70,4 +70,4 @@ node tools/solve-combos.mjs --save        # chỉnh số xong thì tính lại n
 node tools/preload.mjs                    # chạy lại khi thêm hoặc bớt tệp js
 ```
 
-Phông chữ: Be Vietnam Pro, Dela Gothic One, STIX Two Text, giấy phép SIL OFL 1.1 trong `fonts/OFL.txt`. Phần còn lại tự viết, không dùng thư viện ngoài.
+Phông chữ: Be Vietnam Pro, Dela Gothic One, STIX Two Text, giấy phép SIL OFL 1.1 trong `fonts/OFL.txt`. Giọng hét, tiếng xe và tiếng vịt lấy từ các bản thu CC0, nguồn ghi trong `snd/NGUON.md`. Phần còn lại tự viết, không dùng thư viện ngoài.

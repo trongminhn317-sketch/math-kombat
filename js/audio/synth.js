@@ -1,4 +1,4 @@
-// Bộ tạo tiếng: mọi âm thanh trong game đều được tính ra bằng công thức, không dùng tệp ghi âm nào.
+// Bộ tạo tiếng: âm thanh trong game được tính ra bằng công thức. Chỉ giọng hét, tiếng xe và tiếng vịt của Duck Sin là bản thu trong thư mục snd.
 const TAU = Math.PI * 2;
 let seed = 12345; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2147483648 - 1; };
 
@@ -12,6 +12,7 @@ export class Synth {
     // tiếng vang của một căn phòng nhỏ
     const n = Math.floor(sr * 1.5), ir = (this.ir = cu ? cu.ir : c.createBuffer(2, n, sr)); if (!cu) for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let lp = 0; for (let i = 0; i < n; i++) { const e = Math.pow(1 - i / n, 2.6); lp += (rnd() - lp) * (0.55 * e + 0.12); d[i] = lp * e * (i < 200 ? i / 200 : 1); } }
     const cv = c.createConvolver(); cv.buffer = ir; const back = G(0.55, this.out); cv.connect(back); this.revS = G(1, cv); this.revM = G(1, cv);
+    this.rec = cu ? cu.rec : {}; if (!cu) for (const k of ['nooo', 'nooo2', 'son', 'horn', 'car', 'crash', 'quack', 'duck', 'shutter']) fetch(new URL(`../../snd/${k}.mp3`, import.meta.url)).then((r) => r.arrayBuffer()).then((b) => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then((b) => { this.rec[k] = b; }).catch(() => {});
     if (cu) { for (const k of ['white', 'pink', 'paper', 'rip']) this[k] = cu[k]; return; }
     this.white = this.noise(2, 0); this.pink = this.noise(2, 1); this.paper = this.crackle(1.6, 900); this.rip = this.crackle(1.2, 5200);
   }
@@ -35,6 +36,8 @@ export class Synth {
     let n = s; if (o.lp) { const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = o.lp; s.connect(l); n = l; } n.connect(e); const z = this.pan(e, o.pan, o.bus || this.sfx); if (o.rev) { const v = c.createGain(); v.gain.value = o.rev; z.connect(v); v.connect(o.bus === this.mus ? this.revM : this.revS); } s.start(t); s.stop(t + end); this.end(s);
   }
   sample(inst, f) { const k = Math.round(Math.log2(f / 55) * 12 / 4), key = inst + k; let q = this.cache.get(key); if (!q) { const f0 = 55 * Math.pow(2, (k * 4) / 12); q = MAKE[inst](this, f0); this.cache.set(key, q); } return q; }
+  // bản thu; trả về hàm tắt dần sau d giây
+  clip(k, o = {}) { const b = this.rec[k]; if (!b) return null; const c = this.c, t = o.t || c.currentTime, s = c.createBufferSource(), e = c.createGain(); s.buffer = b; s.playbackRate.value = o.rate || 1; e.gain.value = o.g ?? 1; s.connect(e); const z = this.pan(e, o.pan, o.bus || this.sfx); if (o.rev) { const v = c.createGain(); v.gain.value = o.rev; z.connect(v); v.connect(this.revS); } s.start(t); this.end(s); return (d) => { const n = c.currentTime; e.gain.setTargetAtTime(0.0001, n, d / 3); try { s.stop(n + d + 0.05); } catch (x) { /* đã dừng */ } }; }
   drum(k, o = {}) { let q = this.cache.get('dr' + k); if (!q) { q = { b: DRUM[k](this) }; this.cache.set('dr' + k, q); } const c = this.c, t = o.t || c.currentTime, s = c.createBufferSource(); s.buffer = q.b; s.playbackRate.value = o.rate || 1; const e = c.createGain(); e.gain.value = o.g ?? 0.6; s.connect(e); const z = this.pan(e, o.pan, o.bus || this.sfx); if (o.rev) { const v = c.createGain(); v.gain.value = o.rev; z.connect(v); v.connect(o.bus === this.mus ? this.revM : this.revS); } s.start(t); this.end(s); }
 }
 

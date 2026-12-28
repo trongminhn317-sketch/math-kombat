@@ -37,7 +37,7 @@ export class Sfx {
       default: break;
     }
   }
-  fanfare(ch, pan = 0) { const root = [293.7, 311.1, 329.6, 261.6, 349.2, 277.2][ch], s = this.s, t = s.c.currentTime; const q = [[0, 0], [4, 0.13], [7, 0.26], [12, 0.39], [7, 0.62], [12, 0.75]]; for (const [n, d] of q) { s.note('reed', root * st(n), { t: t + d, d: n === 12 && d > 0.7 ? 0.9 : 0.12, g: 0.16, pan, rev: 0.3, r: 0.2 }); s.note('lyre', root * st(n) * 2, { t: t + d, g: 0.2, pan, rev: 0.3 }); } s.drum('crash', { t: t + 0.75, g: 0.3, rev: 0.2 }); s.drum('dum', { t, g: 0.6 }); s.drum('dum', { t: t + 0.39, g: 0.6 }); s.drum('dum', { t: t + 0.75, g: 0.8, rate: 0.8 }); }
+  fanfare(ch, pan = 0) { const root = [293.7, 311.1, 329.6, 261.6, 349.2, 277.2, 293.7][ch], s = this.s, t = s.c.currentTime; const q = [[0, 0], [4, 0.13], [7, 0.26], [12, 0.39], [7, 0.62], [12, 0.75]]; for (const [n, d] of q) { s.note('reed', root * st(n), { t: t + d, d: n === 12 && d > 0.7 ? 0.9 : 0.12, g: 0.16, pan, rev: 0.3, r: 0.2 }); s.note('lyre', root * st(n) * 2, { t: t + d, g: 0.2, pan, rev: 0.3 }); } s.drum('crash', { t: t + 0.75, g: 0.3, rev: 0.2 }); s.drum('dum', { t, g: 0.6 }); s.drum('dum', { t: t + 0.39, g: 0.6 }); s.drum('dum', { t: t + 0.75, g: 0.8, rate: 0.8 }); }
 
   // ----- sự kiện trong trận: g trạng thái, e sự kiện, x: vị trí trái phải -1..1 -----
   event(g, e, pan) {
@@ -80,6 +80,7 @@ export class Sfx {
       case EV.FLICK: { const h = e.a & 1; s.tone({ f: h ? 660 : 990, d: 0.05, g: 0.12, pan: P, type: 'square', lp: 2200 }); if (e.a === 2) this.arp('bell', [990, 1320], 0.05, 0.26, P); break; }
       case EV.BEAT: if (g.p[p].ch === 1) { s.drum('wood', { g: 0.5, rate: 0.8 + (e.a > 1 ? (e.a - 2) * 0.07 : 0), pan: P }); this.harp(294 * st(PENT[Math.min(10, Math.max(0, e.a - 1))]), 0.3, P); } else { s.note('gong', 196 * st([0, 2, 4, 5, 7][Math.max(0, e.a - 1) % 5]), { g: 0.4, pan: P, rev: 0.4 }); if (e.c) { s.drum('school', { g: 0.5 }); const t = s.c.currentTime + 0.08; s.drum('wood', { t, g: 0.9, rate: 0.5, pan: P }); s.drum('kick', { t, g: 0.7 }); this.ping(196, 0.2, P); } } break;
       case EV.FER: this.fermat(e, P); break;
+      case EV.DUK: this.duck(e, P); break;
       case EV.STAGE: this.stage(e, P); break;
       case EV.ENERGY: this.arp('lyre', [440, 660, 880], 0.05, 0.3, P); break;
       case EV.NOPE: if (this.ok('no', 0.15)) this.ui('err'); break;
@@ -113,6 +114,27 @@ export class Sfx {
       case 15: this.arp('lyre', (v ? [294, 330, 370, 440, 494, 587, 294] : [294, 370, 440, 587, 294]), 0.045, 0.24, P); this.whoosh(900, 2600, 0.2, 0.3, P); break;   // p nốt, nốt cuối trở về đúng nốt đầu: aᵖ ≡ a
       case 16: s.tone({ f: 880, f1: v ? 1760 : 1320, d: 0.3, a: 0.12, g: 0.1, pan: P }); s.nz({ f: 2600, f1: 5200, q: 3, a: 0.18, d: 0.1, g: 0.12, pan: P }); break;
       case 17: this.arp('bell', [1046, 523, 261.6, 130.8], 0.05, 0.2, P); break;                                                                                         // mỗi nốt bằng nửa nốt trước
+      default: break;
+    }
+  }
+  // tiếng riêng của Duck Sin: giọng người và tiếng xe, vịt là bản thu thật (nguồn ghi trong snd/NGUON.md)
+  duck(e, P) {
+    const s = this.s, now = s.c.currentTime; switch (e.a) {
+      case 0: this.ping(1568, 0.14, P); break;
+      case 1: s.drum('dum', { g: 0.6, rate: 0.9, pan: P }); this.ping(2093, 0.2, P); this.paper(0.4, 0.16, P); break;
+      case 3: s.clip('horn', { g: 0.75, pan: P }); s.clip('car', { g: 0.6, pan: P, rate: 1.15 }); break;
+      case 4: s.clip('crash', { g: 1, pan: P }); this.boomy(1, P); break;
+      case 5: this.hu = s.clip(e.b ? 'nooo2' : 'nooo', { g: 1.05, pan: P, rev: 0.25 }); break;
+      case 6: s.clip('car', { g: 0.7, pan: P, rate: 0.95 }); s.drum('wood', { g: 0.4, pan: P }); break;
+      case 7: if (this.hu) { this.hu(e.c >= 28 ? 0.3 : 0.08); this.hu = null; } if (e.c >= 28) { this.boomy(0.7, P); s.nz({ b: s.pink, f: 900, f1: 200, q: 0.6, d: 0.4, g: 0.6, pan: P }); } break;
+      case 8: s.tone({ f: 700, f1: 350, d: 0.2, g: 0.16, pan: P }); s.tone({ f: 350, f1: 700, d: 0.2, g: 0.16, pan: P }); break;
+      case 9: s.clip('shutter', { g: 1, pan: P }); s.tone({ f: 2400, f1: 5200, d: 0.16, g: 0.08, pan: P }); break;
+      case 11: s.clip('quack', { g: 0.35, pan: P, rate: 1.5 + e.b * 0.06 }); break;
+      case 12: s.clip('quack', { g: 0.8, pan: P, rate: 1.1 }); break;
+      case 13: s.drum('school', { g: 0.7, rate: 0.8 }); break;
+      case 14: if (e.b === 0) s.clip('son', { g: 1.25, pan: P * 0.5, rev: 0.4 }); this.boomy(0.5 + e.b * 0.25, P); break;
+      case 15: for (let i = 0; i < 7; i++) s.clip('quack', { t: now + i * 0.11, g: 0.6, pan: P, rate: R(1.1, 1.7) }); break;
+      case 16: s.clip('duck', { g: 1.1, rate: 0.62 }); s.clip('quack', { g: 1.2, rate: 0.55, rev: 0.4 }); s.clip('crash', { g: 0.7, rate: 0.8 }); this.boomy(1, P); s.drum('crash', { g: 0.5, rev: 0.4 }); break;
       default: break;
     }
   }

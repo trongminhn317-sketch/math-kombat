@@ -212,3 +212,7 @@ Tỉ lệ thắng hiệp trên riêng sàn này, bản đồ sống bật, máy 
 | Pythagoras | Euler | Gauss | Cauchy | Dirichlet | Fermat |
 |---|---|---|---|---|---|
 | 49 | 56 | 49 | 53 | 49 | 44 |
+
+## Duck Sin (bản 1.4)
+
+Nhân vật bí ẩn, cố ý để mạnh hơn sáu người kia. Hồi chiêu dài (10, 8,7 và 10 giây) để bù cho đòn choáng, xe tông và đàn vịt. `tools/combo.mjs` báo combo không cần chiêu cuối của người này vượt mức, và đó là chủ ý.

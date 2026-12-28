@@ -1,6 +1,7 @@
 // Mảnh giấy của sáu nhà toán học. Đơn vị: 60 = 1 ô sàn. Mỗi mảnh có chốt ở (0, 0), người quay mặt sang phải.
 // Thêm nhân vật mới: thêm một dòng vào PAL, ALT, SKEL, EYE, FACE rồi một hàm vào MAKE.
 import { dot, box, path } from '../paper.js';
+import { BASE, HAIR, LOOKS, SHADES } from './ducksin-face.js';
 import { piece, pen, wash, tube, fist, meander, stud, star, ngon, looks, dk, lt, mix } from './pen.js';
 export const PAL = [
   { m: '#C4502F', l: '#F0B48C', d: '#7A2A1B', w: '#F6EFE2', name: 'Pythagoras' },
@@ -9,11 +10,12 @@ export const PAL = [
   { m: '#70489B', l: '#CDB6E3', d: '#3D2360', w: '#F3ECF6', name: 'Cauchy' },
   { m: '#D8981C', l: '#F6DC9A', d: '#7D5306', w: '#FBF6EA', name: 'Dirichlet' },
   { m: '#C2387C', l: '#F4C3DA', d: '#6E1846', w: '#FBF1F4', name: 'Fermat' },
+  { m: '#45AEE6', l: '#C9ECFA', d: '#1B2A5A', w: '#FBFCFB', name: 'Duck Sin' },
 ];
 // Hai người cùng nhân vật: người thứ hai đổi màu chính với màu đậm
 export const ALT = [
   { m: '#7A2A1B', l: '#E9A17A', d: '#3E130B', w: '#FBE3C8' }, { m: '#1B3B69', l: '#7FB0DE', d: '#0B1C36', w: '#D6E6F5' }, { m: '#12503B', l: '#7CC09F', d: '#06251B', w: '#D9EEDF' },
-  { m: '#472C6A', l: '#AF92CE', d: '#22123A', w: '#E4D6F0' }, { m: '#93650F', l: '#E8C262', d: '#4A3003', w: '#F7E7BC' }, { m: '#7B1F50', l: '#E398BD', d: '#3F0B29', w: '#F6DCE7' },
+  { m: '#472C6A', l: '#AF92CE', d: '#22123A', w: '#E4D6F0' }, { m: '#93650F', l: '#E8C262', d: '#4A3003', w: '#F7E7BC' }, { m: '#7B1F50', l: '#E398BD', d: '#3F0B29', w: '#F6DCE7' }, { m: '#F08A3C', l: '#FFD9B0', d: '#5A1F2C', w: '#FFF1CF' },
 ];
 export const SKIN = '#EBC19A', SKIN2 = '#CF9D78', INK = '#22252B', GOLD = '#C9A24A', WOOD = '#6B4A2F';
 
@@ -25,9 +27,10 @@ export const SKEL = [
   { hip: 100, T: 92, a1: 46, a2: 42, l1: 52, l2: 50, sf: [-6, -76], sb: [20, -78], hw: 17, hr: 26, foot: 27, headY: -24 },
   { hip: 102, T: 90, a1: 44, a2: 44, l1: 53, l2: 51, sf: [-4, -78], sb: [10, -80], hw: 10, hr: 25, foot: 26, headY: -23 },
   { hip: 104, T: 92, a1: 44, a2: 43, l1: 54, l2: 52, sf: [-3, -80], sb: [11, -82], hw: 9, hr: 25, foot: 26, headY: -24 },
+  { hip: 92, T: 76, a1: 40, a2: 39, l1: 46, l2: 45, sf: [-19, -64], sb: [20, -65], hw: 13, hr: 40, foot: 28, headY: -44 },
 ];
-export const EYE = [[12, -1], [14, 4], [11, -6], [13, 0], [14, -1], [12, -2]];            // chỗ đặt mắt trên đầu
-export const FACE = [[-6, 14, 0.98], [-4, 11, 0.95], [-4, 21, 0.93], [-3, 13, 0.98], [-3, 13, 0.96], [-3, 11, 0.92]]; // lệch và cỡ đầu trong khung chân dung tròn
+export const EYE = [[12, -1], [14, 4], [11, -6], [13, 0], [14, -1], [12, -2], [0, 0]];            // chỗ đặt mắt trên đầu
+export const FACE = [[-6, 14, 0.98], [-4, 11, 0.95], [-4, 21, 0.93], [-3, 13, 0.98], [-3, 13, 0.96], [-3, 11, 0.92], [0, 3, 0.56]]; // lệch và cỡ đầu trong khung chân dung tròn
 
 // giày chung: đế, gót, đường chỉ, vệt sáng
 function shoe(A, n, col, res, L = 34, o = {}) {
@@ -232,6 +235,69 @@ const MAKE = [
     A.add(c + 'prop2', [-22, -76, 28, 26], (g) => { const q = 'M0 8Q-11 -4 -11 -20L-7 -21L-11 -32Q-8 -48 1 -58L4 -55L6 -62Q12 -68 20 -71Q23 -56 19 -42L15 -43L17 -33Q13 -14 3 6Z'; piece(g, q, p.w, { ew: 1.4 }); wash(g, q, 'M-20 -74H12Q-2 -34 0 12H-20Z', p.l, 0.6); let d = ''; for (let i = 0; i < 10; i++) { const y = -2 - i * 6, x = 0.4 + i * 1.6; d += `M${x} ${y}Q${x - 6} ${y - 4} ${x - 11} ${y - 10}M${x} ${y}Q${x + 5} ${y - 5} ${x + 9} ${y - 11}`; } pen(g, q, d, p.d, 0.9, 0.45); pen(g, null, 'M-3 20Q0 -20 17 -64', p.d, 2.8, 1); piece(g, 'M-5 11L-0.6 10.6L-2.4 23.4Z', INK, { b: 0 }); }, r);
     looks(A, c, r, { skin: SKIN, brow: HAIR, bw: 3, by: -9.4, m: [2.4, 20], ms: 0.7, iris: '#7a3f22', r: 5.8, lid: 0.22, lift: 2.6, sly: 1 });
   },
+  // ===== DUCK SIN =====
+  // Đầu to nhìn thẳng. Mảnh có chữ v đứng trước tên là bản mặc vest đen, rig tự đổi khi đang mặc
+  (A, c, p, r) => {
+    const HAIRC = '#15141B', RED = '#D8433B', YEL = '#FFD23F', NAVY = p.d, SUIT = '#22232B', LN = '#12182E', K = { ew: 2.2, ec: LN };
+    const wave = (x0, x1, y, a, n) => { let d = ''; for (let i = 0; i <= 24; i++) d += (i ? 'L' : 'M') + (x0 + (x1 - x0) * i / 24).toFixed(1) + ' ' + (y - a * Math.sin(i / 24 * n * Math.PI * 2)).toFixed(1); return d; };
+    const GOLD2 = '#F2BE3E', JK = '#FFFFFF', SKY = '#4FB8E8', NV = '#232B4D', CR = '#B3263C';
+    // nét chép từ bản phác thảo: mỗi mục là [đường, màu tô, màu viền, bề rộng, độ đậm]
+    const ink = (g, l) => { g.save(); g.lineCap = g.lineJoin = 'round'; for (const [d, f, s, w, a] of l) { const q = path(d); g.globalAlpha = a ?? 1; if (f) { g.fillStyle = f; g.fill(q); } if (s) { g.strokeStyle = s; g.lineWidth = w; g.stroke(q); } } g.restore(); };
+    // áo khoác thể thao đúng bản phác thảo: thân trắng phối xanh, khóa kéo, bo gấu, bên trong là sơ mi cà vạt thêu đồ thị sin, phù hiệu sóng sin
+    A.add(c + 'body', [-46, -96, 46, 26], (g) => {
+      piece(g, 'M-31.7 -78Q0 -88 31.7 -78L33.4 1Q0 9 -33.4 1Z', JK, K); g.save(); g.translate(0, -130); g.scale(0.44, 0.5);
+      const l = [['M-35 92H35L32 272H-32Z', '#FBFAF4'], ['M-24 150Q-20 190 -23 236M24 150Q20 190 23 236', 0, '#C9D0DC', 4], ['M-7 112H7L5 124L13 226L0 244L-13 226L-5 124Z', NV, LN, 4], ['M-7 160C-3 146 -1 146 0 160S5 174 8 160M-8 196C-4 180 -1 180 0 196S5 212 9 196', 0, YEL, 3.6]];
+      for (const k of [-1, 1]) l.push([`M${k * 36} 98L${k * 32} 268L${k * 74} 262L${k * 73} 226L${k * 40} 198L${k * 68} 158L${k * 48} 101Z`, SKY], [`M${k * 33} 214L${k * 74} 250L${k * 74.5} 226L${k * 34} 188Z`, NV], [`M${k * 34} 184L${k * 72} 221`, 0, '#fff', 4.6], [`M${k * 62} 128L${k * 50} 140M${k * 68} 172L${k * 56} 178`, 0, '#AEBCCB', 4], [`M${k * 46} 238L${k * 62} 222`, 0, LN, 5.4], [`M${k * 35} 98L${k * 32} 266`, 0, '#C9CED6', 8], [Array.from({ length: 15 }, (_, i) => `M${k * (35 - i * 0.2)} ${104 + i * 11}v4.500`).join(''), 0, '#6B7280', 4], [`M${k * 40} 97L${k * 37} 267`, 0, LN, 4]);
+      l.push(['M-72 104L-52 100L-56 262L-77 260Q-78 190 -72 104Z', '#5b6f8c', 0, 0, 0.22]);
+      for (const k of [-1, 1]) { l.push([`M${k * 77} 258Q${k * 54} 270 ${k * 31} 270L${k * 31} 286Q${k * 58} 286 ${k * 78} 274Z`, NV, LN, 5]); for (const q of [70, 60, 50, 40]) l.push([`M${k * q} ${268 + (76 - q) * 0.1}v11`, 0, '#5C6AA6', 3.4]); }
+      l.push(['M-22 70H22V98Q0 116 -22 98Z', dk(SKIN, 0.12), LN, 5], ['M-24 84L-1 112L-17 132L-32 100Z', '#FFFFFF', LN, 4], ['M24 84L1 112L17 132L32 100Z', '#FFFFFF', LN, 4]); for (const k of [-1, 1]) l.push([`M${k * 20} 80L${k * 62} 94L${k * 50} 138L${k * 33} 122Z`, NV, LN, 5], [`M${k * 56} 98L${k * 47} 128`, 0, SKY, 4]);
+      ink(g, l); g.restore();
+      piece(g, dot(24, -53, 6.6), YEL, { ew: 1.8, ec: LN, sh: 0.4 }); pen(g, null, wave(20, 28, -53, 3.2, 1), LN, 1.7, 1);
+      // móc khóa vịt con treo ở túi áo
+      pen(g, null, 'M-26 -9L-25 -2', '#C9CED6', 1.6, 1); piece(g, 'M-31 3Q-28 6 -26 2Q-20 2 -19 7Q-20 12 -26 12Q-32 11 -31 3Z', YEL, { ew: 1.3, ec: LN, sh: 0.3 }); piece(g, dot(-22, 1.4, 4), YEL, { ew: 1.3, ec: LN, sh: 0 }); piece(g, 'M-19 0.4L-14.6 2L-19 3.6Z', '#F0803A', { ew: 1, ec: LN, sh: 0 }); wash(g, null, dot(-21, 0.6, 0.9), LN, 1);
+    }, r);
+    A.add(c + 'vbody', [-42, -88, 42, 26], (g) => {
+      const b = 'M-25 -76Q0 -84 25 -76L32 -40L33 16Q0 22 -33 16L-32 -40Z'; piece(g, b, SUIT, K); wash(g, b, 'M-36 -80H-18Q-26 -30 -20 22H-36Z', '#000000', 0.4); piece(g, 'M-12 -80H14L10 -36L1 -20L-8 -36Z', '#FBFBF8', { in: b, sh: 0.8 }); piece(g, 'M-3 -77H5L4 -70L7 -40L1 -30L-5 -40L-2 -70Z', '#0C0C11', { sh: 0.6 });
+      piece(g, 'M-14 -80L-26 -74L-22 -52L0 -20L-1 -30L-9 -58Z', lt(SUIT, 0.13), { sh: 1 }); piece(g, 'M16 -80L27 -74L23 -52L3 -20L4 -30L11 -58Z', lt(SUIT, 0.13), { sh: 1 }); pen(g, b, 'M1 -20V20', '#050508', 2, 1); stud(g, -5, -8, 2.6, '#565A70'); stud(g, -5, 6, 2.6, '#565A70'); piece(g, 'M14 -44L25 -46L24 -53L20 -49L16 -52Z', YEL, { sh: 0.4 });
+    }, r);
+    // đầu: vẽ từ bản phác thảo. Tóc là mảnh riêng, đè lên gọng kính
+    const box = [-54, -76, 54, 70];
+    A.add(c + 'head', box, (g) => { piece(g, 'M-12 36H12V56H-12Z', SKIN2, { ew: 2, ec: LN }); ink(g, BASE); }, r); A.add(c + 'hair', box, (g) => ink(g, HAIR), r); A.add(c + 'vgls', [-46, -18, 46, 12], (g) => ink(g, SHADES), r); LOOKS.forEach((l, i) => A.add(c + 'eye' + i, box, (g) => ink(g, l), r));
+    // tay áo trắng ba sọc xanh đỏ xanh, bo cổ tay xanh có gân
+    const arm = (n, q, st) => both(A, c + n, [-22, -20, 22, 56], r, (g, k) => { const a = k ? dk(q, 0.14) : q, b = tube(g, 13, 11.4, 40, a, { f: st ? 0 : 2, p: K }); if (st) { pen(g, b, 'M-10 -12V54', '#D5DDE6', 4, 1); for (const [x, m] of [[-2, SKY], [3, CR], [8, SKY]]) pen(g, b, `M${x} -18V54`, k ? dk(m, 0.14) : m, 3.2, 1); } }); arm('arm1', JK, 1); arm('varm1', SUIT, 0);
+    const fore = (n, q, cuff, st) => both(A, c + n, [-19, -15, 19, 56], r, (g, k) => { fist(g, 0, 41, 10.6, k ? SKIN2 : SKIN); const a = k ? dk(q, 0.14) : q, t = tube(g, 11.6, 10.4, 28, a, { j: 1, f: st ? 0 : 1 }); if (st) { pen(g, t, 'M-9 -8V34', '#D5DDE6', 3.6, 1); for (const [x, m] of [[-2, SKY], [2.6, CR], [7.2, SKY]]) pen(g, t, `M${x} -14V34`, k ? dk(m, 0.14) : m, 3, 1); piece(g, 'M-12.4 21L12.4 21L11.4 33.6H-11.4Z', k ? dk(SKY, 0.14) : SKY, K); pen(g, null, 'M-7.6 23.6V31M-2.6 23.6V31M2.6 23.6V31M7.6 23.6V31', '#2B86B8', 1.7, 1); } else piece(g, 'M-11.6 25L11.6 25L11 33.6L-11 33.6Z', k ? dk(cuff, 0.16) : cuff, { sh: 0.8, ew: 1.8, ec: LN }); }); fore('arm2', JK, SKY, 1); fore('varm2', SUIT, '#FBFBF8', 0);
+    // quần thể thao xanh đậm hai vạch dọc
+    const leg = (n, q, st) => { const two = (g, b, k, y) => { pen(g, b, `M7 -15V${y}`, k ? dk(SKY, 0.2) : SKY, 3, 1); pen(g, b, `M2.6 -15V${y}`, k ? '#C5CAD6' : JK, 2.6, 1); }; both(A, c + n + '1', [-20, -18, 20, 62], r, (g, k) => { const b = tube(g, 15, 13.4, 45, k ? dk(q, 0.24) : q, { h: 0.2, p: K }); if (st) two(g, b, k, 60); }); both(A, c + n + '2', [-20, -16, 20, 60], r, (g, k) => { const b = tube(g, 13.2, 12, 44, k ? dk(q, 0.24) : q, { j: 1, f: 1, h: 0.3 }); if (st) { two(g, b, k, 40); piece(g, 'M-13.4 36H13.4L12.8 46H-12.8Z', dk(q, 0.25), K); } }); }; leg('leg', NV, 1); leg('vleg', SUIT, 0);
+    // giày trắng miếng xanh, dây đỏ
+    A.add(c + 'foot', [-19, -15, 44, 18], (g) => { const b = 'M-13 -11H9Q15 -3 27 0Q37 3 38 12H-14Q-16 0 -13 -11Z'; piece(g, b, JK, K); piece(g, 'M-6 -12H6L2 12H-9Z', SKY, { in: b, sh: 0.4, b: 0 }); pen(g, b, 'M12 -6L8 0M17.6 -2.6L13.600 3M23 -0.6L19.6 4.6', CR, 2.4, 1); piece(g, 'M-14.6 8H39.4Q40 16 34 16H-14.6Z', '#FFFFFF', { b: 0.3, ew: 2, ec: LN }); pen(g, null, 'M-10 12H34', SKY, 2, 1); }, r);
+    shoe(A, c + 'vfoot', '#121218', r, 36, { sole: '#000000' });
+    // điện thoại cầm ngang tay: màn hình có dòng chữ, bông hoa, trái tim, mặt cười, ngôi sao
+    // propm là bản soi gương sẵn, dùng khi quay mặt sang trái để chữ vẫn đọc xuôi
+    for (const mir of [0, 1]) A.add(c + (mir ? 'propm' : 'prop'), [-46, -66, 46, 12], (g) => { if (mir) g.scale(-1, 1);
+      const b = 'M-36 -58Q-41 -58 -41 -53V-2Q-41 3 -36 3H36Q41 3 41 -2V-53Q41 -58 36 -58Z', s = 'M-37 -54H37V-1H-37Z'; piece(g, b, '#15161D', K); piece(g, s, '#FFE9F2', { b: 0, sh: 0 }); wash(g, s, 'M-37 -54H-8L-30 0H-37Z', '#ffffff', 0.7);
+      g.save(); g.textAlign = 'center'; g.fillStyle = LN; g.font = '900 17px "Be Vietnam Pro", sans-serif'; g.fillText('MnF VMO', 2, -31, 60); g.font = '900 23px "Be Vietnam Pro", sans-serif'; g.fillStyle = RED; g.fillText('2027', 1, -9); g.restore();
+      for (let i = 0; i < 5; i++) wash(g, null, dot(-31 + Math.cos(i * 1.257) * 3.2, -47 + Math.sin(i * 1.257) * 3.2, 2.3), '#FF7FAE', 1); wash(g, null, dot(-31, -47, 2), YEL, 1); wash(g, null, 'M31 -14Q24 -19 27 -22Q30 -24 31 -20.6Q32 -24 35 -22Q38 -19 31 -14Z', RED, 1); piece(g, star(31, -47, 4.4, 5), YEL, { sh: 0, b: 0, ew: 0.8 }); piece(g, dot(-31, -14, 4.6), YEL, { sh: 0, b: 0, ew: 0.8 }); pen(g, null, 'M-33.4 -13Q-31 -10.4 -28.6 -13M-32.6 -15.6v.4M-29.4 -15.6v.4', LN, 1, 1);
+    }, r);
+    // sách cổ bìa da nẹp góc vàng, bìa in vòng tròn lượng giác
+    A.add(c + 'prop2', [-40, -34, 42, 30], (g) => { piece(g, 'M-32 -25Q-14 -31 1 -23Q16 -31 34 -25V15Q16 9 1 17Q-14 9 -32 15Z', '#FFF6DC', K); pen(g, null, 'M-30 -20Q-14 -26 1 -18Q16 -26 32 -20', '#B79F6B', 1.4, 0.9); const b = 'M-35 -19Q-15 -26 1 -16Q17 -26 37 -19V22Q17 15 1 25Q-15 15 -35 22Z'; piece(g, b, '#8A3324', K); wash(g, b, 'M-40 -26H-8L-24 28H-40Z', '#3a100a', 0.28); pen(g, b, 'M-31 -15Q-14 -21 -3 -13M5 -13Q17 -21 33 -15M-31 17Q-14 11 -3 18M5 18Q17 11 33 17', GOLD2, 1.8, 0.9);
+      piece(g, 'M-3 -19H5V26H-3Z', '#6A2218', { in: b, sh: 0.6 }); for (const [x, y, u, v] of [[37, -19, -1, 1], [37, 22, -1, -1], [-35, -19, 1, 1], [-35, 22, 1, -1]]) piece(g, `M${x} ${y}h${u * 10}L${x} ${y + v * 10}Z`, GOLD2, { in: b, sh: 0.4 }); for (const x of [-18, 20]) { piece(g, dot(x, 0, 9.4), '#F7E3AE', { sh: 0.4, ew: 1.6, ec: GOLD2 }); pen(g, null, wave(x - 7, x + 7, 0, 4.6, 1), RED, 2.4, 1); } }, r);
+    const L = (g, d, w = 2.6, k = '#1b1a22') => pen(g, null, d, k, w, 1), open = (g, d, tg) => { piece(g, d, '#5a1218', { b: 0, ew: 2.4, ec: '#1b1a22', e: 1.2 }); wash(g, d, tg, '#E8606A', 1); };
+    // vịt con và vịt khổng lồ đeo kính râm, chân vẽ rời để chạy
+    for (const [n, B] of [['duck', 0], ['duckb', 1]]) A.add(c + n, [-36, -56, 42, 14], (g) => { const D = '#8A5A0C', k = { ew: 2, ec: LN }; pen(g, null, 'M10 -46Q8 -52 3 -52M12 -47Q13 -54 9 -55', LN, 2, 1); const b = 'M-32 -20Q-24 -12 -16 -18Q-4 -26 8 -18Q26 -8 18 4Q10 11 -6 10Q-28 8 -32 -20Z'; piece(g, b, YEL, k); wash(g, b, 'M-34 -4Q-6 10 24 -4V14H-34Z', '#E08A1E', 0.35); piece(g, 'M22 -33Q34 -34 39 -28Q34 -22 22 -24Z', '#F0803A', k); pen(g, null, 'M23 -28.6H35', D, 1.4, 0.9); piece(g, dot(13, -31, 15.5), YEL, k); wash(g, dot(13, -31, 15.5), 'M-4 -28Q12 -14 30 -26V-12H-4Z', '#E08A1E', 0.25); piece(g, 'M-16 -10Q-2 -16 6 -8Q2 5 -10 3Q-17 0 -16 -10Z', '#F7B92E', k);
+      if (B) { piece(g, 'M4 -39H30Q30 -27 24 -27Q18 -27 17 -34Q15 -27 10 -27Q4 -28 4 -39Z', '#0C0C11', { ew: 1.4, ec: '#000000' }); pen(g, null, 'M8 -36L12 -30M22 -36L26 -30', '#ffffff', 1.6, 0.7); pen(g, null, 'M4 -37L-2 -35', '#0C0C11', 2, 1); } else { wash(g, null, dot(18, -34, 3.4), LN, 1); wash(g, null, dot(19.2, -35.2, 1.2), '#ffffff', 1); wash(g, null, dot(9, -27, 3), '#F0803A', 0.4); } }, r * (B ? 1.6 : 0.9));
+    // xe đen tuyền, bánh vẽ rời để quay
+    A.add(c + 'car', [-142, -108, 146, 22], (g) => { const k = { ew: 2.6, ec: '#000000' }, b = 'M-136 -8Q-138 -36 -126 -42Q-104 -50 -76 -52Q-56 -92 -28 -98Q14 -106 42 -88Q58 -78 74 -52Q116 -48 132 -32Q140 -22 138 -4Q138 6 130 7H108A29 29 0 0 0 52 7H-52A29 29 0 0 0 -106 7H-128Q-136 6 -136 -8Z'; piece(g, b, '#101116', k); wash(g, b, 'M-140 -14H140V10H-140Z', '#000000', 0.6); pen(g, b, 'M-122 -38Q-60 -50 -20 -48Q70 -50 128 -30', '#7D86A6', 3, 0.85); pen(g, b, 'M-60 -72Q-30 -98 10 -96Q44 -92 62 -66', '#A9B2D0', 3, 0.7); pen(g, b, 'M-134 -12H136', '#C9D2E6', 2.4, 0.9);
+      const w = 'M-64 -53Q-48 -84 -24 -90Q-12 -92 0 -92V-54Z', q = 'M7 -92Q28 -91 40 -82Q52 -72 60 -54L7 -54Z'; for (const z of [w, q]) { piece(g, z, '#2C3448', { ew: 2, ec: '#000000' }); } wash(g, w, 'M-40 -92H-26L-46 -50H-60Z', '#ffffff', 0.35); wash(g, q, 'M26 -92H36L18 -50H8Z', '#ffffff', 0.3); pen(g, b, 'M3.5 -52V2M-66 -50Q-70 -20 -52 2', '#000000', 2, 1); pen(g, b, 'M-20 -40H-8M14 -40H26', '#D7DEEE', 3, 1);
+      piece(g, 'M121 -37Q134 -32 136 -20L120 -21Q115 -30 121 -37Z', '#FFF0A8', k); piece(g, 'M-134 -34L-122 -39L-121 -22L-136 -20Z', '#E8322E', k); pen(g, null, 'M98 -4H136', '#5C6480', 3, 0.9); piece(g, 'M108 -3H132V5H108Z', '#EDEFF4', { sh: 0, ew: 1.4 }); g.save(); g.fillStyle = '#12182E'; g.font = '900 7px "Be Vietnam Pro", sans-serif'; g.textAlign = 'center'; g.fillText('SIN 2π', 120, 3.6); g.restore(); }, r);
+    A.add(c + 'wheel', [-27, -27, 27, 27], (g) => { piece(g, dot(0, 0, 24), '#17181D', { ew: 2, ec: '#000000' }); pen(g, null, dot(0, 0, 19.6), '#3A3D4A', 2, 1); piece(g, dot(0, 0, 14.4), '#C6CEDC', { ew: 1.6, ec: '#000000' }); let d = ''; for (let i = 0; i < 5; i++) d += `M0 0L${(Math.cos(i * 1.257) * 13).toFixed(1)} ${(Math.sin(i * 1.257) * 13).toFixed(1)}`; pen(g, null, d, '#3C4256', 3.4, 1); piece(g, dot(0, 0, 4), '#22252B', { sh: 0 }); }, r);
+    // hai người bạn áo xanh, khum tay hét
+    for (const n of [1, 2]) A.add(c + 'pal' + n, [-54, -240, 60, 14], (g) => { const B = '#2E6BD8', T = '#3B3F55', k = { ew: 2.2, ec: LN }; for (const s of [-1, 1]) { piece(g, `M${s * 4} -84H${s * 27}L${s * 25} -6H${s * 7}Z`, T, k); piece(g, `M${s * 15 - 13} -8Q${s * 15 + 4} -13 ${s * 15 + 17} 2V7H${s * 15 - 13}Z`, '#FDFDFB', k); }
+      const b = 'M-24 -140Q2 -147 26 -140L30 -78H-28Z'; piece(g, b, B, k); wash(g, b, 'M-30 -142H-12L-16 -76H-30Z', '#0c2a66', 0.3); pen(g, b, 'M2 -140V-78', LN, 1.6, 0.9); for (const y of [-122, -106, -90]) stud(g, 6, y, 2, '#EAF1FF'); piece(g, 'M10 -124H22V-110L16 -107L10 -110Z', B, { ew: 1.6, ec: LN }); piece(g, 'M-14 -143L2 -132L16 -143L20 -134L4 -124L-16 -134Z', lt(B, 0.2), k);
+      const S1 = n === 1 ? SKIN : mix(SKIN, '#ffffff', 0.16), f = 'M-32 -190Q0 -214 38 -190Q42 -160 28 -146Q6 -132 -20 -146Q-36 -160 -32 -190Z'; piece(g, dot(-34, -170, 7), SKIN2, k); piece(g, f, S1, k); wash(g, f, 'M-36 -200H-18Q-28 -160 0 -132H-36Z', dk(SKIN, 0.4), 0.18);
+      if (n === 1) piece(g, 'M-36 -178L-38 -204L-28 -206L-26 -220L-14 -214L-6 -228L4 -217L16 -228L20 -214L34 -216L33 -204L42 -200L38 -180Q30 -194 4 -194Q-26 -194 -36 -178Z', HAIRC, k); else { piece(g, 'M-38 -168Q-46 -216 -4 -224Q46 -224 42 -170Q34 -196 14 -200Q-4 -186 -26 -190Q-34 -184 -38 -168Z', '#35231C', k); pen(g, null, 'M-20 -212Q-2 -220 18 -212', '#8A6452', 3, 0.6); }
+      if (n === 1) { L(g, 'M-18 -181L-7 -176L-18 -171', 3); L(g, 'M25 -181L14 -176L25 -171', 3); } else { L(g, 'M-20 -173Q-12 -182 -5 -173', 3); L(g, 'M12 -173Q19 -182 27 -173', 3); } const m = 'M-10 -164Q4 -169 18 -164Q19 -144 4 -141Q-11 -144 -10 -164Z'; open(g, m, dot(4, -139, 9)); wash(g, m, 'M-14 -170H22V-161Q4 -158 -14 -161Z', '#fffdf6', 1); L(g, m, 2.2);
+      for (const s of [-1, 1]) { const x = s < 0 ? -24 : 27; piece(g, `M${x} -138Q${x + s * 24} -130 ${x + s * 22} -112Q${x + s * 12} -104 ${x + s * 6} -116Z`, B, k); piece(g, `M${x + s * 20} -106Q${x + s * 30} -118 ${x + s * 4} -148L${x - s * 8} -142Q${x + s * 6} -122 ${x + s * 8} -108Z`, S1, k); piece(g, dot(x - s * 1, -148, 9), S1, k); } }, r * 0.8);
+  },
 ];
 // Bồ câu dùng chung cho Dirichlet: thân và hai cánh
 export function dove(A, n, p, r) {
@@ -243,6 +309,6 @@ export function addChar(A, ch, key, alt, res) { const p = alt ? ALT[ch] : PAL[ch
 export function facePic(g, map, key, c, ex, p) {
   const K = SKEL[c], F = FACE[c], E = EYE[c], put = (n, x, y) => { const s = map[key + n]; if (!s) return; g.save(); g.translate(x, y); s.draw(g); g.restore(); };
   g.save(); g.beginPath(); g.arc(0, 0, 34, 0, 7); g.fillStyle = p.l; g.fill(); g.clip(); wash(g, null, 'M-36 36L-36 6L36 -30L36 36Z', p.m, 0.35);
-  g.translate(F[0], F[1]); g.scale(F[2], F[2]); put('hb', 0, 0); put('body', -4, K.T - K.headY); put('collar', -2, -K.headY + 10); put('head', 0, 0); put('eye' + ex, E[0], E[1]); put('gls', E[0], E[1]); g.restore();
+  g.translate(F[0], F[1]); g.scale(F[2], F[2]); put('hb', 0, 0); put('body', -4, K.T - K.headY); put('collar', -2, -K.headY + 10); put('head', 0, 0); put('eye' + ex, E[0], E[1]); put('gls', E[0], E[1]); put('hair', 0, 0); g.restore();
   g.beginPath(); g.arc(0, 0, 32.4, 0, 7); g.lineWidth = 3.6; g.strokeStyle = p.m; g.stroke();
 }
