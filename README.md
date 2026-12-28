@@ -67,7 +67,7 @@ node tools/spam.mjs 2 1                   # có lối đánh lười nào thắn
 node tools/ult.mjs 1 16                   # chiêu cuối của từng người đáng giá bao nhiêu máu
 node tools/combo.mjs                      # dò combo đau nhất của từng nhân vật, báo nếu vượt mức
 node tools/solve-combos.mjs --save        # chỉnh số xong thì tính lại nhịp bấm của các combo mẫu
-node tools/preload.mjs                    # chạy lại khi thêm hoặc bớt tệp js
+node tools/preload.mjs                    # chạy lại trước mỗi lần đăng: danh sách tệp và mã phiên bản
 ```
 
 Phông chữ: Be Vietnam Pro, Dela Gothic One, STIX Two Text, giấy phép SIL OFL 1.1 trong `fonts/OFL.txt`. Giọng hét là giọng đọc Piper (CC BY 4.0), tiếng xe và tiếng vịt lấy từ các bản thu CC0, nguồn ghi trong `snd/NGUON.md`. Phần còn lại tự viết, không dùng thư viện ngoài.
