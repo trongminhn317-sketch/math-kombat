@@ -96,7 +96,7 @@ export const CH = [
     dash: { dur: 17, can: 13, len: o(5) }, bdash: { dur: 14, len: o(3.4), inv: 6 }, thr: { rg: o(0.8), d: 80 },
     // Xe đen: W gọi xe lao từ sau lưng tới, E nhảy lên nóc xe khoanh tay đi theo. Mặc vest: đòn mạnh hơn, không bị choáng
     // far: xe chạy quá bấy nhiêu thì đuối, trúng người cách hơn 8 ô chỉ còn dF (bản E: dEF) sát thương, choáng hsF khung và không hất lên
-    s1: { on: 8, s: 12, r: 13, cd: 690, v: 680, back: o(3), half: o(2.2), h: o(2.1), far: o(5.8), dF: 38, dEF: 34, hsF: 16, bsF: 12, d: 62, hs: 30, bs: 20, lvy: 560, lvx: 80, suit: 330, up: 6, sE: 15, hop: 7, roof: 2500, vE: 600, run: o(11), dE: 56, lvyE: 640 },
+    s1: { on: 8, s: 12, r: 13, cd: 690, v: 680, back: o(3), half: o(2.2), h: o(2.1), far: o(5.8), dF: 38, dEF: 44, hsF: 16, bsF: 12, d: 62, hs: 30, bs: 20, lvy: 560, lvx: 80, suit: 330, up: 6, sE: 15, hop: 7, roof: 2500, vE: 600, run: o(11), dE: 72, lvyE: 640 },
     // Nooooo. W: giữ nút càng lâu sóng càng xa, hồi chiêu = cd0 + cdk × số khung đã hét
     // E: một người bạn hét "Mấy cái thằng ngang... TỜ": bốn chữ đẩy tới (d mỗi chữ, bay wl khung), rồi chữ TỜ rơi xuống đầu. lock: lúc bóng thôi đuổi theo
     s2: { s: 8, r: 13, cd: 520, cd0: 110, cdk: 3, min: 12, max: 96, tick: 8, d: 6, end: 22, big: 28, rg: o(2), rgk: 170, rgm: o(11), y0: o(0.4), y1: o(4.4), hs: 18, bs: 13, kv: 58,
