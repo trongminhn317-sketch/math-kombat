@@ -1268,6 +1268,7 @@ function objTick(g, k) {
     }
     case K.CAR: {                             // xe đen chạy sát sàn: chặn được, nhảy qua được
       const c = CH[6].s1; b.x += b.vx;
+      if (b.v === 0 && b.t * c.v >= c.far) { ev(g, EV.DUK, i, 24, 0, b.x); clearObj(b); return; }
       if (b.c === 0 && abs(b.x - v.x) < HB + c.half && v.y < c.h) {
         rst(h, b.v ? c.dE : c.d, 1, 'd1', b.aid); h.hs = c.hs; h.bs = c.bs; h.kv = 160; h.bkv = 210; h.kf = 11; h.stop = 12; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.lvy = b.v ? c.lvyE : c.lvy; h.lvx = c.lvx; h.x = v.x - h.sd * 900; h.y = 1500;
         const r = hitFighter(g, i, vi, h);
@@ -1305,7 +1306,7 @@ function objTick(g, k) {
     }
     case K.TO: {                              // chữ TỜ: bóng đuổi theo đối thủ, khóa chỗ rồi rơi thẳng xuống. Chặn được, lướt ra kịp thì trượt
       const c = CH[6].s2; if (b.t < c.tt && !(a.st === S.ATK && a.mv === M.S2 && a.mvv === 1)) { clearObj(b); return; }   // Duck Sin bị đánh ngã trước chữ TỜ thì câu nói dở dang
-      if (b.t < c.lock) b.x = v.x;
+      if (b.t < c.lock) b.x += Math.max(-c.chase, Math.min(c.chase, v.x - b.x));
       if (b.t === c.tt) ev(g, EV.DUK, i, 18, b.x);
       b.y = b.t <= c.tt ? c.ty : b.t >= c.tt + c.tf ? 0 : Math.floor(c.ty * (c.tt + c.tf - b.t) / c.tf);
       if (b.t === c.tt + c.tf) {

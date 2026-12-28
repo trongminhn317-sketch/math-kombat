@@ -220,3 +220,5 @@ Nhân vật bí ẩn, cố ý để mạnh hơn sáu người kia. Hồi chiêu 
 Bản sau: Nooooo bản E đổi thành "Mấy cái thằng ngang... TỜ", người này thắng khoảng 82% nên máu hạ từ 920 xuống 700, thành kiểu đánh đau mà máu mỏng nhất game. Đo lại (máy cấp 1, 8 trận mỗi cặp): khoảng 63%. Mức 600 thì còn 45%.
 
 Sau đó máu nâng lại 900 theo ý chủ game, kèm luật thủy tinh: dùng xong TỜ hoặc chiêu cuối thì đánh đau hơn 30% trong 3 giây, nhưng ăn đòn đau hơn 50% trong 5 giây.
+
+Hạ độ chính xác xe và tiếng hét, sát thương giữ nguyên. Tham khảo Happy Chaos trong Guilty Gear Strive 2.01 (tâm ngắm không còn bám ngay, chờ lâu hơn mới bắn được). Xe: báo trước lâu hơn, chạy chậm hơn, vùng trúng hẹp và thấp hơn, quá 7 ô thì hết đà, đứng nóc xe đi 8 ô thay vì 11. Nooooo: xa nhất 7 ô thay vì 11, nhảy cao là qua được, hồi chiêu lâu hơn. TỜ: bóng đuổi có tốc độ, vùng rơi hẹp hơn, bốn chữ đầu bay ngắn hơn. Thắng từ khoảng 75% còn khoảng 65%.
