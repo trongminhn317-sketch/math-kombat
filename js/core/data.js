@@ -90,7 +90,7 @@ export const CH = [
     hov: { max: 22, add: 14 },
   },
   {
-    key: 'ducksin', name: 'Duck Sin', hp: 920, spd: 8,
+    key: 'ducksin', name: 'Duck Sin', hp: 700, spd: 8,
     W: W(27, 5), E: E(60, 11, { rg: o(2.6) }), D: D(56, 8, { rg: o(1.6), y1: o(6.5) }), JW: JW(28), JE: JE(60, { rg: o(1.5), y0: o(-1.8) }),
     // Lướt sóng: trượt 5 ô trên một đường hình sin
     dash: { dur: 17, can: 13, len: o(5) }, bdash: { dur: 14, len: o(3.4), inv: 6 }, thr: { rg: o(0.8), d: 80 },

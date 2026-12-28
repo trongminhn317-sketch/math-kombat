@@ -216,3 +216,5 @@ Tỉ lệ thắng hiệp trên riêng sàn này, bản đồ sống bật, máy 
 ## Duck Sin (bản 1.4)
 
 Nhân vật bí ẩn, cố ý để mạnh hơn sáu người kia. Hồi chiêu dài (10, 8,7 và 10 giây) để bù cho đòn choáng, xe tông và đàn vịt. `tools/combo.mjs` báo combo không cần chiêu cuối của người này vượt mức, và đó là chủ ý.
+
+Bản sau: Nooooo bản E đổi thành "Mấy cái thằng ngang... TỜ", người này thắng khoảng 82% nên máu hạ từ 920 xuống 700, thành kiểu đánh đau mà máu mỏng nhất game. Đo lại (máy cấp 1, 8 trận mỗi cặp): khoảng 63%. Mức 600 thì còn 45%.
