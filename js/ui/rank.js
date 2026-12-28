@@ -10,9 +10,10 @@ export const gainAI = (p, lv, r) => (r > 0 ? (p >= CAP[lv] ? 1 : Math.min(WIN[lv
 // đấu với người: thắng người điểm cao hơn thì được nhiều, thắng người điểm thấp hơn thì được ít
 export const gainNet = (p, q, r) => { const e = 1 / (1 + 10 ** ((q - p) / 400)), d = Math.round(48 * ((r + 1) / 2 - e)); return r > 0 ? Math.max(4, d) : r < 0 ? -Math.min(p, Math.max(4, -d)) : Math.max(-p, d); };
 
+export const CAM = NCH - 1;
 const num = (v, m = 99999) => Math.max(0, Math.min(m, Math.floor(+v) || 0));
 export function myId(app) { const s = app.set; if (!/^[a-z0-9]{12}$/.test(s.id || '')) { s.id = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join(''); app.save(); } return s.id; }
-const topCh = (R) => { let b = -1, n = 0; for (const k in R.c) if (R.c[k][0] + R.c[k][1] > n) { n = R.c[k][0] + R.c[k][1]; b = +k; } return b; };
+const topCh = (R) => { let b = -1, n = 0; for (const k in R.c) if (+k !== CAM && R.c[k][0] + R.c[k][1] > n) { n = R.c[k][0] + R.c[k][1]; b = +k; } return b; };
 export const card = (app) => { const R = app.set.rank; return { t: 'rk', id: myId(app), n: app.set.name, p: R.p, w: R.w, l: R.l, c: topCh(R) }; };
 // nhận thẻ điểm của bạn kia; dữ liệu từ máy khác nên phải lọc
 export function meet(app, m) {
@@ -21,7 +22,7 @@ export function meet(app, m) {
   const K = Object.keys(B); if (K.length > 60) delete B[K.sort((x, y) => B[x].at - B[y].at)[0]]; app.save(); return { id: m.id, p: e.p };
 }
 // nhân vật bị cấm ở rank: trận có mặt người này, bên nào dùng cũng vậy, không tính điểm
-export const CAM = NCH - 1, banned = (cs) => cs.includes(CAM);
+export const banned = (cs) => cs.includes(CAM);
 // r: 1 thắng, -1 thua, 0 hòa. foe: { lv } là máy, { p, id } là người
 export function record(app, cs, i, r, foe) {
   if (banned(cs)) return h('div.rks', null, h('span.rkt', { style: { '--c': '#12141c' } }, 'BAN'), h('small', null, `${INFO[CAM].name} bị cấm ở rank, trận này không tính điểm`)); const ch = cs[i];
@@ -36,7 +37,7 @@ function strip(a, b, s) { const d = b - a, k = tierOf(b), k0 = tierOf(a); return
 export const rankLabel = (app) => { const p = app.set.rank.p; return `Xếp hạng: ${TIER[tierOf(p)][1]}`; };
 export function rank(app) {
   const R = app.set.rank, k = tierOf(R.p), nx = TIER[k + 1], tc = topCh(R), B = app.set.ban, n = R.w + R.l;
-  const L = [{ me: 1, n: app.set.name || 'Bạn', p: R.p, c: tc, s: `${R.w} thắng, ${R.l} thua` }, ...Object.values(B).map((b) => ({ n: b.n || 'Bạn chưa đặt tên', p: b.p, c: b.c, s: `Bạn bè, bạn thắng ${b.a[0]} thua ${b.a[1]}` })), ...[...Array(CAM).keys()].map((c) => ({ n: nameOf(c), p: BOT[c], c, bot: 1, s: 'Mốc của máy' }))].sort((a, b) => b.p - a.p || (a.me ? -1 : b.me ? 1 : 0));
+  const L = [{ me: 1, n: app.set.name || 'Bạn', p: R.p, c: tc, s: `${R.w} thắng, ${R.l} thua` }, ...Object.values(B).map((b) => ({ n: b.n || 'Bạn chưa đặt tên', p: b.p, c: b.c === CAM ? -1 : b.c, s: `Bạn bè, bạn thắng ${b.a[0]} thua ${b.a[1]}` })), ...[...Array(CAM).keys()].map((c) => ({ n: nameOf(c), p: BOT[c], c, bot: 1, s: 'Mốc của máy' }))].sort((a, b) => b.p - a.p || (a.me ? -1 : b.me ? 1 : 0));
   const pic = (o) => (o.c < 0 ? h('span.qq', null, '?') : hid(o.c) ? look(o.c, 44) : face(o.c, 44));
   const rows = L.map((o, i) => h('div.rkr', { cls: (o.me ? 'me' : '') + (o.bot ? ' bot' : ''), style: o.c < 0 ? {} : hid(o.c) ? HV : vars(o.c) }, h('b.no', null, i + 1), pic(o), h('div.nm', null, h('b', null, o.n), h('small', null, o.s)), badge(o.p), h('b.pt', null, o.p)));
   const me = h('div.paper.rkm', { style: { '--c': TIER[k][2] } }, h('small', null, 'Rank của bạn'), h('h3', null, TIER[k][1]), h('p.pts', null, h('b', null, R.p), ' điểm'), bar(R.p), h('small', null, nx ? `Còn ${nx[0] - R.p} điểm nữa lên ${nx[1]}` : 'Đã ở rank cao nhất'), h('dl', null, h('dt', null, 'Tỉ lệ thắng'), h('dd', null, n ? Math.round((100 * R.w) / n) + '%' : 'chưa đấu'), h('dt', null, 'Chuỗi thắng dài nhất'), h('dd', null, R.m), h('dt', null, 'Điểm cao nhất'), h('dd', null, R.b), h('dt', null, 'Hay dùng'), h('dd', null, tc >= 0 ? INFO[tc].name : 'chưa có')), h('div.row', null, btn('Đấu với máy', () => app.go('pick', { mode: 'ai' }), 'main def small'), btn('Đấu bạn bè', () => app.go('online'), 'small')));
