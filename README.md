@@ -40,9 +40,8 @@ Chặn: giữ phím lùi. Điện thoại: cần trái để đi, nút tròn bê
 Đây là trang tĩnh, đặt ở đâu cũng chạy, miễn là địa chỉ `https` (trình duyệt chỉ cho nối hai máy qua `https`).
 
 - GitHub Pages: gộp vào nhánh đang phát hành thì game nằm ở `/math-kombat/` của trang đó.
-- Chưa gộp thì dùng tạm `https://rawcdn.githack.com/<chủ>/<kho>/<mã commit đầy đủ>/math-kombat/index.html`. Địa chỉ ghim theo một commit nên ai mở cũng nhận đúng một bản. Lần đầu có trang thông báo, bấm "Open the page" là vào.
-- Từ bản 2, link ghim tự chuyển sang bản mới nhất lúc mở (xem `js/ban.js`), nên chỉ cần đưa một link. Mỗi lần đăng: tăng `BAN` trong `js/ban.js`, commit và đẩy, rồi ghi `<số bản> <mã commit vừa đẩy>` vào `ban.txt` và đẩy thêm một commit nữa. Đừng xóa nhánh hay `ban.txt`, link cũ cần chúng để tìm bản mới.
-- Đừng mời bạn bằng địa chỉ theo tên nhánh (`raw.githack.com`): vài phút sau mỗi lần cập nhật nó có thể trả lẫn tệp cũ, hai máy khác bản thì phòng không cho đấu.
+- Game chạy ở `https://trongminhn317-sketch.github.io/math-kombat/`, GitHub Pages phát thẳng nhánh `main`. Đẩy lên `main` là trang tự cập nhật sau chừng một phút, link không đổi.
+- `js/ban.js` và `ban.txt` chỉ dùng cho các link tạm cũ ở kho Ve-hinh, trên trang này không chạy.
 
 ## Thư mục
 
