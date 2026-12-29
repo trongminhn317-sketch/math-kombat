@@ -5,12 +5,12 @@ import { writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { newMatch, step, PROBE } from '../js/core/sim.js';
 import { PH, HB, CELL, S, EV } from '../js/core/const.js';
-import { Bot } from '../js/ai/bot.js';
+import { Bot, LEVELS } from '../js/ai/bot.js';
 import { CH, NCH, NST } from '../js/core/data.js';
 export const NAME = CH.map((c) => c.name);
 
 export function play(c0, c1, l0, l1, seed, live, stage, o0 = null, o1 = null, wins = 2) {
-  const g = newMatch({ c0, c1, stage, live, seed, wins, skipIntro: 1 }), a = new Bot(0, l0, seed * 2 + 1, o0), b = new Bot(1, l1, seed * 2 + 2, o1);
+  const g = newMatch({ c0, c1, stage, live, seed, wins, skipIntro: 1, g0: LEVELS[l0].gd, g1: LEVELS[l1].gd }), a = new Bot(0, l0, seed * 2 + 1, o0), b = new Bot(1, l1, seed * 2 + 2, o1);
   const st = [0, 1].map(() => ({ w: 0, dW: 0, dE: 0, dD: 0, dJ: 0, d1: 0, d2: 0, d3: 0, dU: 0, dT: 0, dX: 0, act: {}, best: 0, hits: 0, nU: 0, air: 0, move: 0, back: 0, blk: 0, bur: 0, first: 0 }));
   // theo dõi từng lần ra đòn: dùng mấy lần, trúng, bị chặn, sát thương
   const mv = [{}, {}], cur = [{}, {}]; const M0 = (i, k) => (mv[i][k] ||= [0, 0, 0, 0]);

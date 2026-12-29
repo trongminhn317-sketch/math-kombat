@@ -18,6 +18,8 @@ export const F_KEYS = [
   'splitT', 'flick', 'flickN', 'flkAid', 'blk', 'blkAid', 'sqm', 'hov', 'duck', 'suit', 'vo', 'hang', 'four', 'fourN',
   'pT0', 'pD0', 'pT1', 'pD1', 'pT2', 'pD2', 'pT3', 'pD3',
   // thống kê để cân bằng và hiện bảng kết quả
+  // gd: phải lùi sẵn bấy nhiêu khung mới đỡ được (chỉ đặt cho máy, người luôn là 0); bk: đã lùi được mấy khung
+  'gd', 'bk',
   'dW', 'dE', 'dD', 'dJ', 'd1', 'd2', 'd3', 'dU', 'dT', 'dX', 'best', 'hits', 'nU',
 ];
 

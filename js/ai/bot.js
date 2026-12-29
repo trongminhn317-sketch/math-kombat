@@ -27,12 +27,13 @@ export const STYLE = [
 ];
 // learn: độ tin vào thói quen của đối thủ mà máy đã đếm được.
 // hold: đã giữ lùi để chặn thì phải giữ ít nhất bấy nhiêu khung, như tay người. Không được nhấp lùi một hai khung rồi đứng lại.
+// gd: máy phải lùi sẵn bấy nhiêu khung thì mới đỡ được, không được nhấp lùi đúng lúc đòn chạm
 // turn: tỉ lệ kịp đổi hướng chặn khi bút của Fermat bay về từ sau lưng.
 // phản xạ (khung), tỉ lệ đi bừa, số cách đi và cách đáp trả được xét, tỉ lệ thoát Vật, tỉ lệ nhớ Bung ra
 export const LEVELS = [
-  { name: 'Dễ', delay: 24, rnd: 0.5, rows: 8, cols: 2, tech: 0.08, burst: 0.1, lazy: 16, combo: 0.35, learn: 0, turn: 0.1, hold: 26, idle: 0.01 },
-  { name: 'Vừa', delay: 16, rnd: 0.14, rows: 12, cols: 4, tech: 0.22, burst: 0.4, lazy: 5, combo: 0.8, learn: 0.6, turn: 0.45, hold: 22 },
-  { name: 'Khó', delay: 10, rnd: 0.02, rows: 18, cols: 5, tech: 0.4, burst: 0.85, lazy: 0, combo: 1, learn: 0.7, turn: 0.75, hold: 18 },
+  { name: 'Dễ', delay: 24, rnd: 0.5, rows: 8, cols: 2, tech: 0.08, burst: 0.1, lazy: 16, combo: 0.35, learn: 0, turn: 0.1, hold: 26, gd: 14, idle: 0.01 },
+  { name: 'Vừa', delay: 16, rnd: 0.14, rows: 12, cols: 4, tech: 0.22, burst: 0.4, lazy: 5, combo: 0.8, learn: 0.6, turn: 0.45, hold: 22, gd: 13 },
+  { name: 'Khó', delay: 10, rnd: 0.02, rows: 18, cols: 5, tech: 0.4, burst: 0.85, lazy: 0, combo: 1, learn: 0.7, turn: 0.75, hold: 18, gd: 12 },
 ];
 // Đối thủ cứ lặp đúng một hai trò thì máy mức Vừa bắt được bài và tập trung hẳn lên; hết lặp thì trở về như cũ
 const SHARP = { hold: 20, delay: 11, rnd: 0.04, rows: 18, cols: 5, lazy: 0, combo: 1, learn: 0.8 };

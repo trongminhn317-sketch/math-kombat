@@ -134,6 +134,7 @@ export const NCH = CH.length;     // số nhân vật
 export const MINES = [[5, 13, 17], [3, 7, 11, 19, 23]];
 
 export const UNI = {
+  slip: 40,                 // đang đỡ mà vẫn giữ lùi thì mỗi khung trượt lùi chừng này
   back: 82,                 // đi lùi chậm hơn đi tới (phần trăm)
   chipS: 20, chipU: 30,     // phần trăm còn lại khi chặn chiêu, chặn chiêu cuối
   throwS: 6, throwA: 2, throwR: 24, tech: 8, throwPush: o(3),

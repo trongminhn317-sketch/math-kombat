@@ -5,6 +5,7 @@ import { B, S, M, PH, EV, K, HB, HH } from '../core/const.js';
 import { CH, UNI, SV } from '../core/data.js';
 import { COL } from '../gfx/gl.js';
 import { Brain } from '../ai/brain.js';
+import { LEVELS } from '../ai/bot.js';
 import { Meter } from './meter.js';
 import { guard } from './lesson.js';
 import { keyName } from './input.js';
@@ -41,7 +42,7 @@ export class Match {
   // ---------- nút bấm của từng bên ----------
   me(c) { const I = this.app.input; let v = c.keys ? I.keys(c.keys) : 0; if (c.pad !== undefined && c.pad >= 0) v |= I.pad(c.pad); if (c.touch && this.app.touch.on) v |= this.app.touch.poll(); if ((v & 3) === 3) v &= ~3; return v; }
   read(i) {
-    const c = this.ctl[i]; switch (c.t) {
+    const c = this.ctl[i], ai = c.t === 'ai' ? c.level : c.t === 'dummy' && this.train.dummy === 'ai' ? this.train.level | 0 : -1; if (!this.net) this.g.p[i].gd = ai < 0 ? 0 : (LEVELS[ai] || LEVELS[1]).gd; switch (c.t) {
       case 'me': return this.me(c); case 'ai': return this.br[i].input(this.g); case 'dummy': return this.dummy(i); case 'script': return c.f(this.g.f - this.f0, this.g, i) | 0; default: return 0;
     }
   }

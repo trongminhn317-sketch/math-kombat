@@ -93,7 +93,7 @@ function canBlock(v, o, rear = 0) {
   if (v.y > 0) return false;
   if (v.st === S.BSTUN) return true;
   if (v.st !== S.IDLE && v.st !== S.WALK && v.st !== S.LAND) return false;
-  return holdsBack(v, o, rear);
+  return (v.bk >= v.gd || rear !== 0) && holdsBack(v, o, rear);
 }
 
 function endCombo(g, p) {
@@ -1014,6 +1014,7 @@ function updateFighter(g, i) {
       }
     }
     case S.BSTUN: case S.HSTUN: {
+      if (p.st === S.BSTUN && p.kf <= 0 && holdsBack(p, o)) p.x = clamp(p.x + (p.x < o.x ? -UNI.slip : UNI.slip), g.wl + HB, SW - g.wr - HB);   // vừa đỡ vừa lùi
       knock(g, p, o);
       if (--p.stun <= 0) { const wasHit = p.st === S.HSTUN; toIdle(p); if (wasHit) endCombo(g, p); }
       return;
@@ -1554,6 +1555,7 @@ function timers(g, i) {
   if (p.ch === 0 && p.ch2 < 2) { if (p.ch2t > 0) p.ch2t--; if (p.ch2t === 0) { p.ch2++; p.ch2t = p.ch2 < 2 ? CH[0].s2.cd : 0; } }
   if (p.bufT > 0 && p.stop === 0) { if (--p.bufT === 0) p.buf = 0; }
   if (p.inv > 0) p.inv--; if (p.tinv > 0) p.tinv--;
+  if (p.gd > 0) p.bk = p.y === 0 && p.st !== S.ATK && (p.in & (B.L | B.R)) !== 0 && (holdsBack(p, o) || p.st === S.BSTUN) ? Math.min(99, p.bk + 1) : 0;
   if (p.m32 > 0) p.m32--; if (p.m43 > 0) p.m43--;
   if (p.rev > 0) p.rev--; if (p.revImm > 0) p.revImm--;
   if (p.tog > 0) p.tog--; if (p.nomul > 0) p.nomul--; if (p.flick > 0) p.flick--;
@@ -1574,10 +1576,10 @@ export function newMatch(o) {
   g.stage = o.stage | 0; g.live = o.live ? 1 : 0; g.rng = (o.seed | 0) || 20260327; g.maxW = o.wins || 2;
   g.train = o.train ? 1 : 0; g.infEn = o.infEn | 0; g.noCd = o.noCd | 0; g.regen = o.regen ? 1 : 0; g.noTime = o.noTime ? 1 : 0;
   g.p[0].ch = o.c0 | 0; g.p[1].ch = o.c1 | 0; g.round = 0;
-  startRound(g, 1); if (o.skipIntro) { g.ph = PH.FIGHT; g.pt = 0; g.p[0].st = 0; g.p[1].st = 0; }
+  g.p[0].gd = o.g0 | 0; g.p[1].gd = o.g1 | 0; startRound(g, 1); if (o.skipIntro) { g.ph = PH.FIGHT; g.pt = 0; g.p[0].st = 0; g.p[1].st = 0; }
   return g;
 }
-const KEEP = ['ch', 'en', 'in', 'dW', 'dE', 'dD', 'dJ', 'd1', 'd2', 'd3', 'dU', 'dT', 'dX', 'best', 'hits', 'nU'];
+const KEEP = ['gd', 'ch', 'en', 'in', 'dW', 'dE', 'dD', 'dJ', 'd1', 'd2', 'd3', 'dU', 'dT', 'dX', 'best', 'hits', 'nU'];
 export function startRound(g, first) {
   g.round++; g.ph = PH.INTRO; g.pt = 0; g.time = ROUND_T; g.fz = 0; g.winner = 0;
   g.evT = 0; g.evK = 0; g.evA = 0; g.evB = 0; g.evC = 0; g.evN = 0; g.wl = 0; g.wr = 0; g.wlT = 0;
@@ -1589,7 +1591,7 @@ export function startRound(g, first) {
     const p = g.p[i], keep = KEEP.map((k) => p[k]);
     for (const k in p) p[k] = 0;
     KEEP.forEach((k, n) => { p[k] = keep[n]; });
-    if (first) for (const k of KEEP) if (k !== 'ch' && k !== 'in') p[k] = 0;
+    if (first) for (const k of KEEP) if (k !== 'ch' && k !== 'in' && k !== 'gd') p[k] = 0;
     const left = (i === 0) === (g.swap === 0);
     p.x = left ? 7 * CELL + CELL / 2 : 16 * CELL + CELL / 2; p.face = left ? 1 : -1; p.hp = CH[p.ch].hp; p.ch2 = p.ch === 0 ? 2 : 0; p.st = S.INTRO;
     p.prime = i === 0 ? pr : pr2;
