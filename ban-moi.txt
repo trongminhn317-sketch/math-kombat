@@ -1,4 +1,4 @@
-dafc78a2a7dd
+a4ca3673f62f
 index.html
 js/ai/bot.js
 js/ai/brain.js
@@ -35,8 +35,10 @@ js/gfx/fx.js
 js/gfx/gl.js
 js/gfx/hud.js
 js/gfx/impact.js
+js/gfx/lagrange.js
 js/gfx/math.js
 js/gfx/moves.js
+js/gfx/orbit.js
 js/gfx/paper.js
 js/gfx/poses.js
 js/gfx/rig.js
