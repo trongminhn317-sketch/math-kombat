@@ -1,6 +1,6 @@
 // Rank và bảng xếp hạng. Điểm chỉ lưu trong máy người chơi; điểm của bạn bè do hai máy tự gửi nhau khi đấu online.
 import { h, btn } from './dom.js';
-import { face, look, nameOf, hid, HV, vars, NCH } from './parts.js';
+import { face, look, nameOf, hid, HV, vars, NCH, DUCK } from './parts.js';
 import { INFO } from '../data/info.js';
 
 export const TIER = [[0, 'Tập đếm', '#8a8578'], [200, 'Cộng trừ', '#b8703a'], [500, 'Phương trình', '#5f7f9c'], [900, 'Hàm số', '#d8981c'], [1400, 'Tích phân', '#23795a'], [2000, 'Tiên đề', '#70489b'], [2800, 'Huyền thoại', '#c9382a']];
@@ -10,7 +10,7 @@ export const gainAI = (p, lv, r) => (r > 0 ? (p >= CAP[lv] ? 1 : Math.min(WIN[lv
 // đấu với người: thắng người điểm cao hơn thì được nhiều, thắng người điểm thấp hơn thì được ít
 export const gainNet = (p, q, r) => { const e = 1 / (1 + 10 ** ((q - p) / 400)), d = Math.round(48 * ((r + 1) / 2 - e)); return r > 0 ? Math.max(4, d) : r < 0 ? -Math.min(p, Math.max(4, -d)) : Math.max(-p, d); };
 
-export const CAM = NCH - 1;
+export const CAM = DUCK;
 const num = (v, m = 99999) => Math.max(0, Math.min(m, Math.floor(+v) || 0));
 export function myId(app) { const s = app.set; if (!/^[a-z0-9]{12}$/.test(s.id || '')) { s.id = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join(''); app.save(); } return s.id; }
 const topCh = (R) => { let b = -1, n = 0; for (const k in R.c) if (+k !== CAM && R.c[k][0] + R.c[k][1] > n) { n = R.c[k][0] + R.c[k][1]; b = +k; } return b; };

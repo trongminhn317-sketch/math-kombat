@@ -6,7 +6,7 @@ import { INFO } from './info.js';
 import { COMBOS } from './combos.js';
 import { DEMO } from './scenes.js';
 
-const [P, E, G, C, D, F, N] = CH, w = B.W, e = B.E;
+const [P, E, G, C, D, F, N, L] = CH, w = B.W, e = B.E;
 const s = (f) => (Math.round(f / 6) / 10).toString().replace('.', ',') + ' giây';   // khung ra giây
 
 // ---------- đối thủ khi tập ----------
@@ -118,6 +118,16 @@ const SKILL = [
     { id: 's3E', what: `Chụp một tấm tới 7 ô, ${N.s3.dE}, đứng hình ${s(N.s3.hold)}.`, use: 'Ra chậm nhưng bắt được cả người đang nhảy.', tip: 'Chụp trúng từ xa', at: { gap: 5 }, n: 2, ok: hit(3, 1) },
     { id: 'u', what: `Hai người bạn ra cùng hét SƠN ba tiếng, rồi đàn vịt chạy qua, cuối cùng là vịt khổng lồ ${N.u.big}.`, use: `Đàn có ${N.u.nd} con cộng số vịt đang đi theo. Gom vịt trước rồi hãy gọi.`, tip: 'Gọi chiêu cuối, để vịt khổng lồ húc trúng', at: { gap: 4 }, long: 300, n: 1, ok: (x) => got(x, EV.DUK, 0, 16) },
   ],
+  [ // Lagrange
+    { id: 'pas', what: `Mỗi đòn trúng lấp một ô vuông trên thanh máu. Đòn thứ tư được cộng ${L.four[0]}, lần sau ${L.four.slice(1).join(', ')}.`, use: 'Ô vuông không mất khi ngừng tay, nên cứ góp dần cả hiệp.', tip: 'Đánh trúng cho đủ bốn ô', at: { gap: 0.5 }, n: 1, ok: (x) => got(x, EV.LAG, 0, 2) },
+    { id: 's1W', what: `Trượt theo dây cung ${(L.s1.lW / 1200).toString().replace('.', ',')} ô, chạm người thì chém tiếp theo tiếp tuyến: ${L.s1.dc} + ${L.s1.dt}.`, use: 'Dùng để vào gần, hoặc kết combo ngay sau đòn E.', tip: 'Trượt trúng đối thủ', at: { gap: 3 }, n: 2, ok: hit(1, 0) },
+    { id: 's1E', what: `Nhảy theo cung 5 ô, từ đỉnh cung chém xuống ${L.s1.dE}.`, use: 'Đi qua đầu những thứ sát đất. Đứng cách chừng 4 ô thì rơi trúng ngay trước mặt họ và nối được W W E.', tip: 'Nhảy vào chém trúng', at: { gap: 4 }, n: 2, ok: hit(1, 1), miss: 'Xa quá hoặc gần quá. Cung dài 5 ô.' },
+    { id: 's2W', what: `Chốt hai nút rồi bắn theo đường thẳng, ${L.s2.dW}.`, use: 'Nút chốt theo độ cao của đối thủ, nên bắn được cả người đang nhảy.', tip: 'Bắn trúng từ xa', at: { gap: 6 }, n: 2, ok: hit(2, 0) },
+    { id: 's2E', what: `Thêm nút thứ ba ở trên cao: quả cầu đi đường parabol rồi rơi xuống chỗ đã chốt, ${L.s2.dE}.`, use: 'Vòng qua đầu các vật bay ngang. Lướt theo sau quả cầu là vào được ngay.', tip: 'Thả quả cầu rơi trúng', at: { gap: 5 }, n: 2, ok: hit(2, 1) },
+    { id: 's3W', what: `Vạch một vòng quanh đối thủ. Ai bước ra thì mất ${L.s3.dW} và bị kéo vào tâm.`, use: 'Họ sợ vạch nên đứng yên trong vòng: đó là lúc vào mà đánh.', tip: 'Vạch vòng, đợi đối thủ bước ra', at: { gap: 4 }, foe: { t: 'flee' }, n: 1, ok: hit(3, 0) },
+    { id: 's3E', what: `Vạch một vòng quanh mình. Ai bước vào thì mất ${L.s3.dE} và bị đẩy ra.`, use: 'Dựng lên khi đối thủ hay lao vào. Vòng còn thì cứ yên tâm bắn nội suy.', tip: 'Dựng vòng, đợi đối thủ bước vào', at: { gap: 5 }, foe: { t: 'come', mine: 1 }, n: 1, ok: hit(3, 1) },
+    { id: 'u', what: `Ba thiên thể ở ba đỉnh tam giác đều đập lần lượt, mỗi cái ${L.u.d}, rồi tam giác sập vào tâm, ${L.u.dEnd}.`, use: 'Hất họ lên bằng ↓E rồi gọi ngay là chắc trúng. Gọi suông thì họ còn lướt ra kịp.', tip: 'Gọi chiêu cuối cho tam giác sập trúng', at: { gap: 2 }, n: 1, ok: (x) => x.dmg.dU >= L.u.dEnd },
+  ],
 ];
 
 // ---------- mẹo từng combo ----------
@@ -129,6 +139,7 @@ const TRICK = [
   ['Ba đòn liền tay. Dirichlet không kết bằng chiêu, mà dồn đối thủ vào bẫy.', 'Bồ câu đôi trúng thì họ choáng nửa giây: lướt vào đánh W W E.', 'Choáng rồi lướt vào W W E. E vừa chạm thì rải mìn ngay dưới chân họ.', 'Rải mìn trước, thả bồ câu, rồi lướt tới đánh E khi họ bị mìn hất lên.'],
   ['E vừa chạm thì ném bút: trúng lượt đi, rồi trúng cả lượt về.', 'Ném bút từ xa, lướt vào đúng lúc bút quay về. Đánh W W E rồi chui theo.', 'Chui ra sau lưng, đánh trúng thì nối W W E rồi ném bút.', 'Giữ hướng lên ở đỉnh cú nhảy rồi bổ E xuống. Chạm đất thì nối W W E và ném bút.'],
   ['E vừa chạm thì gọi xe: đối thủ còn khựng, xe tới là dính.', 'Nháy đèn trúng là họ đơ gần một giây. Lướt vào, đánh W W E rồi gọi xe.', 'Chụp từ xa cho họ đứng hình, lướt vào đánh W W E rồi hét.', 'Nháy đèn, lướt vào W W E, E vừa chạm thì gọi SƠNNNN.'],
+  ['Bốn đòn liền tay, vừa đủ bốn ô vuông: nhát tiếp tuyến cuối được cộng thưởng.', 'Đứng cách chừng 5 ô rồi nhảy theo cung. Chạm đất là đánh W W E, E vừa chạm thì thả parabol.', 'Thả quả cầu parabol trước, lướt theo nó, tới nơi là đánh W W E rồi trượt theo dây cung.', 'Hai cái W rồi ↓E hất họ lên. Họ còn đang bay thì gọi ba thiên thể.'],
 ];
 const STEP = { J: 'F+U', JE: 'E', JW: 'W', D: 'D+E', U: 'ULT', '→': 'DASH' };
 export const tokens = (b) => b.s.split(/[ +]/);

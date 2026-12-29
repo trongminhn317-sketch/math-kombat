@@ -2,7 +2,7 @@
 import { COL } from './gl.js';
 import { ez, cl, lerp, R, shade, tint, polyPts } from './fx.js';
 import { S, M, PH, EV, EMAX, NC } from '../core/const.js';
-import { CH, SV } from '../core/data.js';
+import { CH, SV, FOUR } from '../core/data.js';
 import { INFO } from '../data/info.js';
 import { CAP } from './impact.js';
 import { TOP } from './rig.js';
@@ -77,6 +77,9 @@ export class Hud {
       const on = p.st === S.AIR && p.vy === 0 && p.hov > 0, left = 1 - p.hov / CH[5].hov.max, X = x + d * 20; let px = 0, py = 0; for (let k = -6; k <= 6; k++) { const a = X + k * 2.7, b = y - 6 + k * k * 0.46; if (k > -6) { G.line(px, py, a, b, 6, COL(WH)); G.line(px, py, a, b, 3, COL(P.m)); } px = a; py = b; } G.line(X - 15, y - 7, X + 15, y - 7, 3, COL(on ? 0xffd23a : P.d)); G.circle(X, y - 7, 4, COL(on ? 0xffd23a : P.d));
       const bw = 64, bx = Math.min(x + d * 46, x + d * (46 + bw)); G.box(bx - 2, y - 7, bw + 4, 14, COL(WH), 4); G.box(bx, y - 5, bw, 10, COL(0xd9d3c6), 3); G.box(d > 0 ? bx : bx + bw * (1 - left), y - 5, bw * left, 10, COL(on ? 0xffd23a : P.m), 3); if (on) sc.txt('+' + CH[5].hov.add, sc.st('m', 44, '#ffe08a', '#6e1846', 5, 'n'), x + d * 118, y, 20, { al: i ? 1 : -1 });
     } else if (p.ch === 6) { for (let k = 0; k < CH[6].ducks; k++) { const X = x + d * (12 + k * 23), on = k < p.duck, z = on && k === p.duck - 1 ? hot : 1; G.circle(X, y, 11, COL(WH)); G.circle(X, y, 9.2, COL(on ? 0x2c6e9a : 0xd9d3c6)); G.oval(X - d, y + 2.5, 6 * z, 4 * z, 0, COL(on ? 0xffd23f : 0xb9b3a6)); G.circle(X + 2.6 * d, y - 2.6, 3.6 * z, COL(on ? 0xffd23f : 0xb9b3a6)); G.line(X + 5.5 * d, y - 2.4, X + 8 * d, y - 2, 2, COL(on ? 0xf0803a : 0x9a958a)); } if (p.suit > 0) { const bx = Math.min(x + d * 126, x + d * 190); G.box(bx - 2, y - 6, 68, 12, COL(WH), 4); G.box(bx, y - 4, 64, 8, COL(0x9a9aa6), 3); G.box(bx, y - 4, 64 * p.suit / CH[6].s1.suit, 8, COL(0x14151b), 3); sc.txt('VEST', sc.st('b', 40, '#ffffff', '#12141c', 4), bx + 32, y, 13); } if (p.vo > 0) { const Q = CH[6].glass, h = p.hang > 0, X = x + d * (p.suit > 0 ? 200 : 126), bx = Math.min(X, X + d * 78); G.box(bx - 2, y - 6, 82, 12, COL(WH), 4); G.box(bx, y - 4, 78, 8, COL(0x9a9aa6), 3); G.box(bx, y - 4, 78 * p.vo / Q.vo, 8, COL(0x4fa9d8), 3); if (h) G.box(bx, y - 4, 78 * p.hang / Q.vo, 8, COL(0xe0452f), 3); sc.txt(h ? 'HĂNG' : 'RẠN', sc.st('b', 40, '#ffffff', '#12141c', 4), bx + 39, y, 13); }
+    } else if (p.ch === 7) { // bốn hình vuông có cạnh đúng bằng bốn số trong tổng bình phương sắp tới
+      const T = CH[7].four, q = T[Math.min(p.fourN, T.length - 1)], A = FOUR[q]; let X = x; for (let k = 0; k < 4; k++) { const z = 11 + A[k] * 2.7, on = k < p.four, u = on && k === p.four - 1 ? hot : 1, c = X + d * (z / 2 + 2); G.rect(c + 1, y + 2.5, z + 3, z + 3, COL(0x12141c, 0.22), 3); G.rect(c, y, (z + 4) * u, (z + 4) * u, COL(p.four === 3 ? 0xffd23a : WH), 3); G.rect(c, y, z * u, z * u, COL(on ? P.m : 0xd9d3c6), 2); sc.txt(String(A[k]), sc.st('m', 44, on ? '#ffffff' : '#8b877e', '#22252b', 0, 'n'), c, y + 0.5, z * 0.86); X += d * (z + 8); }
+      sc.txt('+' + q, sc.st('m', 44, p.four === 3 ? '#ffe08a' : '#eef6c8', '#3f4e0c', 5, 'n'), X + d * 4, y, 20 * (p.four === 3 ? hot : 1), { al: i ? 1 : -1 });
     } else { const n = p.blk; for (let k = 0; k < 3; k++) { const X = x + d * (12 + k * 26); if (n >= 3) G.rect(X, y, 28, 28, COL(0xffd23a, 0.7 + 0.3 * Math.sin(this.t * 0.3)), 5, 3); G.rect(X + 1, y + 2.5, 21, 21, COL(0x12141c, 0.22), 3); G.rect(X, y, 22, 22, COL(WH), 4); G.rect(X, y, 18, 18, COL(k < n ? P.m : 0xd9d3c6), 3); G.circle(X, y, 2.6, COL(k < n ? P.d : 0xa8a296)); } if (n >= 3) sc.txt('q = 4!', sc.st('m', 44, '#ffe08a', '#7d2306', 5, 'n'), x + d * 88, y, 20, { al: i ? 1 : -1 }); }
   }
   energy(G, g, i, Z) {
@@ -120,6 +123,9 @@ export function icon(G, ch, k, x, y, r, hex, a = 1) {
     case 18: G.box(x - r, y - 0.1 * r, 2 * r, 0.55 * r, c, 0.16 * r); G.path([x - 0.62 * r, y - 0.05 * r, x - 0.36 * r, y - 0.6 * r, x + 0.32 * r, y - 0.6 * r, x + 0.64 * r, y - 0.05 * r], 0.2 * r, c); O(-0.52, 0.5, 0.27, 0); O(0.54, 0.5, 0.27, 0); break;
     case 19: O(-0.72, 0, 0.26, 0); for (const q of [0.5, 0.95, 1.4]) G.arc(x - 0.6 * r, y, q * r, 0.19 * r, -0.75, 1.5, c); break;
     case 20: G.rect(x, y, 1.05 * r, 1.8 * r, c, 0.2 * r, 0.18 * r); G.path([x - 0.3 * r, y - 0.1 * r, x, y + 0.4 * r, x + 0.3 * r, y - 0.1 * r], 0.17 * r, c); O(-0.16, -0.2, 0.17, 0); O(0.16, -0.2, 0.17, 0); break;
+    case 21: { const q = []; for (let i = 0; i <= 12; i++) { const u = i / 6 - 1; q.push(x + u * 0.95 * r, y + (-0.42 + u * u * 1.2) * r); } G.path(q, 0.17 * r, c); L(-0.8, -0.5, 0.8, -0.5, 0.16); L(-0.92, 0.72, 0.92, 0.72, 0.13); O(0, -0.5, 0.22, 0); break; }
+    case 22: { const q = []; for (let i = 0; i <= 14; i++) { const u = i / 7 - 1; q.push(x + u * 0.9 * r, y + (u * u * u * -1.3 + u * 0.62 + 0.05) * r); } G.path(q, 0.16 * r, c); O(-0.86, 0.72, 0.23, 0); O(0, 0.05, 0.23, 0); O(0.86, -0.64, 0.23, 0); break; }
+    case 23: O(0, 0, 0.92, 0.15); L(-0.38, 0.52, 0.02, -0.18, 0.18); L(-0.28, -0.5, 0.36, 0.52, 0.18); break;
     case 11: O(0, 0, 0.9); L(0, -0.9, 0, 0.9, 0.14); L(-0.45, -0.25, -0.45, 0.25, 0.14); L(0.45, -0.25, 0.45, 0.25, 0.14); break;
     case 12: for (const u of [-1, 0, 1]) G.rect(x + u * 0.64 * r, y + 0.45 * r, 0.56 * r, 0.8 * r, c, 0, 0.13 * r); O(-0.18, -0.5, 0.24, 0); O(0.22, -0.62, 0.24, 0); break;
     case 13: L(-0.95, 0.55, -0.2, 0.55, 0.22); L(-0.2, -0.55, 0.45, -0.55, 0.22); L(0.45, 0.55, 0.95, 0.55, 0.22); break;

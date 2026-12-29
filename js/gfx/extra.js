@@ -2,4 +2,5 @@
 // Tệp đó có thể có: front (vật thể), self (gắn với người), whoosh (đòn thường), dash (lướt), cast (ra chiêu), event (sự kiện riêng), tick (hạt bay theo vật thể).
 import { FERMAT } from './fermat.js';
 import { DUCKSIN } from './ducksin.js';
-export const EXTRA = { 5: FERMAT, 6: DUCKSIN };
+import { LAGRANGE } from './lagrange.js';
+export const EXTRA = { 5: FERMAT, 6: DUCKSIN, 7: LAGRANGE };

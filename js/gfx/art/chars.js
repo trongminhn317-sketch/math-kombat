@@ -1,4 +1,4 @@
-// Mảnh giấy của sáu nhà toán học. Đơn vị: 60 = 1 ô sàn. Mỗi mảnh có chốt ở (0, 0), người quay mặt sang phải.
+// Mảnh giấy của các nhà toán học. Đơn vị: 60 = 1 ô sàn. Mỗi mảnh có chốt ở (0, 0), người quay mặt sang phải.
 // Thêm nhân vật mới: thêm một dòng vào PAL, ALT, SKEL, EYE, FACE rồi một hàm vào MAKE.
 import { dot, box, path } from '../paper.js';
 import { BASE, HAIR, LOOKS, SHADES } from './ducksin-face.js';
@@ -11,11 +11,12 @@ export const PAL = [
   { m: '#D8981C', l: '#F6DC9A', d: '#7D5306', w: '#FBF6EA', name: 'Dirichlet' },
   { m: '#C2387C', l: '#F4C3DA', d: '#6E1846', w: '#FBF1F4', name: 'Fermat' },
   { m: '#45AEE6', l: '#C9ECFA', d: '#1B2A5A', w: '#FBFCFB', name: 'Duck Sin' },
+  { m: '#7F9A1C', l: '#DCE8A0', d: '#3F4E0C', w: '#F8F5E4', name: 'Lagrange' },
 ];
 // Hai người cùng nhân vật: người thứ hai đổi màu chính với màu đậm
 export const ALT = [
   { m: '#7A2A1B', l: '#E9A17A', d: '#3E130B', w: '#FBE3C8' }, { m: '#1B3B69', l: '#7FB0DE', d: '#0B1C36', w: '#D6E6F5' }, { m: '#12503B', l: '#7CC09F', d: '#06251B', w: '#D9EEDF' },
-  { m: '#472C6A', l: '#AF92CE', d: '#22123A', w: '#E4D6F0' }, { m: '#93650F', l: '#E8C262', d: '#4A3003', w: '#F7E7BC' }, { m: '#7B1F50', l: '#E398BD', d: '#3F0B29', w: '#F6DCE7' }, { m: '#F08A3C', l: '#FFD9B0', d: '#5A1F2C', w: '#FFF1CF' },
+  { m: '#472C6A', l: '#AF92CE', d: '#22123A', w: '#E4D6F0' }, { m: '#93650F', l: '#E8C262', d: '#4A3003', w: '#F7E7BC' }, { m: '#7B1F50', l: '#E398BD', d: '#3F0B29', w: '#F6DCE7' }, { m: '#F08A3C', l: '#FFD9B0', d: '#5A1F2C', w: '#FFF1CF' }, { m: '#55690F', l: '#B9CC6A', d: '#28330A', w: '#E9EDCB' },
 ];
 export const SKIN = '#EBC19A', SKIN2 = '#CF9D78', INK = '#22252B', GOLD = '#C9A24A', WOOD = '#6B4A2F';
 
@@ -28,9 +29,10 @@ export const SKEL = [
   { hip: 102, T: 90, a1: 44, a2: 44, l1: 53, l2: 51, sf: [-4, -78], sb: [10, -80], hw: 10, hr: 25, foot: 26, headY: -23 },
   { hip: 104, T: 92, a1: 44, a2: 43, l1: 54, l2: 52, sf: [-3, -80], sb: [11, -82], hw: 9, hr: 25, foot: 26, headY: -24 },
   { hip: 92, T: 76, a1: 40, a2: 39, l1: 46, l2: 45, sf: [-19, -64], sb: [20, -65], hw: 13, hr: 40, foot: 28, headY: -44 },
+  { hip: 107, T: 92, a1: 45, a2: 44, l1: 56, l2: 53, sf: [-3, -80], sb: [11, -82], hw: 9, hr: 25, foot: 26, headY: -24 },
 ];
-export const EYE = [[12, -1], [14, 4], [11, -6], [13, 0], [14, -1], [12, -2], [0, 0]];            // chỗ đặt mắt trên đầu
-export const FACE = [[-6, 14, 0.98], [-4, 11, 0.95], [-4, 21, 0.93], [-3, 13, 0.98], [-3, 13, 0.96], [-3, 11, 0.92], [0, 3, 0.56]]; // lệch và cỡ đầu trong khung chân dung tròn
+export const EYE = [[12, -1], [14, 4], [11, -6], [13, 0], [14, -1], [12, -2], [0, 0], [12.4, -2]];            // chỗ đặt mắt trên đầu
+export const FACE = [[-6, 14, 0.98], [-4, 11, 0.95], [-4, 21, 0.93], [-3, 13, 0.98], [-3, 13, 0.96], [-3, 11, 0.92], [0, 3, 0.56], [-3, 13, 0.94]]; // lệch và cỡ đầu trong khung chân dung tròn
 
 // giày chung: đế, gót, đường chỉ, vệt sáng
 function shoe(A, n, col, res, L = 34, o = {}) {
@@ -297,6 +299,46 @@ const MAKE = [
       if (n === 1) piece(g, 'M-36 -178L-38 -204L-28 -206L-26 -220L-14 -214L-6 -228L4 -217L16 -228L20 -214L34 -216L33 -204L42 -200L38 -180Q30 -194 4 -194Q-26 -194 -36 -178Z', HAIRC, k); else { piece(g, 'M-38 -168Q-46 -216 -4 -224Q46 -224 42 -170Q34 -196 14 -200Q-4 -186 -26 -190Q-34 -184 -38 -168Z', '#35231C', k); pen(g, null, 'M-20 -212Q-2 -220 18 -212', '#8A6452', 3, 0.6); }
       if (n === 1) { L(g, 'M-18 -181L-7 -176L-18 -171', 3); L(g, 'M25 -181L14 -176L25 -171', 3); } else { L(g, 'M-20 -173Q-12 -182 -5 -173', 3); L(g, 'M12 -173Q19 -182 27 -173', 3); } const m = 'M-10 -164Q4 -169 18 -164Q19 -144 4 -141Q-11 -144 -10 -164Z'; open(g, m, dot(4, -139, 9)); wash(g, m, 'M-14 -170H22V-161Q4 -158 -14 -161Z', '#fffdf6', 1); L(g, m, 2.2);
       for (const s of [-1, 1]) { const x = s < 0 ? -24 : 27; piece(g, `M${x} -138Q${x + s * 24} -130 ${x + s * 22} -112Q${x + s * 12} -104 ${x + s * 6} -116Z`, B, k); piece(g, `M${x + s * 20} -106Q${x + s * 30} -118 ${x + s * 4} -148L${x - s * 8} -142Q${x + s * 6} -122 ${x + s * 8} -108Z`, S1, k); piece(g, dot(x - s * 1, -148, 9), S1, k); } }, r * 0.8);
+  },
+  // ===== LAGRANGE =====
+  (A, c, p, r) => {
+    const HAIR = '#CFCDC2', HL = '#8D8B80', CREAM = '#EFE4C6', BOOT = '#3A2C25', TAN = '#B9814E';
+    A.add(c + 'body', [-40, -106, 42, 32], (g) => {
+      const br = 'M-18 -18L22 -18L20 13Q0 19 -19 13Z'; piece(g, br, CREAM); wash(g, br, 'M-20 -20H-4Q-8 0 -6 18H-22Z', '#8f7d52', 0.3); pen(g, br, 'M13 -12V9M4 -4Q9 2 15 -1', '#8f7d52', 1.3, 0.6);
+      const v = 'M2 -92L20 -90Q28 -48 24 -13L15 -7L5 -13Z'; piece(g, v, p.w, { sh: 1.2 }); let d = ''; for (let i = 0; i < 5; i++) d += `M${5 + i * 4.4} -92Q${11 + i * 4} -50 ${7 + i * 4} -6`; pen(g, v, d, p.m, 1.3, 0.55); for (let i = 0; i < 5; i++) stud(g, 20.4 + (i === 0 ? -1 : i * 0.7), -72 + i * 13, 2.3, GOLD);
+      const b = 'M-20 -91Q-6 -98 9 -94L17 -72Q18 -46 10 -20Q2 -9 -8 -3L-6 12L-25 11Q-27 -10 -24 -34Z'; piece(g, b, p.m, { sh: 1.6 }); wash(g, b, 'M-24 -94L-8 -97Q-16 -44 -13 14H-30Z', p.d, 0.42); pen(g, b, 'M-12 -90Q-15 -44 -13 8M-25 -16Q-12 -8 2 -14M-24 -8Q-14 -3 -6 -6M-19 -66Q-12 -58 -14 -46', dk(p.m, 0.6), 1.5, 0.6); pen(g, b, 'M-6 -88Q-9 -46 -7 -10', lt(p.m, 0.5), 1.9, 0.4); pen(g, b, 'M15.6 -70Q16.4 -46 8.6 -21Q1 -11 -9 -5', p.l, 1.2, 0.8, [2.6, 2.2]);
+      const l = 'M1 -96L11 -93L19 -68L11 -62L14 -56L6 -44Q-1 -70 -5 -90Z'; piece(g, l, p.d, { sh: 1.3 }); pen(g, l, 'M9 -91L16.6 -68.6L8.6 -62.6L11.4 -56L6 -48', p.l, 1.1, 0.75); for (const [x, y] of [[4, -36], [2, -25]]) stud(g, x, y, 2.7, GOLD);
+      piece(g, dot(-9, -62, 5.4), GOLD, { sh: 0.8 }); piece(g, ngon(-9, -62.2, 4, 3), p.d, { sh: 0, b: 0 }); piece(g, 'M-12 -73L-6 -73L-7 -66L-11 -66Z', p.l, { sh: 0.5 });
+    }, r);
+    // hai vạt áo đuôi tôm, bay theo người
+    A.add(c + 'skb', [-56, -14, 26, 96], (g) => {
+      const i = 'M-4 -6L16 -6Q14 34 4 78Q-10 86 -20 78Q-8 40 -4 -6Z'; piece(g, i, dk(p.l, 0.12)); pen(g, i, 'M4 0Q4 40 -8 80', p.d, 1.2, 0.5);
+      const b = 'M-24 -7L8 -7Q4 40 -14 86Q-32 92 -48 82Q-28 40 -24 -7Z'; piece(g, b, p.m); wash(g, b, 'M-26 -9H-12Q-18 42 -34 92L-52 84Z', p.d, 0.42); pen(g, b, 'M-14 -4Q-20 42 -34 86M-2 -4Q-6 44 -22 88', dk(p.m, 0.6), 1.6, 0.6); pen(g, b, 'M3 -4Q-1 42 -17 84', lt(p.m, 0.5), 1.8, 0.4); pen(g, b, 'M-46 77Q-30 86 -12 80', GOLD, 1.8, 0.9); piece(g, 'M-20 12L0 10L-2 18L-10 20L-21 19Z', p.d, { sh: 0.7 }); stud(g, -16, 5, 2.6, GOLD); stud(g, -3, 4, 2.6, GOLD);
+    }, r);
+    A.add(c + 'collar', [-30, -26, 34, 34], (g) => {
+      piece(g, 'M-21 -14Q-8 -20 4 -16L8 4Q-6 10 -21 7Z', p.d, { sh: 1.4 }); pen(g, null, 'M-17 -12Q-7 -16 1 -13', p.l, 1.1, 0.7);
+      const w = 'M-6 -14Q8 -18 20 -12L21 -1Q8 5 -6 1Z'; piece(g, w, '#FFFDF4', { sh: 1 }); pen(g, w, 'M-6 -9Q8 -12 21 -7M-6 -4Q8 -6 21 -2', '#b5ae98', 1.1, 0.8);
+      const j = 'M6 -2Q14 -5 19 -1Q24 8 21 15Q24 22 17 27L14 23L10 28Q3 20 6 12Q3 5 6 -2Z'; piece(g, j, '#FFFDF4', { sh: 1.2 }); pen(g, j, 'M12 0Q10 10 12 22M16 1Q18 10 16 22M7 11Q14 15 21 10', '#b5ae98', 1.1, 0.8); piece(g, 'M8 -4L18 -5L18.6 2L8.4 3Z', '#FFFDF4', { sh: 0.7 });
+    }, r);
+    // túm tóc buộc ruy băng sau gáy
+    A.add(c + 'hb', [-50, -14, 6, 44], (g) => { const q = 'M-14 -4Q-24 0 -30 12Q-38 22 -44 36Q-32 38 -25 28Q-16 18 -10 8Z'; piece(g, q, dk(HAIR, 0.14), { sh: 1.3 }); pen(g, q, 'M-18 0Q-28 14 -38 33M-14 4Q-22 18 -33 32', HL, 1.3, 0.7); piece(g, 'M-24 -5L-36 -12L-38 1L-26 4Z', p.m, { sh: 0.8 }); piece(g, 'M-22 6L-24 21L-16 18L-17 5Z', p.m, { sh: 0.8 }); piece(g, dot(-22, 1, 5), p.d, { sh: 0.7 }); }, r);
+    A.add(c + 'head', [-38, -46, 38, 42], (g) => {
+      piece(g, 'M-6 12L10 12L10 38L-7 38Z', SKIN2); const f = 'M-20 -18Q-10 -36 8 -34Q22 -31 22.6 -14Q25 -2 23 10Q19 23 11 27Q-6 27 -17 14Z'; piece(g, f, SKIN); wash(g, f, 'M-24 -36H-4Q-10 0 4 30H-24Z', dk(SKIN, 0.4), 0.18); wash(g, f, dot(9, 7.4, 5), '#d4684a', 0.22); piece(g, 'M21.6 -8Q27.4 -5 31 6.4Q27 9.4 21.4 8.4Z', lt(SKIN, 0.08), {}); pen(g, null, 'M27.6 8Q25 6 23.6 8.6', dk(SKIN, 0.6), 1.2, 0.8);
+      pen(g, f, 'M7 -24Q14 -26 20 -23M9 -19Q14 -20.4 19 -18.6', dk(SKIN, 0.5), 1.1, 0.5); pen(g, f, 'M18 11Q14 13 13.4 17M2 1Q0 5 2 9', dk(SKIN, 0.55), 1.2, 0.55); pen(g, null, 'M17.4 24Q14.6 22.8 12.6 24.6', dk(SKIN, 0.55), 1.2, 0.6);
+      const h = 'M13 -35Q4 -44 -10 -40Q-27 -36 -29 -20Q-34 -8 -27 4Q-22 11 -14 6Q-6 4 -8 -5Q-4 -12 -6 -18Q0 -28 13 -35Z'; piece(g, h, HAIR, { sh: 1.6 }); wash(g, h, 'M-36 -34L-18 -42Q-28 -16 -20 10L-36 8Z', '#6d6b62', 0.32); pen(g, h, 'M10 -37Q-8 -36 -16 -20Q-22 -12 -21 0M2 -40Q-18 -34 -23 -16M8 -34Q-4 -30 -10 -18', HL, 1.5, 0.75); pen(g, h, 'M4 -38Q-8 -38 -17 -28', '#ffffff', 1.8, 0.55);
+      for (const [x, y] of [[-17, 0], [-15, 11]]) { const q = `M${x - 10} ${y - 5}Q${x} ${y - 9} ${x + 9} ${y - 4.6}Q${x + 11.4} ${y} ${x + 9} ${y + 4.6}Q${x} ${y + 8} ${x - 10} ${y + 5}Q${x - 12.4} ${y} ${x - 10} ${y - 5}Z`; piece(g, q, lt(HAIR, 0.3), { sh: 1 }); pen(g, q, `M${x + 5} ${y - 3.4}Q${x + 9} ${y} ${x + 5} ${y + 3.4}Q${x + 2} ${y} ${x + 5} ${y - 1}M${x - 9} ${y - 2}H${x + 1}M${x - 9} ${y + 2}H${x + 1}`, HL, 1.1, 0.8); }   // hai lọn tóc cuốn bên tai
+    }, r);
+    both(A, c + 'arm1', [-18, -17, 18, 61], r, (g, k) => { const q = k ? dk(p.m, 0.34) : p.m; const b = tube(g, 13, 10.4, 45, q, { f: 1 }); pen(g, b, 'M-12 -2Q0 6 12 -2', dk(q, 0.6), 1.3, 0.6); pen(g, b, 'M-11 1.4Q0 9 11 1.4', k ? dk(p.l, 0.3) : p.l, 1, 0.7, [2.4, 2]); });
+    both(A, c + 'arm2', [-17, -15, 17, 61], r, (g, k) => { const q = k ? dk(p.m, 0.34) : p.m, w = k ? '#dcd6c4' : '#FFFDF4', D = k ? dk(p.d, 0.2) : p.d; fist(g, 0, 46, 10, k ? SKIN2 : SKIN); tube(g, 10.4, 9.4, 34, q, { f: 2, j: 1 }); const l = 'M-10 32Q-13 37 -11 41Q-7 44 -4.6 41Q-1 45 2.6 41Q7 44 10.6 40.6Q12.6 36.6 10 32Z'; piece(g, l, w, { sh: 0.8 }); pen(g, l, 'M-5 33V40M1 33V41M6 33V40', '#b5ae98', 1, 0.8); piece(g, 'M-12 19L12 19L11.4 33.6L-11.4 33.6Z', D, { sh: 0.9 }); pen(g, null, 'M-11.4 21.6H11.4', k ? dk(p.l, 0.3) : p.l, 1, 0.7); for (const y of [25, 30]) stud(g, 5.6, y, 1.9, GOLD); });
+    both(A, c + 'leg1', [-17, -17, 17, 73], r, (g, k) => { const q = k ? '#C6B992' : CREAM, t = tube(g, 12.4, 9.8, 56, q, { f: 1, h: 0.5 }); pen(g, t, 'M4 -6L3 54', dk(q, 0.4), 1.1, 0.5); });
+    both(A, c + 'leg2', [-16, -15, 16, 68], r, (g, k) => { const q = k ? '#291F1B' : BOOT, t = tube(g, 9.8, 7.6, 53, q, { h: 0.3, j: 1 }); pen(g, t, 'M-7 34Q0 39 7 34M-7 40Q0 45 7 41', dk(q, 0.7), 1.3, 0.8); pen(g, t, 'M3.4 16L2.4 48', '#ffffff', 2, 0.24); piece(g, 'M-12 2Q0 6 12 1L11.4 14Q0 18 -11.4 14Z', k ? dk(TAN, 0.32) : TAN, { sh: 0.9 }); pen(g, null, 'M-10.6 11.4Q0 15 10.6 11', dk(TAN, 0.6), 1, 0.7, [2.2, 2]); });
+    shoe(A, c + 'foot', BOOT, r, 34, { sole: '#1d1512' });
+    // gậy thiên thể: cán gỗ, đầu là quả cầu vàng có vòng quỹ đạo và một hành tinh nhỏ
+    A.add(c + 'prop', [-26, -122, 26, 44], (g) => {
+      const b = 'M-3.6 -80L3.6 -80L3 36L-3 36Z'; piece(g, b, '#5A3A26', { ew: 1.5 }); pen(g, b, 'M1.2 -78L1 34', '#d8a877', 1.6, 0.6); piece(g, 'M-3.4 32L3.4 32L2 42L-2 42Z', GOLD, { sh: 0.6 }); piece(g, 'M-6 -14L6 -14L5.6 -9L-5.6 -9Z', GOLD, { sh: 0.6 }); piece(g, 'M-6 12L6 12L5.6 16L-5.6 16Z', GOLD, { sh: 0.6 }); piece(g, 'M-8 -82L8 -82L5 -74L-5 -74Z', GOLD, { sh: 0.8 });
+      const e = (x, s) => `M${-20 * s} ${-90}A${21 * s} ${7.4} -20 0 ${x} ${20 * s} ${-104}`; pen(g, null, e(1, 1), INK, 5, 0.95); pen(g, null, e(1, 1), p.l, 2.6, 1); piece(g, dot(0, -97, 13), GOLD, { ew: 1.6, sh: 1.2 }); wash(g, dot(0, -97, 13), 'M-15 -97Q-4 -86 12 -88L10 -80H-15Z', '#6b4a12', 0.4); wash(g, null, dot(-4, -102, 3.6), '#fffbe0', 0.85); pen(g, null, e(0, 1), INK, 5, 0.95); pen(g, null, e(0, 1), p.l, 2.8, 1); piece(g, dot(19, -103.4, 4.6), p.m, { sh: 0.6, ew: 1.5 });
+    }, r);
+    looks(A, c, r, { skin: SKIN, brow: '#8D8B80', bw: 3.2, by: -9.6, m: [2.2, 19], ms: 0.7, iris: '#5f6f2a', r: 5.8, lid: 0.2, lift: 1.6 });
   },
 ];
 // Bồ câu dùng chung cho Dirichlet: thân và hai cánh
