@@ -108,17 +108,18 @@ export class FX {
   hit(x, y, ang, pw, P, Q, o = {}) {
     if (P.sk) return P.sk.hit(this, x, y, ang, pw, P, Q, o);
     const s = (o.s || 34) * (0.8 + pw * 0.42), n = 9 + Math.round(pw * 3), life = 11 + pw * 4, S = []; for (let i = 0; i < n; i++) { const a = (i + R(-0.32, 0.32)) / n * TAU, c = Math.cos(a); S.push([ang + a, (0.62 + 0.75 * Math.max(0, c) ** 1.4) * R(0.75, 1.3), R(0.2, 0.34)]); }
+    const W0 = o.w ?? 1;   // độ trắng của lõi
     this.add(life, (g, t, k) => {
       const z = t < 2 ? 0.62 + t * 0.32 : 1.26 - (k - 0.12) * 0.75, a = k > 0.55 ? (1 - k) / 0.45 : 1, ux = Math.cos(ang), uy = Math.sin(ang), X = x + ux * s * k * 0.7, Y = y + uy * s * k * 0.7;
-      for (const [m, w, c, dx] of [[1.62, 1.5, COL(0x12141c, 0.28 * a), 5], [1.62, 1.42, COL(0x1d1f29, a), 0], [1.4, 1.1, COL(o.c ?? P.m, a), 0], [0.98, 0.95, COL(0xffffff, a), 0]]) for (const [q, l, h] of S) { const L = s * l * m * z * 1.55, cx = X + dx - Math.cos(q) * s * 0.18, cy = Y + dx * 1.3 - Math.sin(q) * s * 0.18; kite(g, cx, cy, cx + Math.cos(q) * L, cy + Math.sin(q) * L, s * h * w * 2.1 * (1 - k * 0.55), c, 0.24); }
-      if (t < 6) { const f = 1 - t / 6; g.circle(X, Y, s * 0.62 * z, COL(o.core ?? 0xfff3b8, f)); g.blob(X, Y, s * 3.4, COL(o.c ?? P.m, 0.75 * f), 1.5, true); g.blob(X, Y, s * 1.7, COL(0xffffff, 0.8 * f), 1.4, true); }
-      if (t < 9 && pw >= 0.8) { const f = 1 - t / 9, L = s * (3.2 + pw) * ez.out3(cl(t / 4 + 0.35)); for (const [q, m] of [[ang, 1], [ang + Math.PI / 2, 0.62]]) for (const d of [1, -1]) kite(g, X, Y, X + Math.cos(q) * L * m * d, Y + Math.sin(q) * L * m * d, s * 0.34 * f, COL(0xffffff, 0.95 * f), 0.12, COL(o.c ?? P.l, 0.7 * f)); }
+      for (const [m, w, c, dx] of [[1.62, 1.5, COL(0x12141c, 0.28 * a), 5], [1.62, 1.42, COL(0x1d1f29, a), 0], [1.4, 1.1, COL(o.c ?? P.m, a), 0], [0.98, 0.95, COL(W0 < 1 ? P.l : 0xffffff, a), 0]]) for (const [q, l, h] of S) { const L = s * l * m * z * 1.55, cx = X + dx - Math.cos(q) * s * 0.18, cy = Y + dx * 1.3 - Math.sin(q) * s * 0.18; kite(g, cx, cy, cx + Math.cos(q) * L, cy + Math.sin(q) * L, s * h * w * 2.1 * (1 - k * 0.55), c, 0.24); }
+      if (t < 6) { const f = 1 - t / 6; g.circle(X, Y, s * 0.62 * z, COL(o.core ?? 0xfff3b8, f * W0)); g.blob(X, Y, s * 3.4, COL(o.c ?? P.m, 0.75 * f * W0), 1.5, true); g.blob(X, Y, s * 1.7, COL(0xffffff, 0.8 * f * W0), 1.4, true); }
+      if (t < (W0 < 1 ? 5 : 9) && pw >= 0.8) { const f = 1 - t / 9, L = s * (3.2 + pw) * ez.out3(cl(t / 4 + 0.35)); for (const [q, m] of [[ang, 1], [ang + Math.PI / 2, 0.62]]) for (const d of [1, -1]) kite(g, X, Y, X + Math.cos(q) * L * m * d, Y + Math.sin(q) * L * m * d, s * 0.34 * f * (W0 < 1 ? 0.6 : 1), COL(0xffffff, 0.95 * f), 0.12, COL(o.c ?? P.l, 0.7 * f * W0)); }
     });
     // đĩa sóng vuông góc với hướng đòn
-    if (pw >= 0.6) { const rr = s * (1.6 + pw * 0.55); this.add(13 + pw * 2, (g, t, k) => { const e = ez.out3(k), r = rr * (0.4 + e), X = x + Math.cos(ang) * s * 1.1 * e, Y = y + Math.sin(ang) * s * 1.1 * e, w = (7 + pw * 3) * (1 - k) + 0.5; g.oval(X, Y, r * 0.42, r, ang, COL(0x1d1f29, 0.5 * (1 - k)), w + 3); g.oval(X, Y, r * 0.42, r, ang, COL(0xffffff, 1 - k), w); }); }
+    if (pw >= 0.6 && W0 === 1) { const rr = s * (1.6 + pw * 0.55); this.add(13 + pw * 2, (g, t, k) => { const e = ez.out3(k), r = rr * (0.4 + e), X = x + Math.cos(ang) * s * 1.1 * e, Y = y + Math.sin(ang) * s * 1.1 * e, w = (7 + pw * 3) * (1 - k) + 0.5; g.oval(X, Y, r * 0.42, r, ang, COL(0x1d1f29, 0.5 * (1 - k)), w + 3); g.oval(X, Y, r * 0.42, r, ang, COL(0xffffff, 1 - k), w); }); }
     // vệt nhọn và giấy vụn văng theo hướng đòn
-    const m = Math.round((3 + pw * 4) * (this.sc.opt.q > 0 ? 1 : 0.5)), C = [P.m, P.l, 0xffffff, Q ? Q.l : P.l]; for (let i = 0; i < m; i++) { const a = ang + R(-0.85, 0.85) + (i % 4 === 3 ? Math.PI : 0), v = R(9, 17 + pw * 6); this.p(x, y, Math.cos(a) * v, Math.sin(a) * v, { k: 6, c: C[i % 3], s: R(2.2, 3.6 + pw * 0.6), w: R(5, 8 + pw * 2), life: R(11, 18 + pw * 3), g: 0.12, dr: 0.87, fl: 0 }); }
-    this.burst(x, y, Math.round(3 + pw * 4), C, { a0: ang, sp: 1.1, v0: 4, v1: 9 + pw * 4 });
+    const m = Math.round((3 + pw * 4) * (this.sc.opt.q > 0 ? 1 : 0.5) * (W0 < 1 ? 0.6 : 1)), r0 = W0 < 1 ? s * 0.9 : 0, C = [P.m, P.l, 0xffffff, Q ? Q.l : P.l]; for (let i = 0; i < m; i++) { const a = ang + R(-0.85, 0.85) + (i % 4 === 3 ? Math.PI : 0), v = R(9, 17 + pw * 6); this.p(x + Math.cos(a) * r0, y + Math.sin(a) * r0, Math.cos(a) * v, Math.sin(a) * v, { k: 6, c: C[i % 3], s: R(2.2, 3.6 + pw * 0.6), w: R(5, 8 + pw * 2), life: R(11, 18 + pw * 3), g: 0.12, dr: 0.87, fl: 0 }); }
+    this.burst(x, y, Math.round((3 + pw * 4) * (W0 < 1 ? 0.5 : 1)), C, { a0: ang, sp: 1.1, v0: 4, v1: 9 + pw * 4 });
   }
   // vạch tập trung kiểu truyện tranh, nằm sau lưng người
   focus(x, y, life = 10, o = {}) {
