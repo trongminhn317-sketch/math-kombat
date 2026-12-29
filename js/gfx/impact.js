@@ -29,7 +29,7 @@ function hit(sc, F, g, e, p, f, P, Q) {
   if (dmg > 0 && dmg <= 12) F.sum(tg + 's', x, y - 74, dmg, n60('#ffffff', '#22252b'), 27); else if (dmg > 0) F.num(x + R(-10, 10) - dir * 14, y - 40, String(dmg), sc.st('b', 60, cls === 2 ? '#ffe27a' : cls === 3 ? '#ffd0a8' : '#ffffff', cls === 2 ? '#7a1f0a' : '#22252b', 6), 27 + Math.min(36, dmg * 0.22), { life: big ? 58 : 44, vx: -dir * 0.4, tag: tg });
   sc.shake(cls === 2 ? 13 : 1.2 + pw * 2.4); sc.punch(cls === 2 ? 0.075 : 0.008 + pw * 0.015, x, y, Math.cos(ang) * pw * 6, Math.sin(ang) * pw * 5); f.rec = { t: 0, d: dir, p: pw, u: up ? 1 : 0 };
   if (p.y === 0 || up) F.smoke(f.x, 2 + Math.round(pw * 2), dusty(sc), 0.6 + pw * 0.2, up ? 0 : dir);
-  if (big) { if (Q.sk) Q.sk.swirl(F, x, y, 9 + pw * 3, Q.l, 150 + pw * 22, 14, 0.4 + pw * 0.13); else F.focus(x, y, 8 + pw * 2, { c: Q.l, r: 170 + pw * 26, a: 0.5 + pw * 0.13 }); sc.dimKick(0.2 + pw * 0.1, shade(Q.d, 0.4)); if (!Q.sk) F.shock(x, y, 220 + pw * 70, 0.018 + pw * 0.007); if (p.y === 0 && pw > 1.9) F.crack(f.x, pw * 0.5); }
+  if (big) { if (Q.sk) Q.sk.swirl(F, x, y, 9 + pw * 3, Q.l, 150 + pw * 22, sc.t < (F.ultT || 0) ? 14 : 8, 0.4 + pw * 0.13); else F.focus(x, y, 8 + pw * 2, { c: Q.l, r: 170 + pw * 26, a: 0.5 + pw * 0.13 }); sc.dimKick(0.2 + pw * 0.1, shade(Q.d, 0.4)); if (!Q.sk) F.shock(x, y, 220 + pw * 70, 0.018 + pw * 0.007); if (p.y === 0 && pw > 1.9) F.crack(f.x, pw * 0.5); }
   if (cls === 2) { sc.flash(0xfff4dc, 0.45, 0.06); sc.pulse = 1; if (!Q.sk) F.rays(x, y, 60, 420, 18, 0xffd27a, 18, 12); } st.hit && st.hit(dmg / 60 + (cls === 2 ? 1 : 0), x);
 }
 // đỡ: tấm chắn cong bật ra trước mặt, tia lửa văng ngược về phía người đánh
