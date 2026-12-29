@@ -161,6 +161,7 @@ export class Sfx {
       case 9: this.boomy(0.6 + e.b * 0.15, P); this.thump(170 - e.b * 20, 42, 0.26, 0.7, P); s.note('gong', 185 * st([0, 4, 7][e.b] || 0), { g: 0.42, pan: P, rev: 0.4 }); break;
       case 10: this.boomy(1, 0); s.nz({ f: 260, f1: 5600, q: 0.5, a: 0.02, d: 0.5, g: 0.6 }); s.drum('crash', { g: 0.6, rev: 0.4 }); s.drum('school', { g: 0.8, rate: 0.7, rev: 0.5 }); this.arp('bell', [370, 466.2, 554.4, 740, 1108.7], 0.045, 0.3, 0); s.note('gong', 92.5, { t: now + 0.04, g: 0.62, rev: 0.5 }); this.thump(130, 30, 0.5, 0.9, 0); break;
       case 11: this.paper(0.16, 0.1, P); this.ping(370, 0.1, P); break;
+      case 12: this.ping(932.3, 0.24, P); this.slap(1400, 0.06, 0.24, P); break;
       default: break;
     }
   }

@@ -80,5 +80,5 @@ export const EV = {
   STEP: 45, ARMOR: 46, NOPE: 47,
   FER: 48,   // Fermat. a = 0 lơ lửng, 1 bút quay đầu, 2 bắt lại bút, 3 ngắm tia, 4 dán lời ghi, 5 thêm một trang, 6 năm 1995, 7 thu nhỏ, 8 lớn lại, 9 rơi bút
   DUK: 49,   // Duck Sin. a = 0 kính rơi xuống, 1 mặc vest, 2 hết vest, 3 xe tới, 4 xe đâm, 5 bắt đầu hét, 6 nhảy lên nóc xe, 7 dứt tiếng hét, 8 hét tan vật bay, 9 nháy đèn, 10 đứng hình, 11 thêm vịt con, 12 vịt con đỡ hộ, 13 gọi bạn, 14 một tiếng SƠN, 15 thả đàn vịt, 16 vịt khổng lồ húc
-  LAG: 50,   // Lagrange. a = 1 thêm một ô vuông (b: đã có mấy), 2 đủ bốn ô (b: lần thứ mấy, c: thưởng), 3 kẻ dây cung (b: bản, c: x đầu, d: x cuối), 4 tiếp tuyến tại c, 5 khóa nút nội suy, 6 vạch ràng buộc, 7 λ kéo hoặc đẩy, 8 khóa tam giác, 9 một thiên thể đập, 10 tam giác sập
+  LAG: 50,   // Lagrange. a = 1 thêm một ô vuông (b: đã có mấy), 2 đủ bốn ô (b: lần thứ mấy, c: thưởng), 3 kẻ dây cung (b: bản, c: x đầu, d: x cuối), 4 tiếp tuyến tại c, 5 khóa nút nội suy, 6 vạch ràng buộc, 7 λ kéo hoặc đẩy, 8 khóa tam giác, 9 một thiên thể đập, 10 tam giác sập, 11 đa thức hết đường, 12 đạn tắt ở vạch quanh mình
 };

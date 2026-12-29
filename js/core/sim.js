@@ -918,10 +918,12 @@ const SPEC = [
 ];
 // Duck Sin dùng xong chiêu mạnh: đánh đau hơn một lúc, thủ yếu lâu hơn một chút
 function glass(g, i, p) { p.hang = CH[6].glass.hang; p.vo = CH[6].glass.vo; ev(g, EV.DUK, i, 22); }
+// vật đang bay có thể bị xóa giữa đường
+const FLY = (b) => b.k === K.NOTE || b.k === K.RING || b.k === K.DCAST || b.k === K.QUILL || b.k === K.PLN || (b.k === K.POLY && b.b === 0);
 // tiếng hét gặp vật đang bay thì hai sóng ngược pha triệt tiêu nhau
 function hush(g, i, p, rg, top) {
   for (let k = 0; k < NO; k++) {
-    const b = g.o[k]; if (b.ow === i || !(b.k === K.NOTE || b.k === K.RING || b.k === K.DCAST || b.k === K.QUILL || b.k === K.PLN || (b.k === K.POLY && b.b === 0))) continue;
+    const b = g.o[k]; if (b.ow === i || !FLY(b)) continue;
     const dx = (b.x - p.x) * p.face; if (dx < -HB || dx > HB + rg || b.y > p.y + top + 600) continue;
     ev(g, EV.DUK, i, 8, b.x, b.y, b.k); if (b.k === K.QUILL) ev(g, EV.FER, 1 - i, 9, b.x, b.y); clearObj(b);
   }
@@ -1401,6 +1403,8 @@ function objTick(g, k) {
     case K.PLN: {
       const c = CH[7].s2, ox = b.x, oy = b.y; b.x += b.vx; b.y = polyAt(b, b.x);
       if (b.v === 1 && b.y < 0) b.y = 0;
+      // đồ thị quét qua đạn của đối thủ thì đạn tắt, đồ thị đi tiếp
+      if (b.d >= 0) for (let k = 0; k < NO; k++) { const q = g.o[k]; if (q.k === 0 || q.ow === i || q.k === K.PLN || !FLY(q) || abs(q.x - b.x) > c.rx + 400 + abs(b.vx) || abs(q.y - b.y) > c.ry + 500) continue; ev(g, EV.LAG, i, 12, 0, q.x, q.y); if (q.k === K.QUILL) ev(g, EV.FER, 1 - i, 9, q.x, q.y); clearObj(q); }
       if (b.d >= 0 && b.vy === 0 && abs(b.x - v.x) < HB + c.rx + (abs(b.vx) >> 1) && inY(v, Math.min(b.y, oy) - c.ry, Math.max(b.y, oy) + c.ry)) {
         rst(h, b.v ? c.dE : c.dW, 1, 'd2', b.aid); h.hs = b.v ? c.hsE : c.hsW; h.bs = c.bs; h.kv = b.v ? 40 : 80; h.kf = 7; h.stop = 8; h.proj = 1; h.dir = b.v ? 2 : 0; h.sd = b.e; h.x = b.x; h.y = b.y;
         if (hitFighter(g, i, vi, h) !== 0) { b.vy = 1; clearObj(b); return; }
@@ -1416,6 +1420,8 @@ function objTick(g, k) {
         const r = hitFighter(g, i, vi, h);
         if (r !== 0) { b.c = 1; b.t = L; ev(g, EV.LAG, i, 7, b.v, h.x, h.sd); }
       }
+      // vạch quanh mình còn sáng thì đạn của đối thủ không lọt qua được
+      if (b.v && b.c === 0 && b.t >= c.arm && b.t < L) for (let k = 0; k < NO; k++) { const q = g.o[k]; if (q.k === 0 || q.ow === i || !FLY(q) || abs(q.x - b.x) > b.a + 300 || q.y > c.top) continue; ev(g, EV.LAG, i, 12, 1, q.x, q.y); if (q.k === K.QUILL) ev(g, EV.FER, 1 - i, 9, q.x, q.y); clearObj(q); }
       if (b.t >= L + 16) clearObj(b);
       return;
     }

@@ -110,11 +110,11 @@ export const CH = [
     glass: { hang: 180, hP: 30, vo: 300, vP: 50 },
   },
   {
-    key: 'lagrange', name: 'Lagrange', hp: 980, spd: 7,
-    W: W(27, 6), E: E(59, 12, { rg: o(2.4) }), D: D(53, 9), JW: JW(29), JE: JE(60),
+    key: 'lagrange', name: 'Lagrange', hp: 960, spd: 7,
+    W: W(21, 6), E: E(60, 12, { rg: o(2.5) }), D: D(54, 9, { y1: o(6.6) }), JW: JW(30), JE: JE(64),
     dash: { dur: 18, can: 14, len: o(4.4) }, bdash: { dur: 14, len: o(3), inv: 5 }, thr: { rg: o(0.8), d: 78 },
     // Giá trị trung bình. W: trượt theo dây cung rồi chém theo tiếp tuyến. E: nhảy theo cung parabol, ở đỉnh cung thì tiếp tuyến song song với dây cung
-    s1: { s: 8, lW: o(3.4), tW: 10, gap: 7, dc: 24, dt: 30, rgW: o(1.1), rgT: o(1.7), sE: 9, lE: o(5), tE: 24, hE: o(3.4), dE: 54, rgE: o(1.4), r: 13, miss: 19, blk: 17, cd: 210 },
+    s1: { s: 8, lW: o(3.4), tW: 10, gap: 7, dc: 20, dt: 27, rgW: o(1.1), rgT: o(1.7), sE: 9, lE: o(5), tE: 24, hE: o(3.4), dE: 48, rgE: o(1.4), r: 13, miss: 21, blk: 17, cd: 225 },
     // Nội suy: hai nút cho đường thẳng, ba nút cho parabol. lock: khung chốt nút ở chỗ đối thủ
     s2: { lock: 7, sW: 11, sE: 14, r: 14, cd: 230, vW: 470, vE: 330, dW: 40, dE: 54, up: o(3.2), min: o(2), max: o(11), hsW: 21, hsE: 26, bs: 15, rx: 420, ry: 620, life: 60 },
     // Nhân tử. W: vạch quanh đối thủ, ai ra khỏi thì bị kéo về tâm. E: vạch quanh mình, ai bước vào thì bị đẩy ra

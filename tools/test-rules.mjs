@@ -1,7 +1,7 @@
 // So luật trong game với công thức viết tay: số đúng được tính lại ở đây từ bảng số, không gọi vào luật đấu.
 import { match, run, B, S, M, K, EV, CELL, N } from './lib.mjs';
-import { CH, NCH, UNI, EUREKA, MINES, SCALE, SV } from '../js/core/data.js';
-import { hitFighter, step } from '../js/core/sim.js';
+import { CH, NCH, UNI, EUREKA, MINES, SCALE, SV, FOUR } from '../js/core/data.js';
+import { hitFighter, step, polyAt } from '../js/core/sim.js';
 let ok = 0, bad = 0;
 const eq = (name, got, want) => { if (got === want) { ok++; } else { bad++; console.log(`SAI  ${name}: ra ${got}, đúng phải là ${want}`); } };
 const yes = (name, c, extra = '') => { if (c) ok++; else { bad++; console.log(`SAI  ${name} ${extra}`); } };
@@ -173,6 +173,26 @@ eq('mìn 4n+1', MINES[0].filter((q) => q % 4 === 1).join(), '5,13,17'); eq('mìn
   // 1637 → 1995: 358 khung sau mới tính, mỗi đòn trúng thêm một trang
   { const fire = (more) => { const pg = [0], q = ex({ x1: 10, en: 100, n: 560, me: (g, k) => (k === 0 ? ULT : more && g.p[0].st === S.IDLE && k > 100 && k % 45 === 0 ? W : 0), see: (e, g) => { if (e.t === EV.FER && e.a === 5) pg[0] = e.b; if (e.t === EV.FER && e.a === 6) pg.push(g.f); if (e.t === EV.FER && e.a === 4) pg.at4 = g.f; } }); return { q, pg }; };
     const a = fire(0), last = a.q.dmg[a.q.dmg.length - 1]; eq('Định lý lớn, không thêm trang', last, Fe.u.base); eq('...đúng 358 năm, tính cả khung đầu', a.pg[1] - a.pg.at4 + 1, 1995 - 1637); const b = fire(1), n = b.pg[0]; yes('...có thêm trang', n >= 2 && n <= Fe.u.max, n); eq('...sát thương theo số trang', b.q.dmg[b.q.dmg.length - 1], Fe.u.base + n * Fe.u.page); }
+}
+// ---- Lagrange ----
+{
+  const La = CH[7], sq = (n) => { let m = 9; for (let a = 0; a * a <= n; a++) for (let b = 0; a * a + b * b <= n; b++) for (let c = 0; a * a + b * b + c * c <= n; c++) { const r = n - a * a - b * b - c * c, d = Math.round(Math.sqrt(r)); if (d * d === r) m = Math.min(m, [a, b, c, d].filter((v) => v).length); } return m; };
+  for (const n of La.four) { eq(`${n} phải cần đủ bốn bình phương`, sq(n), 4); eq(`...và ${FOUR[n].join('²+')}² đúng bằng ${n}`, FOUR[n].reduce((a, v) => a + v * v, 0), n); }
+  const ex = (o) => { const g = match(7, o.c1 ?? 1, { x0: 8, x1: 11, en: o.en, ...o }), H = [], L = [], Z = []; if (o.pre) o.pre(g); run(g, o.n || 170, o.me, o.foe || (() => 0), (e, q, k) => { if (e.t === EV.HIT && e.p === 1) H.push([k, e.c]); if (e.t === EV.LAG) L.push([k, e.a, e.b, e.c, e.d]); if (o.see) o.see(q, k, Z); }); return { g, H, L, Z, d: H.map((x) => x[1]) }; }, one = (b) => (q, k) => (k === 0 ? b : 0);
+  // nội tại: đòn thứ tư cộng 15 rồi 23, 28, 31 và giữ ở 31
+  for (const [n, want] of [[0, 15], [1, 23], [2, 28], [3, 31], [7, 31]]) { const r = ex({ x1: 9.6, pre: (g) => { g.p[0].four = 3; g.p[0].fourN = n; }, me: one(B.W), n: 40 }); eq(`bốn bình phương, lần thứ ${n + 1}`, r.d[0], La.W.d + want); eq('...đủ bốn thì đếm lại từ đầu', r.g.p[0].four, 0); }
+  { const r = ex({ x1: 9.6, me: one(B.W), n: 40 }); eq('đòn lẻ thì chỉ lấp một ô', r.g.p[0].four, 1); eq('...và không cộng gì', r.d[0], La.W.d); }
+  { const r = ex({ x1: 9.6, me: one(B.W), foe: () => B.R, n: 40 }); eq('bị chặn thì không lấp ô', r.g.p[0].four, 0); }
+  // giá trị trung bình
+  { const r = ex({ x1: 11, me: one(B.S1W) }); eq('S1 W trượt trúng rồi chém: hai nhịp', r.d.join(), [La.s1.dc, La.s1.dt].join()); const c = r.L.find((x) => x[1] === 3); eq('...dây cung dài đúng lW', c[4] - c[3], La.s1.lW); }
+  { let top = 0; const r = ex({ x1: 20, me: one(B.S1E), see: (q) => { top = Math.max(top, q.p[0].y); } }), c = r.L.find((x) => x[1] === 3), t = r.L.find((x) => x[1] === 4 && x[2] === 1); yes('S1 E lên cao đúng hE', Math.abs(top - La.s1.hE) <= 60, top); yes('...tiếp điểm c nằm giữa a và b, đúng ở đỉnh', Math.abs(t[3] - (c[3] + c[4]) / 2) <= 400 && Math.abs(t[4] - top) <= 60, `${t} ${c}`); }
+  // nội suy: đồ thị đi qua mọi nút
+  for (const [v, b] of [[0, B.S2W], [1, B.S2E]]) { let o = null; const r = ex({ x1: 14, me: one(b), see: (q) => { const z = q.o.find((w) => w.k === K.PLN); if (z && !o) o = { ...z }; } }); yes(`S2 ${v ? 'E' : 'W'} đi qua nút đầu`, Math.abs(polyAt(o, o.a) - o.b) <= 2, polyAt(o, o.a) + ' ' + o.b); yes('...và qua nút đã khóa', Math.abs(polyAt(o, o.c) - o.d) <= 2, polyAt(o, o.c) + ' ' + o.d); eq('...trúng người đứng yên', r.d.join(), String(v ? La.s2.dE : La.s2.dW)); if (v) { const y = [0, 1, 2, 3].map((i) => polyAt(o, o.a + Math.trunc((o.c - o.a) * i / 3))), d2 = [y[2] - 2 * y[1] + y[0], y[3] - 2 * y[2] + y[1]]; yes('...ba nút cho đúng parabol (sai phân bậc hai không đổi)', Math.abs(d2[0] - d2[1]) <= 12 && d2[0] < 0, d2.join(' ')); } }
+  // nhân tử: đứng yên trong vạch W thì không sao, bước ra thì bị kéo về tâm; E thì bước vào bị đẩy ra
+  { const r = ex({ x1: 14, me: one(B.S3W) }); eq('S3 W: đứng yên trong vạch thì không mất máu', r.d.length, 0); const q = ex({ x1: 14, me: one(B.S3W), foe: (g, k) => (k === 40 ? B.R | B.DASH : 0), n: 110 }), e = q.L.find((x) => x[1] === 7); eq('...bước ra khỏi vạch thì trúng', q.d[0], La.s3.dW); yes('...và bị kéo về phía tâm', e && e[4] < 0, String(e)); }
+  { const q = ex({ x1: 13, me: one(B.S3E), foe: () => B.L, n: 140 }), e = q.L.find((x) => x[1] === 7); eq('S3 E: bước vào vạch thì trúng', q.d[0], La.s3.dE); yes('...và bị đẩy ra xa', e && e[4] > 0, String(e)); }
+  // chiêu cuối: ba nhịp rồi sập; tâm khóa nên lướt ra được
+  { const r = ex({ x1: 12, en: 100, me: one(B.ULT), n: 260 }); eq('Ba thiên thể: ba nhịp rồi sập', r.d.length, 4); eq('...nhịp đầu', r.d[0], La.u.d); }
 }
 // ---- Luật chung ----
 { // bảng khung hình: lợi mấy khung khi trúng, hở mấy khung khi bị chặn

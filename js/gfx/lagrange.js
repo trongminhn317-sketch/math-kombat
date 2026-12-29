@@ -94,6 +94,7 @@ export const LAGRANGE = {
       case 8: F.ring(X(e.b), -138, RT + 60, RT - 10, GOLD, 12, 10); sc.shake(3); break;
       case 9: { const xx = X(e.c), h = spin(U.at[e.b]) + e.b * TAU / 3, x0 = xx + Math.cos(h) * RT, y0 = -138 + Math.sin(h) * RT * 0.82; F.add(13, (G, t, k) => { const u = ez.out3(cl(k * 2.2)), a = 1 - k; comet(G, lerp(x0, xx, u), lerp(y0, -118, u), Math.atan2(-118 - y0, xx - x0), 200 * a + 30, 74, P, a); }); F.hit(xx, -118, Math.atan2(-118 - y0, xx - x0), 1.2 + e.b * 0.2, P, P); F.ring(xx, -118, 20, 150 + e.b * 30, WH, 16, 15); sc.shake(6 + e.b * 2); sc.punch(0.024, xx, -118, Math.cos(h) * -10, 4); break; }
       case 10: { const xx = X(e.c); sc.shake(17); sc.flash(WH, 0.5, 0.05); sc.dimKick(0.4, shade(P.d, 0.4)); F.slam(xx, 1.9, P, dust); F.shock(xx, -118); for (let q = 0; q < 3; q++) { F.ring(xx, -118, 16, 230 + q * 70, q === 1 ? WH : P.m, 20 + q * 5, 26 - q * 6); const h = q * TAU / 3 - Math.PI / 2; F.star(xx + Math.cos(h) * 70, -118 + Math.sin(h) * 60, 74, [GOLD, 0x6fc3e8, 0xe8784a][q], { n: 8, life: 20 }); } F.rays(xx, -118, 40, 330, 18, WH, 20, 14); sc.punch(0.06, xx, -118, 0, 8); break; }
+      case 12: F.ring(x, y, 14, e.b ? 96 : 70, GOLD, 14, 12); F.star(x, y, 40, P.l, { n: 4, life: 12 }); F.rays(x, y, 14, 80, 7, WH, 12, 6); if (e.b) F.num(x, y - 60, 'g = 0', m('#ffffff', '#3f4e0c'), 28, { rot: 0, vx: 0, life: 30, tag: 'g' + e.p }); break;
       case 11: F.ring(X(e.c), Math.min(-8, Y(e.d)), 12, 74, P.l, 12, 9); if (e.d <= 0) F.smoke(X(e.c), 5, dust, 0.8); break;
       default: break;
     } return true;
