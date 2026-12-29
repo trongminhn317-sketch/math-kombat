@@ -271,7 +271,7 @@ function hitCore(g, ai, vi, h) {
     if (v.rev > 0) { v.rev = 0; ev(g, EV.MARK, vi, 5, 0); } else if (v.revImm === 0) { v.rev = CH[1].s1.rev; v.revImm = CH[1].s1.rev + CH[1].s1.imm; ev(g, EV.MARK, vi, 5, 1); }
   }
 
-  if (v.ch === 6 && v.suit > 0) { h.dz = 0; if (a.ch === 6) h.hold = 0; }   // đeo kính râm thì không choáng, không lóa
+  if (v.ch === 6 && v.suit > 0 && a.ch === 6 && (h.dz || h.src === 'd3')) { h.dz = 0; h.hold = 0; h.hs = Math.min(h.hs, 16); }   // đeo kính râm thì không lóa trước đèn của Duck Sin bên kia; choáng của người khác vẫn dính
   if (h.cont && h.hold === 1 && st !== S.HOLD) { ev(g, EV.HIT, vi, h.x, h.y, dmg, h.cls + 4); return 1; }
   interrupt(g, vi, v);
   v.stop = h.stop; if (h.mel) a.stop = h.astop > 0 ? h.astop : h.stop;
@@ -916,6 +916,8 @@ const SPEC = [
     },
   },
 ];
+// tốc độ đi: Duck Sin mặc vest thì nặng nề hơn
+function spdOf(p, d) { return p.ch === 6 && p.suit > 0 ? d.s1.spd : d.spd; }
 // Duck Sin dùng xong chiêu mạnh: đánh đau hơn một lúc, thủ yếu lâu hơn một chút
 function glass(g, i, p) { p.hang = CH[6].glass.hang; p.vo = CH[6].glass.vo; ev(g, EV.DUK, i, 22); }
 // vật đang bay có thể bị xóa giữa đường
@@ -952,14 +954,14 @@ function updateFighter(g, i) {
       if (p.in & B.U) { p.st = S.PREJ; p.sf = 0; p.cdir = mx; p.vx = 0; return; }
       if (mx === 0) { if (p.st !== S.IDLE) { p.st = S.IDLE; p.sf = 0; } p.vx = 0; } else {
         if (p.st !== S.WALK) { p.st = S.WALK; p.sf = 0; }
-        p.vx = mx === p.face ? mx * d.spd * 20 : mx * Math.floor(d.spd * 20 * UNI.back / 100); p.x += p.vx;
+        p.vx = mx === p.face ? mx * spdOf(p, d) * 20 : mx * Math.floor(spdOf(p, d) * 20 * UNI.back / 100); p.x += p.vx;
       }
       return;
     }
     case S.PREJ:
       if (p.sf >= 4) {
         p.st = S.AIR; p.sf = 0; p.vy = JUMP_V; p.y = 1; p.airUsed = 0; p.adash = 0; p.hov = 0;
-        p.vx = p.cdir * Math.floor(d.spd * 20 * (p.cdir === p.face ? 108 : 92) / 100); ev(g, EV.JUMP, i, p.x);
+        p.vx = p.cdir * Math.floor(spdOf(p, d) * 20 * (p.cdir === p.face ? 108 : 92) / 100); ev(g, EV.JUMP, i, p.x);
       }
       return;
     case S.AIR:
