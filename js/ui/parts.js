@@ -29,7 +29,7 @@ export class Stand {
     const g = this.g; g.m(0, 6, 0, 1, 0.16); c.beginPath(); c.arc(0, 0, 82, 0, 7); c.fillStyle = 'rgba(18,20,28,.24)'; c.fill(); if (this.o.idle && (this.next -= dt) < 0) { this.next = 4 + Math.random() * 4; this.f.play(IDLE[this.ch][hid(this.ch) && !this.o.lo ? 0 : Math.floor(Math.random() * 3)]); } this.f.update(dt * 60); this.f.draw(g, f * -8, 0, f, 1.06); if (dk) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 1; c.fillStyle = '#171922'; c.fillRect(0, 0, this.cv.width, this.cv.height); c.globalCompositeOperation = 'source-over'; }
   }
 }
-const IDLE = [[['W', 'W2', 'E'], ['D'], ['S2W']], [['W', 'E'], ['D'], ['S1W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S3W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S1W']], [['W', 'E'], ['S2W'], ['S3W'], ['S1W']]];
+const IDLE = [[['W', 'W2', 'E'], ['D'], ['S2W']], [['W', 'E'], ['D'], ['S1W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S3W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S1W']], [['W', 'E'], ['S2W'], ['S3W'], ['S1W']], [['W', 'W2', 'E'], ['D'], ['S1W']]];
 // cả nhóm trên một bức: vẽ hết các hình phía sau trước rồi mới tới người, để không ai che mặt ai
 export class Cast {
   constructor(app, order) { this.app = app; this.cv = h('canvas.castc'); this.g = new C2(this.cv.getContext('2d')); this.t = 0; this.next = 1.6; this.F = order.map((c, i) => ({ c, f: new Figure(c, 0, app.isTouch ? 1.5 : 2), face: i < order.length / 2 ? 1 : -1, t: -0.25 - i * 0.12, hop: 0 })); }
@@ -40,7 +40,7 @@ export class Cast {
     this.F.forEach((q, i) => { q.t += dt; q.hop = Math.max(0, q.hop - dt * 2.4); const k = at(i); if (k > 0) shape(g, q.c, PAL[q.c], this.t + i * 2, 0.92 + 0.06 * Math.sin(q.hop * 9) * q.hop); }); this.F.forEach((q, i) => { const k = at(i); g.m(0, 4, 0, 1, 0.15); c.beginPath(); c.arc(0, 0, 70, 0, 7); c.fillStyle = 'rgba(18,20,28,.22)'; c.fill(); q.f.update(dt * 60); if (k > 0) q.f.draw(g, q.face * -8, 0, q.face, 1.02); });
   }
 }
-const SHOW = [[['W', 'W2', 'E'], ['S1E'], ['S2W'], ['WIN']], [['W', 'E'], ['S1W'], ['S2W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S3W'], ['S1W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S1W'], ['D'], ['WIN']], [['S2W'], ['S1W'], ['S3W'], ['WIN']]];
+const SHOW = [[['W', 'W2', 'E'], ['S1E'], ['S2W'], ['WIN']], [['W', 'E'], ['S1W'], ['S2W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S3W'], ['S1W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S1W'], ['D'], ['WIN']], [['S2W'], ['S1W'], ['S3W'], ['WIN']], [['W', 'W2', 'E'], ['S1W'], ['S2W'], ['WIN']]];
 // hình gốc của từng người (tam giác vuông, đường tròn, 17 cạnh, dải hẹp dần, ngăn kéo, trang sách chừa lề)
 function shape(g, ch, P, t, k) {
   if (k <= 0) return; const m = hx(P.m), l = hx(P.l), sh = COL(0x12141c, 0.16), y0 = -128, W = COL(0xffffff), L = COL(tint(l, 0.2)), M = COL(m); const pl = (p, c, dx = 0, dy = 0) => g.poly(p.map((v, i) => (i & 1 ? (v - y0) * k + y0 + dy : v * k + dx)), c), s = Math.sin(t * 0.7) * 0.02;

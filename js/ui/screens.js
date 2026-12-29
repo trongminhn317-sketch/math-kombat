@@ -20,7 +20,7 @@ const top = (app, title, ...ex) => h('header.top', null, btn('‹', () => app.ba
 
 // ---------- trang đầu ----------
 export function title(app) {
-  const order = [0, 3, 1, 2, 4, 5], cast = new Cast(app, order), row = h('div.cast', null, cast.cv, order.map((c, i) => h('button.who', { type: 'button', 'aria-label': INFO[c].name, 'data-snd': 'pick', style: vars(c), on: { click: () => cast.play(i) } }, h('span', null, INFO[c].name))));
+  const order = [0, 3, 1, 2, 4, 5, 7], cast = new Cast(app, order), row = h('div.cast', null, cast.cv, order.map((c, i) => h('button.who', { type: 'button', 'aria-label': INFO[c].name, 'data-snd': 'pick', style: vars(c), on: { click: () => cast.play(i) } }, h('span', null, INFO[c].name))));
   const L = (w, k) => h('span.lw', null, ...[...w].map((c, i) => h('span.ch', { 'data-t': c, style: { '--c': PAL[(i + k) % NCH].m, '--r': [-5, 3, -2, 4, -3, 5][(i * 2 + k) % 6] + 'deg', '--i': i + k * 4 } }, c)));
   const two = !app.isTouch || app.input.pads().length > 1; const it = (t, sub, fn, cls = '') => h('button.btn.item', { type: 'button', cls, on: { click: fn } }, h('b', null, t), h('small', null, sub));
   const menu = h('nav.menu', null, it('Đấu với máy', 'Ba mức, chọn người và sàn', () => app.go('pick', { mode: 'ai' }), 'c0 def'), it('Chơi với bạn bè', 'Tạo phòng, gửi đường dẫn là vào', () => app.go('online'), 'c1'), two ? it('Hai người một máy', 'Chung bàn phím hoặc tay cầm', () => app.go('pick', { mode: 'two' }), 'c2') : null, it('Vượt ải', `Hạ lần lượt ${chu(roster().length + 1)} đối thủ`, () => app.go('arcade'), 'c3'), it('Luyện tập', 'Học từng chiêu, từng combo của mỗi người', () => app.go('learn'), 'c4'), it('Sổ định lý', 'Mỗi chiêu là một định lý, xem thử được', () => app.go('book', { ch: 0 }), 'c5'));

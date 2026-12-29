@@ -33,7 +33,7 @@ export function tryDemo(L, c, foe, stage, seed) {
 }
 
 // ---------- đối thủ tập ----------
-const MEL = [[M.S1], [M.U], [], [M.S1, M.U], [], [M.S3]];   // chiêu đánh bằng thân người, không có vật bay ra
+const MEL = [[M.S1], [M.U], [], [M.S1, M.U], [], [M.S3], [], [M.S1]];   // chiêu đánh bằng thân người, không có vật bay ra
 // Người luôn chặn: chỉ giữ hướng lùi khi đòn sắp chạm, để đứng lại đỡ chứ không lùi dần ra ngoài tầm
 export function guard(g, i) {
   const p = g.p[i], o = g.p[1 - i], bk = o.x > p.x ? B.L : B.R, gap = (Math.abs(o.x - p.x) - 2 * HB) / CELL; if (p.st === S.BSTUN || p.st === S.HSTUN) return bk;

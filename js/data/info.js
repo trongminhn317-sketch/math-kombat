@@ -114,7 +114,7 @@ export const INFO = [
   {
     name: 'Lagrange', epi: 'Kim tự tháp của toán học', years: '1736 đến 1813', style: 'Vạch ranh giới, ép góc', shape: 'Cây gậy đầu tròn',
     how: 'Vạch đường ràng buộc quanh đối thủ rồi đánh tới: họ lùi ra chạm vạch thì bị kéo ngược lại, đúng tầm tay ông.',
-    bars: { 'Tốc độ': 3, 'Sức đánh': 3, 'Tầm xa': 4, 'Chịu đòn': 3, 'Dễ dùng': 4 },
+    bars: { 'Tốc độ': 3, 'Sức đánh': 3, 'Tầm xa': 4, 'Chịu đòn': 3, 'Dễ dùng': 3 },
     W: 'Thúc đầu gậy', E: 'Quét gậy dài', D: 'Hất gậy lên trời', dash: 'Bước lướt 4,4 ô', air: 'Bổ gậy xuống',
     pas: { n: 'Bốn bình phương', fk: 'lag0', t: () => `Mỗi đòn trúng lấp một ô vuông. Đủ bốn ô thì đòn thứ tư cộng thêm ${L.four[0]}, những lần sau trong hiệp cộng ${L.four.slice(1).join(', ')}.`,
       th: 'Số tự nhiên nào cũng viết được thành tổng của bốn bình phương (Lagrange, 1770).', w: `${L.four.join(', ')} đều là những số mà ba bình phương không đủ, bắt buộc phải có cả bốn. Ví dụ 23 = 9 + 9 + 4 + 1.`, x: 'Bốn là đủ cho mọi số, nên thanh đếm của ông chỉ có đúng bốn ô.' },

@@ -34,6 +34,11 @@ const DRAW = [
     const R = 90, X = -150, k0 = seg(t, 0, 0.9); if (k0 > 0) g.arc(X, 0, R, 4, 0, -TAU * k0, c); const k1 = seg(t, 0.5, 0.8); if (k1 > 0) { g.line(-260, 0, -260 + 540 * k1, 0, 1.6, l); g.line(X, 130, X, 130 - 260 * k1, 1.6, l); }
     const T = Math.max(0, t - 1.3) * 1.5, a = Math.min(T, TAU * 1.05), y = -Math.sin(T) * R; if (T > 0) { const p = []; for (let i = 0; i <= 60; i++) { const q = a * i / 60; p.push(-30 + q * 46, -Math.sin(T > a ? q + T - a : q) * R); } g.path(p, 5, c); const x = X + Math.cos(T) * R; g.line(X, 0, x, y, 3, c); g.line(x, y, -30 + a * 46, y, 1.6, l, 0, 0, 10); g.circle(x, y, 7, c); g.circle(-30 + a * 46, y, 7, c); }
   },
+  (g, t, c, l) => { // ba thiên thể của Lagrange: tam giác đều vừa quay vừa lớn lên quanh khối tâm
+    const R = 170, k0 = seg(t, 0, 1); if (k0 > 0) g.arc(0, 0, R, 1.6, -Math.PI / 2, TAU * k0, l); const w = Math.max(0, t - 2.4) * 0.55, r = R * (1 - 0.22 * Math.sin(Math.max(0, t - 2.4) * 0.9)), p = [0, 1, 2].map((i) => [Math.cos(-Math.PI / 2 + i * TAU / 3 + w) * r, Math.sin(-Math.PI / 2 + i * TAU / 3 + w) * r]);
+    p.forEach((q, i) => { const n = p[(i + 1) % 3], k = seg(t, 0.8 + i * 0.35, 0.5); if (k > 0) g.line(q[0], q[1], q[0] + (n[0] - q[0]) * k, q[1] + (n[1] - q[1]) * k, 4, c); const e = seg(t, 1.8, 0.5); if (e > 0) g.line(q[0], q[1], q[0] * (1 - e), q[1] * (1 - e), 1.6, l, 0, 0, 12); });
+    p.forEach((q, i) => { const k = seg(t, 0.6 + i * 0.35, 0.35); if (k > 0) { g.circle(q[0], q[1], (24 - i * 5) * k, 0xffffffff); g.circle(q[0], q[1], (20 - i * 5) * k, c); } }); const e = seg(t, 2.2, 0.3); if (e > 0) g.circle(0, 0, 5 * e, c);
+  },
 ];
 export class Sketch {
   constructor(cv) { this.cv = cv; this.g = new C2(cv.getContext('2d')); this.t = 0; this.i = Math.floor(Math.random() * DRAW.length); this.at = [0.34, 0.42, 1]; this.a = 0.5; this.only = -1; }
