@@ -24,7 +24,7 @@ export class Sfx {
     const s = this.s; switch (k) {
       case 'move': if (this.ok('m', 0.035)) { s.drum('wood', { g: 0.22, rate: R(1.25, 1.4) }); } break;
       case 'ok': s.drum('tek', { g: 0.3, rate: 0.9 }); this.paper(0.26, 0.12); this.harp(392, 0.22); this.harp(587.3, 0.2, 0, { t: s.c.currentTime + 0.05 }); break;
-      case 'pick': s.drum('dum', { g: 0.5, rate: 1.3 }); this.paper(0.4, 0.16); this.arp('lyre', [293.7, 440, 587.3], 0.045, 0.26); break;
+      case 'pick': if (this.ok('pk', 0.06)) { const t = s.c.currentTime; s.tone({ t, f: 392, g: 0.15, a: 0.012, d: 0.16 }); s.tone({ t: t + 0.055, f: 523.3, g: 0.12, a: 0.014, d: 0.24 }); } break;   // vuốt là nghe liên tục nên phải thật êm
       case 'back': this.paper(0.3, 0.14, 0, 1500); s.drum('wood', { g: 0.2, rate: 0.7 }); break;
       case 'page': this.whoosh(500, 2600, 0.26, 0.24); this.paper(0.34, 0.3, 0, 3200); break;
       case 'stamp': s.drum('dum', { g: 0.8 }); this.slap(700, 0.09, 0.4); this.paper(0.3, 0.12); break;
