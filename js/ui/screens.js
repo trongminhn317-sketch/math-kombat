@@ -2,7 +2,7 @@
 import { IOS } from '../audio/sound.js';
 import { h, btn, clamp } from './dom.js';
 import { vuot } from './vuot.js';
-import { Stand, Cast, bars, seg, toggle, slider, face, fm, moveIcon, moveCard, thCard, vars, keycap, FMK, NCH, list as roster, mam, ALL, SEC, hid, HV, nameOf, look, PICK, anyC, anyS, chu, Chu } from './parts.js';
+import { DUCK, Stand, Cast, bars, seg, toggle, slider, face, fm, moveIcon, moveCard, thCard, vars, keycap, FMK, NCH, list as roster, mam, ALL, SEC, hid, HV, nameOf, look, PICK, anyC, anyS, chu, Chu } from './parts.js';
 import { INFO, STAGE_INFO } from '../data/info.js';
 import { PAL } from '../gfx/c2d.js';
 import { ACT, DEF_KEYS, keyName } from '../game/input.js';
@@ -21,7 +21,7 @@ const top = (app, title, ...ex) => h('header.top', null, btn('‹', () => app.ba
 
 // ---------- trang đầu ----------
 export function title(app) {
-  const order = [0, 3, 1, 2, 4, 5], cast = new Cast(app, order), row = h('div.cast', null, cast.cv, order.map((c, i) => h('button.who', { type: 'button', 'aria-label': INFO[c].name, 'data-snd': 'pick', style: vars(c), on: { click: () => cast.play(i) } }, h('span', null, INFO[c].name))));
+  const order = [0, 3, 1, 2, 4, 5, 7], cast = new Cast(app, order), row = h('div.cast', null, cast.cv, order.map((c, i) => h('button.who', { type: 'button', 'aria-label': INFO[c].name, 'data-snd': 'pick', style: vars(c), on: { click: () => cast.play(i) } }, h('span', null, INFO[c].name))));
   const L = (w, k) => h('span.lw', null, ...[...w].map((c, i) => h('span.ch', { 'data-t': c, style: { '--c': PAL[(i + k) % NCH].m, '--r': [-5, 3, -2, 4, -3, 5][(i * 2 + k) % 6] + 'deg', '--i': i + k * 4 } }, c)));
   const two = !app.isTouch || app.input.pads().length > 1; const it = (t, sub, fn, cls = '') => h('button.btn.item', { type: 'button', cls, on: { click: fn } }, h('b', null, t), h('small', null, sub));
   const menu = h('nav.menu', null, it('Đấu với máy', 'Ba mức, chọn người và sàn', () => app.go('pick', { mode: 'ai' }), 'c0 def'), it('Chơi với bạn bè', 'Tạo phòng, gửi đường dẫn là vào', () => app.go('online'), 'c1'), two ? it('Hai người một máy', 'Chung bàn phím hoặc tay cầm', () => app.go('pick', { mode: 'two' }), 'c2') : null, it('Vượt ải', `Hạ lần lượt ${chu(roster().length + 1)} đối thủ`, () => app.go('arcade'), 'c3'), it('Luyện tập', 'Học từng chiêu, từng combo của mỗi người', () => app.go('learn'), 'c4'), it('Sổ định lý', 'Mỗi chiêu là một định lý, xem thử được', () => app.go('book', { ch: 0 }), 'c5'));
@@ -34,12 +34,12 @@ export function nogl(app) { return { el: h('section', null, h('div.paper.ask', n
 export function pick(app, q) {
   const mode = q.mode, set = app.set, two = mode === 'two', solo = mode === 'arcade', sel = q.sel || (solo ? [set.last[0], -1] : mode === 'train' ? [set.last[0], set.last[1]] : two ? [0, 1] : [set.last[0], -2]); let turn = q.turn || 0, shown = Math.max(0, sel[0]); const lock = [0, 0], cur = [Math.max(0, sel[0]), Math.max(0, sel[1])];
   const A = new Stand(app, { face: 1, idle: 1 }), D = new Stand(app, { face: -1, idle: 1 }); const names = [two ? 'Người 1' : 'Bạn', two ? 'Người 2' : mode === 'train' ? 'Người tập cùng' : 'Máy']; const side = (i, s) => { const e = h('div.side', { cls: i ? 'r' : 'l' }, h('button.slot', { type: 'button', 'data-snd': 'tick', on: { click: () => { turn = i; paint(); } } }, h('em', null, names[i]), s.cv, h('div.nm', null, h('b'), h('small')))); return e; };
-  const L = side(0, A), Rr = solo ? h('div.side.r.info') : side(1, D), detail = h('div.detail'); const nx = NCH, O = [...roster(), nx, nx - 1], cards = ALL.map((c) => h(c === NCH - 1 ? 'button.card.bian' : 'button.card', { type: 'button', 'data-mute': 1, style: hid(c) ? HV : vars(c), 'aria-label': hid(c) ? 'Nhân vật bí ẩn' : INFO[c].name, on: { click: () => choose(c), focus: () => { shown = c; info(); } } }, look(c, 96), h('b', null, nameOf(c)), h('i.mk')));
+  const L = side(0, A), Rr = solo ? h('div.side.r.info') : side(1, D), detail = h('div.detail'); const nx = NCH, O = [...roster(), nx, DUCK], cards = ALL.map((c) => h(c === DUCK ? 'button.card.bian' : 'button.card', { type: 'button', 'data-mute': 1, style: hid(c) ? HV : vars(c), 'aria-label': hid(c) ? 'Nhân vật bí ẩn' : INFO[c].name, on: { click: () => choose(c), focus: () => { shown = c; info(); } } }, look(c, 96), h('b', null, nameOf(c)), h('i.mk')));
   const rnd = h('button.card.q', { type: 'button', 'data-mute': 1, on: { click: () => choose(-2) } }, h('span.qq', null, '?'), h('b', null, 'Ngẫu nhiên'), h('i.mk'));
-  const lane = [...roster(), -2], band = vuot(app, [...cards.slice(0, -1), rnd], { pick: (j) => choose(lane[j], turn, 1) });
+  const lane = [...roster(), -2], band = vuot(app, [...cards.filter((_, i) => i !== DUCK), rnd], { pick: (j) => choose(lane[j], turn, 1) });
   const lv = mode === 'ai' ? h('div.lab', null, h('span', null, 'Máy đấu'), seg([[0, 'Dễ'], [1, 'Vừa'], [2, 'Khó']], set.level, (v) => { set.level = v; app.save(); })) : null; const next = btn(mode === 'train' ? 'Vào tập ›' : solo ? 'Bắt đầu ›' : 'Chọn sàn ›', () => done(), 'main def');
   const TT = { ai: 'Đấu với máy', two: 'Hai người', train: 'Tập tự do', arcade: 'Vượt ải' }[mode]; const k = set.keys; const hint = two ? h('p.hint', null, 'Người 1: ', h('kbd', null, keyName(k.p1.L)), ' ', h('kbd', null, keyName(k.p1.R)), ' chọn, ', h('kbd', null, keyName(k.p1.W)), ' chốt.  Người 2: ', h('kbd', null, keyName(k.p2.L)), ' ', h('kbd', null, keyName(k.p2.R)), ' chọn, ', h('kbd', null, keyName(k.p2.W)), ' chốt.') : null;
-  const el = h('section', null, top(app, TT, hint, lv, btn('Bảng chiêu', () => hid(shown) && !SEC.open ? app.toast('Vào trận với nhân vật này rồi mới xem được chiêu.') : app.modal(h('div.paper.sheet', null, moves(app, shown)), { dismiss: 1, cls: 'big' })), next), h('div.pk', null, L, h('div.mid', null, h('div.mams', null, band.el, mam(cards[nx - 1])), detail), Rr));
+  const el = h('section', null, top(app, TT, hint, lv, btn('Bảng chiêu', () => hid(shown) && !SEC.open ? app.toast('Vào trận với nhân vật này rồi mới xem được chiêu.') : app.modal(h('div.paper.sheet', null, moves(app, shown)), { dismiss: 1, cls: 'big' })), next), h('div.pk', null, L, h('div.mid', null, h('div.mams', null, band.el, mam(cards[DUCK])), detail), Rr));
   function choose(c, i = turn, sw = 0) { const real = c; if (solo) { sel[0] = c === -2 ? anyC() : c; } else { sel[i] = real; cur[i] = c < 0 ? nx : c; if (two && !sw) { if (i === turn) turn = i ? 0 : 1; lock[i] = 1; } } app.snd.ui('pick'); const s = i ? D : A, v = sel[i]; if (v >= 0) { shown = v; } paint(i); if (v >= 0) s.set(v, alt(i), PICK[v].slice(0, 2)); }   // vuốt hay chạm đều đổi bên đang sáng viền, muốn đổi bên kia thì chạm vào ô bên đó
   const alt = (i) => (i === 1 && sel[0] === sel[1] ? 1 : 0);
   function paint() {

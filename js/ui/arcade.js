@@ -1,7 +1,7 @@
 // Vượt ải: gặp hết những người còn lại, rồi bản sao của mình, rồi một ẩn số; máy khôn dần. Trước mỗi trận có một mẹo toán học về đối thủ sắp gặp.
 import { record } from './rank.js';
 import { h, btn } from './dom.js';
-import { Stand, face, fm, vars, NCH, list as roster, anyC, reveal, mam, hid, look, nameOf, chu, Chu } from './parts.js';
+import { Stand, face, fm, vars, NCH, DUCK, list as roster, anyC, reveal, mam, hid, look, nameOf, chu, Chu } from './parts.js';
 import { INFO, STAGE_INFO } from '../data/info.js';
 import { summary } from './screens.js';
 
@@ -14,6 +14,7 @@ const TIP = [
   'Mìn của Dirichlet nằm ở các ô nguyên tố dạng 4n + 1 hoặc 4n + 3. Đừng chỉ biết chặn: lần thứ tư chắc chắn xuyên qua.',
   'Bút của Fermat bay đi rồi bay về. Lượt về tới từ sau lưng, nên phải giữ hướng ngược lại mới chặn được. Lỡ dính trang sách thì tránh để trúng thêm đòn.',
   'Duck Sin hét thì đứng xa ra hoặc chặn, tiếng hét hết hơi là hở. Thấy điện thoại giơ lên thì chặn ngay, thấy còi xe thì nhảy.',
+  'Lagrange vạch vòng quanh người bạn thì đừng chạy ra: cứ chặn khi chạm vạch, hoặc lướt lùi cho kịp. Quả cầu của ông bay tới chỗ bạn vừa đứng, nên bước đi một chút là hụt.',
 ];
 let N = NCH + 1;   // số trận của một lượt, chưa mở nhân vật bí ẩn thì ít hơn một
 const count = () => { N = roster().length + 1; };
@@ -23,7 +24,7 @@ const mix = (o) => { for (let i = o.length - 1; i > 0; i--) { const j = Math.flo
 export function newRun(ch) { const foes = [...mix(roster().filter((i) => i !== ch)), ch, anyC()], st = []; N = foes.length; while (st.length < N) st.push(...mix(STAGE_INFO.map((_, i) => i))); return { ch, foes, at: 0, lose: 0, t: 0, st: st.slice(0, N) }; }
 export function arcade(app, q) {
   const set = app.set; if (q.run && q.ch !== undefined) { reveal(app, [q.ch]); app.run = newRun(q.ch); q.run = 0; } const R = app.run; if (R) N = R.foes.length; else count();
-  if (!R) { const done = roster().filter((i) => set.arc[i]).length, one = (i) => h('div', { style: vars(i), cls: set.arc[i] ? 'ok' : '' }, hid(i) ? look(i, 60) : face(i, 60, set.arc[i] ? 3 : 0), h('b', null, nameOf(i)), h('small', null, set.arc[i] ? `Đã xong, thua ${set.arc[i].l} trận` : 'Chưa xong')); const el = h('section', null, h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, 'Vượt ải')), h('div.arc0', null, h('div.paper', null, h('h3', null, `${Chu(N)} bài toán, một lời giải`), h('p', null, `Hạ ${chu(N - 2)} người còn lại, rồi chính bản sao của mình, rồi một ẩn số. Máy khôn dần: hai trận đầu dễ, hai trận cuối khó. Thua thì đấu lại, nhưng bằng khen sẽ ghi số lần thua.`), h('div.arcf', null, roster().map(one), mam(one(NCH - 1))), h('p.y', null, done >= N - 1 ? `Bạn đã xong cả ${chu(N - 1)} người. Chứng minh hoàn tất.` : `Đã xong ${done}/${N - 1} người.`), btn('Chọn người', () => app.go('pick', { mode: 'arcade' }), 'main def big'))));
+  if (!R) { const done = roster().filter((i) => set.arc[i]).length, one = (i) => h('div', { style: vars(i), cls: set.arc[i] ? 'ok' : '' }, hid(i) ? look(i, 60) : face(i, 60, set.arc[i] ? 3 : 0), h('b', null, nameOf(i)), h('small', null, set.arc[i] ? `Đã xong, thua ${set.arc[i].l} trận` : 'Chưa xong')); const el = h('section', null, h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, 'Vượt ải')), h('div.arc0', null, h('div.paper', null, h('h3', null, `${Chu(N)} bài toán, một lời giải`), h('p', null, `Hạ ${chu(N - 2)} người còn lại, rồi chính bản sao của mình, rồi một ẩn số. Máy khôn dần: hai trận đầu dễ, hai trận cuối khó. Thua thì đấu lại, nhưng bằng khen sẽ ghi số lần thua.`), h('div.arcf', null, roster().map(one), mam(one(DUCK))), h('p.y', null, done >= N - 1 ? `Bạn đã xong cả ${chu(N - 1)} người. Chứng minh hoàn tất.` : `Đã xong ${done}/${N - 1} người.`), btn('Chọn người', () => app.go('pick', { mode: 'arcade' }), 'main def big'))));
     return { el, a: 0.12, enter: () => el.querySelector('.def').focus({ preventScroll: true }) }; }
   const i = R.at, foe = R.foes[i], S0 = new Stand(app, { face: 1, idle: 1, lo: 1 }), S1 = new Stand(app, { face: -1, idle: 1, lo: 1 }); S0.set(R.ch); S1.set(foe, foe === R.ch ? 1 : 0); const unk = i === N - 1, lvl = levelOf(i);
   const go = () => app.startMatch({ mode: 'arcade', c: [R.ch, foe], stage: R.st[i], live: set.live, wins: 2, level: lvl, you: 0, touchI: 0, ctl: [{ t: 'me', keys: 'solo', pad: 0, touch: 1 }, { t: 'ai', level: lvl, over: extra(i) }], names: ['Bạn', unk ? 'Ẩn số' : i === N - 2 ? 'Bản sao' : `Trận ${i + 1}`], onEnd: (m) => arcadeEnd(app, m) });

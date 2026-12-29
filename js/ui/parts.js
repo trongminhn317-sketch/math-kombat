@@ -8,13 +8,14 @@ import { hx, polyPts, tint, cl, ez } from '../gfx/fx.js';
 import { TOP } from '../gfx/rig.js';
 import { INFO, STAGE_INFO } from '../data/info.js';
 import { FM } from '../data/formulas.js';
-import { CH } from '../core/data.js';
+import { CH, DUCK } from '../core/data.js';
 import { ACT, keyName } from '../game/input.js';
 void ACT;
 
 // Số nhân vật lấy thẳng từ dữ liệu: thêm người mới vào CH và INFO là mọi màn hình tự có thêm người đó
-export const NCH = INFO.length, ALL = INFO.map((_, i) => i), SEC = { open: 0 }, list = () => ALL.slice(0, NCH - 1), full = () => (SEC.open ? ALL : list()), anyC = () => Math.floor(Math.random() * list().length), anyS = () => Math.floor(Math.random() * STAGE_INFO.length);
-export const PICK = [['S1E'], ['S2W'], ['E'], ['W', 'W2', 'E'], ['S1W'], ['S1W'], ['S3W']];   // động tác khi vừa được chọn
+export { DUCK };
+export const NCH = INFO.length, ALL = INFO.map((_, i) => i), SEC = { open: 0 }, list = () => ALL.filter((i) => i !== DUCK), full = () => (SEC.open ? [...list(), DUCK] : list()), anyC = () => Math.floor(Math.random() * list().length), anyS = () => Math.floor(Math.random() * STAGE_INFO.length);
+export const PICK = [['S1E'], ['S2W'], ['E'], ['W', 'W2', 'E'], ['S1W'], ['S1W'], ['S3W'], ['S1W']];   // động tác khi vừa được chọn
 const SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười', 'mười một', 'mười hai']; export const chu = (n) => SO[n] || String(n), Chu = (n) => chu(n)[0].toUpperCase() + chu(n).slice(1);
 
 // ---------- bệ nhân vật: hình gốc bằng giấy phía sau, nhân vật thở và ra đòn thử ----------
@@ -28,7 +29,7 @@ export class Stand {
     const g = this.g; g.m(0, 6, 0, 1, 0.16); c.beginPath(); c.arc(0, 0, 82, 0, 7); c.fillStyle = 'rgba(18,20,28,.24)'; c.fill(); if (this.o.idle && (this.next -= dt) < 0) { this.next = 4 + Math.random() * 4; this.f.play(IDLE[this.ch][hid(this.ch) && !this.o.lo ? 0 : Math.floor(Math.random() * 3)]); } this.f.update(dt * 60); this.f.draw(g, f * -8, 0, f, 1.06); if (dk) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 1; c.fillStyle = '#171922'; c.fillRect(0, 0, this.cv.width, this.cv.height); c.globalCompositeOperation = 'source-over'; }
   }
 }
-const IDLE = [[['W', 'W2', 'E'], ['D'], ['S2W']], [['W', 'E'], ['D'], ['S1W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S3W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S1W']], [['W', 'E'], ['S2W'], ['S3W'], ['S1W']]];
+const IDLE = [[['W', 'W2', 'E'], ['D'], ['S2W']], [['W', 'E'], ['D'], ['S1W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S3W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S1W']], [['W', 'E'], ['S2W'], ['S3W'], ['S1W']], [['W', 'W2', 'E'], ['D'], ['S1W']]];
 // cả nhóm trên một bức: vẽ hết các hình phía sau trước rồi mới tới người, để không ai che mặt ai
 export class Cast {
   constructor(app, order) { this.app = app; this.cv = h('canvas.castc'); this.g = new C2(this.cv.getContext('2d')); this.t = 0; this.next = 1.6; this.F = order.map((c, i) => ({ c, f: new Figure(c, 0, app.isTouch ? 1.5 : 2), face: i < order.length / 2 ? 1 : -1, t: -0.25 - i * 0.12, hop: 0 })); }
@@ -39,7 +40,7 @@ export class Cast {
     this.F.forEach((q, i) => { q.t += dt; q.hop = Math.max(0, q.hop - dt * 2.4); const k = at(i); if (k > 0) shape(g, q.c, PAL[q.c], this.t + i * 2, 0.92 + 0.06 * Math.sin(q.hop * 9) * q.hop); }); this.F.forEach((q, i) => { const k = at(i); g.m(0, 4, 0, 1, 0.15); c.beginPath(); c.arc(0, 0, 70, 0, 7); c.fillStyle = 'rgba(18,20,28,.22)'; c.fill(); q.f.update(dt * 60); if (k > 0) q.f.draw(g, q.face * -8, 0, q.face, 1.02); });
   }
 }
-const SHOW = [[['W', 'W2', 'E'], ['S1E'], ['S2W'], ['WIN']], [['W', 'E'], ['S1W'], ['S2W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S3W'], ['S1W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S1W'], ['D'], ['WIN']], [['S2W'], ['S1W'], ['S3W'], ['WIN']]];
+const SHOW = [[['W', 'W2', 'E'], ['S1E'], ['S2W'], ['WIN']], [['W', 'E'], ['S1W'], ['S2W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S3W'], ['S1W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S1W'], ['D'], ['WIN']], [['S2W'], ['S1W'], ['S3W'], ['WIN']], [['W', 'W2', 'E'], ['S1W'], ['S2W'], ['WIN']]];
 // hình gốc của từng người (tam giác vuông, đường tròn, 17 cạnh, dải hẹp dần, ngăn kéo, trang sách chừa lề)
 function shape(g, ch, P, t, k) {
   if (k <= 0) return; const m = hx(P.m), l = hx(P.l), sh = COL(0x12141c, 0.16), y0 = -128, W = COL(0xffffff), L = COL(tint(l, 0.2)), M = COL(m); const pl = (p, c, dx = 0, dy = 0) => g.poly(p.map((v, i) => (i & 1 ? (v - y0) * k + y0 + dy : v * k + dx)), c), s = Math.sin(t * 0.7) * 0.02;
@@ -51,6 +52,9 @@ function shape(g, ch, P, t, k) {
     const q = [-114, -262, 76, -262, 118, -220, 118, 4, -114, 4]; pl(q, sh, 7, 9); pl([-122, -270, 80, -270, 126, -224, 126, 12, -122, 12], W); pl(q, L); pl([76, -262, 76, -220, 118, -220], COL(tint(m, 0.45))); const X = (v) => v * k, Y = (v) => (v - y0) * k + y0;
     g.line(X(-66), Y(-256), X(-66), Y(-2), 2.5, COL(0xd0483a, 0.55)); for (let i = 0; i < 4; i++) g.line(X(-50), Y(-52 + i * 14), X(i === 3 ? 30 : 100), Y(-52 + i * 14), 3, COL(m, 0.22)); const c = []; for (let i = -10; i <= 10; i++) c.push(X(22 + i * 7.4), Y(-206 + i * i * 1.25)); g.path(c, 4, COL(m, 0.55)); g.line(X(-34), Y(-206), X(78), Y(-206), 2.5, M); g.circle(X(22), Y(-206), 6 + Math.sin(t * 2), M);
   }
+  else if (ch === 7) { // tam giác đều ba thiên thể trên quỹ đạo tròn
+    const Yk = (v) => (v - y0) * k + y0; g.circle(7, y0 + 9, 128 * k, sh); g.circle(0, y0, 130 * k, W); g.circle(0, y0, 124 * k, L); g.circle(0, y0, 98 * k, COL(m, 0.35), 3); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; g.line(Math.cos(a) * 114 * k, y0 + Math.sin(a) * 114 * k, Math.cos(a) * 122 * k, y0 + Math.sin(a) * 122 * k, 2, COL(m, 0.35)); } const a0 = t * 0.35 - 1.5708, q = polyPts(0, y0, 98 * k, 3, a0); g.path(q, 4, COL(m, 0.55), 1, 0, 0, true); for (let i = 0; i < 3; i++) { g.line(0, Yk(y0), q[i * 2], q[i * 2 + 1], 1.6, COL(m, 0.3)); g.circle(q[i * 2], q[i * 2 + 1], 15 * k, W); g.circle(q[i * 2], q[i * 2 + 1], 12 * k, i ? M : COL(0xd8a63a)); } g.circle(0, y0, 5, M);
+  }
   else if (ch === 6) { // vòng tròn lượng giác và đồ thị sin chạy ra
     g.circle(7, y0 + 9, 128 * k, sh); g.circle(0, y0, 130 * k, W); g.circle(0, y0, 124 * k, COL(tint(hx('#23694F'), 0.05))); for (let i = -2; i <= 2; i++) { const q = Math.sqrt(Math.max(0, 122 * 122 - (i * 48) ** 2)) * k; g.line(i * 48 * k, y0 - q, i * 48 * k, y0 + q, 1.4, COL(0xffffff, 0.16)); g.line(-q, y0 + i * 48 * k, q, y0 + i * 48 * k, 1.4, COL(0xffffff, 0.16)); } const c = []; for (let i = -30; i <= 30; i++) { const x = i * 3.9; c.push(x * k, y0 - Math.sin(i * 0.21 + t * 1.6) * 46 * k); } g.path(c, 7, COL(0xffd23f)); g.circle(118 * k, y0 - Math.sin(6.3 + t * 1.6) * 46 * k, 9, W);
   }
@@ -60,16 +64,16 @@ function shape(g, ch, P, t, k) {
 
 // ---------- hình nhỏ ----------
 export function moveIcon(ch, k, px, alt = 0) { const c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1), P = alt ? ALT[ch] : PAL[ch]; c.width = c.height = Math.round(px * d); c.className = 'mic'; const g = new C2(c.getContext('2d')); g.cam((px * d) / 100, 0, 0); if (k < 3) icon(g, ch, k, 50, 50, 30, 0xffffff); else ULTI(g, ch); c.style.background = P.m; return c; }
-const m6 = hx(PAL[6].d); function ULTI(g, ch) { const W = 0xffffffff, w = 6; if (ch === 0) { g.path([26, 62, 74, 62, 74, 26], w, W, 1, 0, 0, true); g.box(20, 68, 60, 14, W, 0, 5); } else if (ch === 1) { for (let i = 0; i < 3; i++) g.arc(50, 78 - i * 4, 14 + i * 13, 5, Math.PI, Math.PI, W); g.line(14, 80, 86, 80, 6, W); } else if (ch === 2) { [[50, 26], [36, 50], [64, 50], [22, 74], [50, 74], [78, 74]].forEach(([x, y]) => g.circle(x, y, 9, W)); } else if (ch === 3) { g.box(20, 36, 60, 10, W); g.box(20, 56, 60, 10, W); } else if (ch === 6) { g.oval(44, 64, 27, 17, 0, W); g.circle(62, 38, 16, W); g.poly([74, 32, 94, 38, 74, 45], W); g.line(52, 35, 76, 35, 7, COL(m6)); } else if (ch === 5) { g.path([24, 18, 76, 18, 76, 82, 24, 82], 5, W, 1, 0, 0, true); g.line(38, 18, 38, 82, 4, W); for (let i = 0; i < 4; i++) g.line(46, 32 + i * 11, i === 3 ? 56 : 68, 32 + i * 11, 4, W); g.line(31, 30, 31, 60, 4, W); } else { g.path([26, 66, 32, 34, 50, 22, 68, 34, 74, 66], w, W, 1, 0, 0, true); g.circle(50, 78, 7, W); } }
+const m6 = hx(PAL[6].d); function ULTI(g, ch) { const W = 0xffffffff, w = 6; if (ch === 0) { g.path([26, 62, 74, 62, 74, 26], w, W, 1, 0, 0, true); g.box(20, 68, 60, 14, W, 0, 5); } else if (ch === 1) { for (let i = 0; i < 3; i++) g.arc(50, 78 - i * 4, 14 + i * 13, 5, Math.PI, Math.PI, W); g.line(14, 80, 86, 80, 6, W); } else if (ch === 2) { [[50, 26], [36, 50], [64, 50], [22, 74], [50, 74], [78, 74]].forEach(([x, y]) => g.circle(x, y, 9, W)); } else if (ch === 3) { g.box(20, 36, 60, 10, W); g.box(20, 56, 60, 10, W); } else if (ch === 7) { g.circle(50, 55, 31, W, 4); g.path([50, 24, 76.8, 70.5, 23.2, 70.5], 5, W, 1, 0, 0, true); for (const [x, y] of [[50, 24], [76.8, 70.5], [23.2, 70.5]]) g.circle(x, y, 11, W); } else if (ch === 6) { g.oval(44, 64, 27, 17, 0, W); g.circle(62, 38, 16, W); g.poly([74, 32, 94, 38, 74, 45], W); g.line(52, 35, 76, 35, 7, COL(m6)); } else if (ch === 5) { g.path([24, 18, 76, 18, 76, 82, 24, 82], 5, W, 1, 0, 0, true); g.line(38, 18, 38, 82, 4, W); for (let i = 0; i < 4; i++) g.line(46, 32 + i * 11, i === 3 ? 56 : 68, 32 + i * 11, 4, W); g.line(31, 30, 31, 60, 4, W); } else { g.path([26, 66, 32, 34, 50, 22, 68, 34, 74, 66], w, W, 1, 0, 0, true); g.circle(50, 78, 7, W); } }
 const PORT = new Map(); export function face(ch, px, ex = 0, alt = 0) { const k = [ch, px, ex, alt].join(); let c = PORT.get(k); if (!c) PORT.set(k, (c = portrait(ch, Math.round(px * Math.min(2, devicePixelRatio || 1)), ex, alt))); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; e.getContext('2d').drawImage(c, 0, 0); e.className = 'face'; return e; }
 // ---------- nhân vật bí ẩn ----------
 // chưa gặp thì ô là bóng đen: chỉ thấy đường viền và cặp kính sáng. Gặp rồi thì vẫn ô tối đó, hiện mặt thật có viền tròn
-export function shade(px) { const e = face(NCH - 1, px); e.classList.add('kin'); const c = e.getContext('2d'), z = e.width / 72; c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#12141c'; c.fillRect(0, 0, e.width, e.height); c.setTransform(z, 0, 0, z, e.width / 2, e.height / 2); c.strokeStyle = '#ffd23f'; c.lineWidth = 2; c.shadowColor = '#ffd23f'; c.shadowBlur = 8 * z; for (const x of [-10.4, 10.4]) { c.beginPath(); c.moveTo(x - 8, -2.4); c.bezierCurveTo(x - 9, 7, x - 5, 10.6, x, 10.6); c.bezierCurveTo(x + 5, 10.6, x + 9, 7, x + 8, -2.4); c.closePath(); c.stroke(); } return e; }
-export const hid = (v) => v === NCH - 1 && !SEC.open, HV = { '--m': '#2b2e38', '--l': '#c9cbd3', '--d': '#12141c' }, nameOf = (v) => (hid(v) ? '???' : INFO[v].name), look = (v, px) => (hid(v) ? shade(px) : face(v, px));
+export function shade(px) { const e = face(DUCK, px); e.classList.add('kin'); const c = e.getContext('2d'), z = e.width / 72; c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#12141c'; c.fillRect(0, 0, e.width, e.height); c.setTransform(z, 0, 0, z, e.width / 2, e.height / 2); c.strokeStyle = '#ffd23f'; c.lineWidth = 2; c.shadowColor = '#ffd23f'; c.shadowBlur = 8 * z; for (const x of [-10.4, 10.4]) { c.beginPath(); c.moveTo(x - 8, -2.4); c.bezierCurveTo(x - 9, 7, x - 5, 10.6, x, 10.6); c.bezierCurveTo(x + 5, 10.6, x + 9, 7, x + 8, -2.4); c.closePath(); c.stroke(); } return e; }
+export const hid = (v) => v === DUCK && !SEC.open, HV = { '--m': '#2b2e38', '--l': '#c9cbd3', '--d': '#12141c' }, nameOf = (v) => (hid(v) ? '???' : INFO[v].name), look = (v, px) => (hid(v) ? shade(px) : face(v, px));
 // vào trận có nhân vật bí ẩn: từ đây xem được bài học và bảng chiêu
-export function reveal(app, c) { if (SEC.open || !c.includes(NCH - 1)) return 0; SEC.open = 1; app.set.duck = 1; app.save(); return 1; }
+export function reveal(app, c) { if (SEC.open || !c.includes(DUCK)) return 0; SEC.open = 1; app.set.duck = 1; app.save(); return 1; }
 // công thức: chiều rộng tự co nếu khung hẹp
-// Duck Sin không ngồi chung hàng với nhà toán học: list() chỉ có sáu người kia, còn người này có ô riêng
+// Duck Sin không ngồi chung hàng với nhà toán học: list() chỉ có các nhà toán học, còn người này có ô riêng và luôn đứng cuối hàng
 export const mam = (...kids) => h('div.mam', null, ...kids);
 export const fm = (k, cls = '') => { const f = FM[k]; if (!f) return h('span'); const s = h('span.fmx', { cls, html: fsvg(k) }), v = s.firstChild; const [, , w, H] = f[0]; v.style.height = 'auto'; v.style.width = ((w + 60) / 1000).toFixed(2) + 'em'; v.style.maxWidth = '100%'; v.style.aspectRatio = `${w + 60} / ${H + 60}`; return s; };
 export const FMK = [['pyt0', 'pyt1', 'pyt2', 'pyt3', 'pytU'], ['eul0', 'eul1', 'eul2', 'eul3', 'eulU'], ['gau0', 'gau1', 'gau2', 'gau3', 'gauU'], ['cau0', 'cau1', 'cau2', 'cau3', 'cauU'], ['dir0', 'dir1', 'dir2', 'dir3', 'dirU'], ['fmt0', 'fmt1', 'fmt2', 'fmt3', 'fmtU'], ['sn0', 'sn1', 'sn2', 'sn3', 'snU']];

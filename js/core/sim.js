@@ -223,6 +223,10 @@ function hitCore(g, ai, vi, h) {
     if (v.nomul > 0) { ev(g, EV.NOMUL, vi); } else {
       if (a.ch === 0 && (v.cbN & 1) && v.cbN >= 3 && v.cbN <= 7) { v.cbBon = (v.cbN * v.cbN + 1) >> 1; ev(g, EV.MARK, ai, 9, v.cbN, v.cbBon); }
       if (a.ch === 2 && v.cbN <= CH[2].bonHits) v.cbBon = CH[2].add * a.chain;
+      if (a.ch === 7 && h.cls < 2) {                          // bốn bình phương: đủ bốn ô thì đòn này được thưởng
+        a.four++; ev(g, EV.LAG, ai, 1, a.four);
+        if (a.four >= 4) { const T = CH[7].four; v.cbBon = T[Math.min(a.fourN, T.length - 1)]; a.four = 0; a.fourN++; ev(g, EV.LAG, ai, 2, a.fourN, v.cbBon); }
+      }
       if (h.note === 0 && h.cls < 2 && v.cbMul === 0 && (v.m32 > 0 || v.m43 > 0)) {   // mỗi combo chỉ được nhân tỉ số một lần
         v.cbMul = 1;
         if (v.m32 > 0 && v.m43 > 0) { v.cbNum = 2; v.cbDen = 1; } else if (v.m32 > 0) { v.cbNum = 3; v.cbDen = 2; } else { v.cbNum = 4; v.cbDen = 3; }
@@ -855,15 +859,73 @@ const SPEC = [
       if (f >= 3 * c.gap + c.r) { toIdle(p); glass(g, i, p); }
     },
   },
+  // ===== LAGRANGE =====
+  {
+    s1(g, i, p, o, d) {                       // giá trị trung bình: tiếp tuyến tại c song song với dây cung ab
+      const c = d.s1;
+      if (p.mvv === 0) {
+        const f = p.mf - c.s;
+        if (p.mph === 0 && p.mf === c.s) ev(g, EV.LAG, i, 3, 0, p.x, p.x + p.face * c.lW);
+        if (f < 1) return;
+        if (p.mph === 0) {
+          if (f <= c.tW) p.x += p.face * slide(p, c.lW, c.tW, f);
+          if (!(p.hph & 1)) { const h = rst(HM[i], c.dc, 1, 'd1', p.aid); h.full = c.dc + c.dt; h.hs = 24; h.bs = 17; h.kv = 90; h.kf = 7; h.stop = 5; h.mel = 1; box(i, p, c.rgW, 600, 4400, 0, 1); }
+          if (f >= c.tW) { p.mph = 1; p.mf = 0; }
+          return;
+        }
+        if (p.mf === c.gap) ev(g, EV.LAG, i, 4, 0, p.x, 0);
+        if (p.mf >= c.gap && p.mf < c.gap + 4 && !(p.hph & 2)) { const h = rst(HM[i], c.dt, 1, 'd1', p.aid); h.full = c.dc + c.dt; h.hs = 23; h.bs = 15; h.kv = 70; h.kf = 7; h.stop = 9; h.mel = 1; box(i, p, c.rgT, 600, 5200, 0, 2); }
+        if (p.mf >= c.gap + 4 + (p.hit === 1 ? c.r : p.hit === 0 ? c.miss : c.blk)) toIdle(p);
+        return;
+      }
+      const f = p.mf - c.sE;
+      if (p.mph === 0) {
+        if (p.mf === c.sE) ev(g, EV.LAG, i, 3, 1, p.x, p.x + p.face * c.lE);
+        if (f < 1) return;
+        p.x += p.face * slide(p, c.lE, c.tE, f); p.y = Math.floor(4 * c.hE * f * (c.tE - f) / (c.tE * c.tE));
+        if (f === c.tE >> 1) ev(g, EV.LAG, i, 4, 1, p.x, p.y);
+        if (f >= (c.tE >> 1) - 1 && p.hit === 0) { const h = rst(HM[i], c.dE, 1, 'd1', p.aid); h.dir = 2; h.hs = 25; h.bs = 16; h.kv = 50; h.kf = 6; h.stop = 9; h.mel = 1; box(i, p, c.rgE, -2600, 3000, 0, 1); }
+        if (f >= c.tE) { p.y = 0; p.vy = 0; p.vx = 0; p.mph = 1; p.mf = 0; ev(g, EV.LAND, i, p.x, 1); }
+      } else if (p.mf >= (p.hit === 1 ? c.r - 3 : p.hit === 0 ? c.miss : c.blk)) toIdle(p);
+    },
+    s2(g, i, p, o, d) {                       // nội suy: đường đi qua đúng những nút đã chốt
+      const c = d.s2, s = p.mvv ? c.sE : c.sW, x0 = p.x + p.face * 1400;
+      if (p.mf === c.lock) {
+        const w = clamp((OX[1 - i] - x0) * p.face, c.min, c.max); p.aux = x0 + p.face * w; p.auy = p.mvv ? 900 : clamp(o.y + 2400, 2400, 2400 + w);
+        ev(g, EV.LAG, i, 5, p.mvv, p.aux, p.auy);
+      }
+      if (p.mf === s) {
+        const n = spawn(g, K.PLN, i, x0, 2900); n.v = p.mvv; n.e = p.face; n.a = x0; n.b = 2900; n.c = p.aux; n.d = p.auy; n.vx = p.face * (p.mvv ? c.vE : c.vW); n.aid = p.aid;
+        ev(g, EV.SPAWN, i, K.PLN, p.mvv, n.c, n.d);
+      }
+      if (p.mf >= s + c.r) toIdle(p);
+    },
+    s3(g, i, p, o, d) {                       // nhân tử: ở chỗ chạm đường ràng buộc, lực song song với pháp tuyến của nó
+      const c = d.s3;
+      if (p.mf === c.lock) p.aux = p.mvv ? p.x : clamp(OX[1 - i], p.x - c.max, p.x + c.max);
+      if (p.mf === c.s) {
+        killOwn(g, i, K.RBC); const n = spawn(g, K.RBC, i, p.aux, 0); n.v = p.mvv; n.a = p.mvv ? c.rE : c.rW; n.aid = p.aid;
+        ev(g, EV.SPAWN, i, K.RBC, p.mvv, n.x, n.a); ev(g, EV.LAG, i, 6, p.mvv, n.x, n.a);
+      }
+      if (p.mf >= c.s + c.r) toIdle(p);
+    },
+    u(g, i, p, o, d) {                        // ba thiên thể ở ba đỉnh tam giác đều, vừa quay vừa thu nhỏ
+      const c = d.u;
+      if (p.mf === c.s) { killOwn(g, i, K.TRJ); const n = spawn(g, K.TRJ, i, clamp(OX[1 - i], HB, SW - HB), 2600); n.aid = p.aid; ev(g, EV.SPAWN, i, K.TRJ, 0, n.x, n.y); }
+      if (p.mf >= c.s + c.r) toIdle(p);
+    },
+  },
 ];
 // tốc độ đi: Duck Sin mặc vest thì nặng nề hơn
 function spdOf(p, d) { return p.ch === 6 && p.suit > 0 ? d.s1.spd : d.spd; }
 // Duck Sin dùng xong chiêu mạnh: đánh đau hơn một lúc, thủ yếu lâu hơn một chút
 function glass(g, i, p) { p.hang = CH[6].glass.hang; p.vo = CH[6].glass.vo; ev(g, EV.DUK, i, 22); }
+// vật đang bay có thể bị xóa giữa đường
+const FLY = (b) => b.k === K.NOTE || b.k === K.RING || b.k === K.DCAST || b.k === K.QUILL || b.k === K.PLN || (b.k === K.POLY && b.b === 0);
 // tiếng hét gặp vật đang bay thì hai sóng ngược pha triệt tiêu nhau
 function hush(g, i, p, rg, top) {
   for (let k = 0; k < NO; k++) {
-    const b = g.o[k]; if (b.ow === i || !(b.k === K.NOTE || b.k === K.RING || b.k === K.DCAST || b.k === K.QUILL || (b.k === K.POLY && b.b === 0))) continue;
+    const b = g.o[k]; if (b.ow === i || !FLY(b)) continue;
     const dx = (b.x - p.x) * p.face; if (dx < -HB || dx > HB + rg || b.y > p.y + top + 600) continue;
     ev(g, EV.DUK, i, 8, b.x, b.y, b.k); if (b.k === K.QUILL) ev(g, EV.FER, 1 - i, 9, b.x, b.y); clearObj(b);
   }
@@ -1340,8 +1402,53 @@ function objTick(g, k) {
       if (b.t >= SV.metTel + 24) clearObj(b);
       return;
     }
+    case K.PLN: {
+      const c = CH[7].s2, ox = b.x, oy = b.y; b.x += b.vx; b.y = polyAt(b, b.x);
+      if (b.v === 1 && b.y < 0) b.y = 0;
+      // đồ thị quét qua đạn của đối thủ thì đạn tắt, đồ thị đi tiếp
+      if (b.d >= 0) for (let k = 0; k < NO; k++) { const q = g.o[k]; if (q.k === 0 || q.ow === i || q.k === K.PLN || !FLY(q) || abs(q.x - b.x) > c.rx + 400 + abs(b.vx) || abs(q.y - b.y) > c.ry + 500) continue; ev(g, EV.LAG, i, 12, 0, q.x, q.y); if (q.k === K.QUILL) ev(g, EV.FER, 1 - i, 9, q.x, q.y); clearObj(q); }
+      if (b.d >= 0 && b.vy === 0 && abs(b.x - v.x) < HB + c.rx + (abs(b.vx) >> 1) && inY(v, Math.min(b.y, oy) - c.ry, Math.max(b.y, oy) + c.ry)) {
+        rst(h, b.v ? c.dE : c.dW, 1, 'd2', b.aid); h.hs = b.v ? c.hsE : c.hsW; h.bs = c.bs; h.kv = b.v ? 40 : 80; h.kf = 7; h.stop = 8; h.proj = 1; h.dir = b.v ? 2 : 0; h.sd = b.e; h.x = b.x; h.y = b.y;
+        if (hitFighter(g, i, vi, h) !== 0) { b.vy = 1; clearObj(b); return; }
+      }
+      if (b.t >= c.life || b.x < -CELL || b.x > SW + CELL || (b.v === 1 && b.y <= 0 && ox !== b.x && (b.x - b.a) * b.e > 0)) { ev(g, EV.LAG, i, 11, b.v, b.x, b.y); clearObj(b); }
+      return;
+    }
+    case K.RBC: {
+      const c = CH[7].s3, L = b.v ? c.lifeE : c.lifeW, D = abs(v.x - b.x);
+      if (b.c === 0 && b.t >= c.arm && b.t < L && inY(v, 0, c.top) && (b.v ? D < b.a + HB : D > b.a && D < b.a + c.out)) {
+        const sg = v.x === b.x ? a.face : v.x > b.x ? 1 : -1;
+        rst(h, b.v ? c.dE : c.dW, 1, 'd3', b.aid); h.hs = c.hs; h.bs = c.bs; h.stop = 9; h.proj = 1; h.kf = 8; h.kv = b.v ? c.push : c.pull; h.sd = b.v ? sg : -sg; h.x = b.x + sg * b.a; h.y = v.y + 2600;
+        const r = hitFighter(g, i, vi, h);
+        if (r !== 0) { b.c = 1; b.t = L; ev(g, EV.LAG, i, 7, b.v, h.x, h.sd); }
+      }
+      // vạch quanh mình còn sáng thì đạn của đối thủ không lọt qua được
+      if (b.v && b.c === 0 && b.t >= c.arm && b.t < L) for (let k = 0; k < NO; k++) { const q = g.o[k]; if (q.k === 0 || q.ow === i || !FLY(q) || abs(q.x - b.x) > b.a + 300 || q.y > c.top) continue; ev(g, EV.LAG, i, 12, 1, q.x, q.y); if (q.k === K.QUILL) ev(g, EV.FER, 1 - i, 9, q.x, q.y); clearObj(q); }
+      if (b.t >= L + 16) clearObj(b);
+      return;
+    }
+    case K.TRJ: {
+      const c = CH[7].u;
+      if (b.t <= c.follow) b.x += clamp(v.x - b.x, -c.v, c.v); if (b.t === c.follow) ev(g, EV.LAG, i, 8, 0, b.x);
+      for (let q = 0; q < 4; q++) if (b.t === (q < 3 ? c.at[q] : c.end)) {
+        ev(g, EV.LAG, i, q < 3 ? 9 : 10, q, b.x);
+        if (abs(v.x - b.x) < HB + c.hit && inY(v, 0, c.top)) {
+          rst(h, q < 3 ? c.d : c.dEnd, 2, 'dU', q < 3 ? b.aid : b.aid2 || (b.aid2 = ++g.aidSeq)); h.hs = q < 2 ? 22 : q < 3 ? 26 : 30; h.bs = q < 3 ? 18 : 20; h.kv = q < 3 ? 0 : 120; h.kf = 8; h.stop = q < 3 ? 5 : 14; h.proj = 1; h.hold = q < 3 ? 1 : 0;
+          h.x = b.x; h.y = v.y + 2700; if (q === 3) { h.lvy = 480; h.lvx = 60; h.fin = 1; }
+          hitFighter(g, i, vi, h);
+        }
+      }
+      if (b.t >= c.end + 24) clearObj(b);
+      return;
+    }
     default: return;
   }
+}
+// Đa thức nội suy Lagrange qua các nút đã chốt, tính tại x. Bậc 1: hai nút. Bậc 2: thêm một nút ở giữa, cao hơn up
+export function polyAt(b, x) {
+  const w = b.c - b.a, u = x - b.a; if (b.v === 0) return Math.floor(b.b + (b.d - b.b) * u / w);
+  const yM = Math.max(b.b, b.d) + CH[7].s2.up;
+  return Math.floor((b.b * (2 * u - w) * (u - w) - 4 * yM * u * (u - w) + b.d * u * (2 * u - w)) / (w * w));
 }
 // đoạn thẳng (x0, y0) - (x1, y1) có đi qua thân người không
 function cross(v, x0, y0, x1, y1) {

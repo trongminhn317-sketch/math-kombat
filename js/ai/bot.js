@@ -23,6 +23,7 @@ export const STYLE = [
   { pref: 4.0, k: 1.4, corner: 5, idle: 0, en: 0.5 },   // Dirichlet: khống chế ô đất, rung chuông không tiếc năng lượng
   { pref: 2.8, k: 1.6, corner: 5, idle: 0, en: 0.6 },   // Fermat: tầm vừa, ném bút rồi lao vào kẹp hai đầu
   { pref: 2.6, k: 1.4, corner: 5, idle: 0, en: 0.6 },   // Duck Sin: hét đẩy ra, nháy đèn rồi gọi xe
+  { pref: 2.6, k: 1.6, corner: 5, idle: 0, en: 0.6 },   // Lagrange: tầm vừa, vạch ràng buộc rồi ép đối thủ chạm vạch
 ];
 // learn: độ tin vào thói quen của đối thủ mà máy đã đếm được.
 // turn: tỉ lệ kịp đổi hướng chặn khi bút của Fermat bay về từ sau lưng.
@@ -114,6 +115,7 @@ export function busy(p) {
   switch (p.mv) {
     case M.W: return nm(d.W); case M.E: return nm(d.E); case M.D: return nm(d.D);
     case M.S1: switch (p.ch) {
+      case 7: return p.mvv === 0 ? (p.mph === 1 && f > d.s1.gap + 4 ? d.s1.gap + 4 + (p.hit === 1 ? d.s1.r : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0) : p.mph === 1 ? (p.hit === 1 ? d.s1.r - 3 : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
       case 6: return p.mvv || f <= d.s1.s ? 0 : d.s1.s + d.s1.r - f;
       case 0: return p.mph === 2 ? (p.hit === 1 ? d.s1.hit : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
       case 1: return f > d.s1.s ? d.s1.s + d.s1.r - f : 0; case 2: return d.s1.s + d.s1.r - f;
@@ -122,7 +124,7 @@ export function busy(p) {
     case M.S2: switch (p.ch) {
       case 6: return p.mvv ? (f > d.s2.s + 3 * d.s2.gE + d.s2.tt ? d.s2.s + 3 * d.s2.gE + d.s2.tt + d.s2.tf + d.s2.rE - f : 0) : p.mph === 2 ? d.s2.r - f : 0;
       case 0: return f > d.s2.s ? d.s2.s + d.s2.r - f : 0; case 1: return f > d.s2.s ? d.s2.s + d.s2.r - f : 0;
-      case 2: return (p.mvv ? d.s2.sE : d.s2.sW) + d.s2.r - f; case 3: return p.mph === 0 && f >= 26 ? 44 - f : 0; case 5: { const s = p.mvv ? d.s2.sE : d.s2.sW; return f > s ? s + d.s2.r - f : 0; } default: return d.s2.s + d.s2.r - f;
+      case 2: return (p.mvv ? d.s2.sE : d.s2.sW) + d.s2.r - f; case 3: return p.mph === 0 && f >= 26 ? 44 - f : 0; case 5: case 7: { const s = p.mvv ? d.s2.sE : d.s2.sW; return f > s ? s + d.s2.r - f : 0; } default: return d.s2.s + d.s2.r - f;
     }
     case M.S3: switch (p.ch) {
       case 6: { const s = p.mvv ? d.s3.sE : d.s3.sW; return f > s ? s + d.s3.a + d.s3.r - f : 0; }
@@ -212,6 +214,7 @@ function value(g, i) {
     const b = g.o[k]; if (b.k === 0) continue; const s = b.ow === i ? 1 : -1, v = g.p[1 - b.ow];
     if (b.k === K.MINE) d += s * (abs(b.x - v.x) < 3 * CELL ? 8 : 3);
     else if (b.k === K.LEM) d += s * (0.85 * (CH[5].u.base + CH[5].u.page * b.a) * 1000 / CH[v.ch].hp);   // lời ghi bên lề: sớm muộn cũng nổ
+    else if (b.k === K.RBC) d += b.c === 0 ? s * 9 : 0;                                                          // vạch ràng buộc còn đó thì đối thủ bị bó chân
     else if (b.k === K.BELL && b.c === 0) { const z = min(3, Math.floor(v.x / (6 * CELL))); d += s * ((b.a >> z) & 1 ? 70 : 22); }
   }
   const T = 260 + 700 * g.time / ROUND_T;             // gần hết giờ thì chênh lệch máu quý hơn
@@ -220,7 +223,7 @@ function value(g, i) {
 function calm(g) {
   for (let i = 0; i < 2; i++) { const s = g.p[i].st; if (s !== S.IDLE && s !== S.WALK && s !== S.DOWN && s !== S.RISE && s !== S.LAND) return false; }
   for (let k = 0; k < NO; k++) {
-    const b = g.o[k]; if (b.k === 0 || b.k === K.MINE || b.k === K.VEC || b.k === K.GIFT || b.k === K.SQC || (b.k === K.LEM && b.t < CH[5].u.years - 40)) continue;
+    const b = g.o[k]; if (b.k === 0 || b.k === K.MINE || b.k === K.RBC || b.k === K.VEC || b.k === K.GIFT || b.k === K.SQC || (b.k === K.LEM && b.t < CH[5].u.years - 40)) continue;
     if (b.k === K.OGH && b.t > 44) continue; if (b.k === K.PIG && b.t > 31) continue; if (b.k === K.COL && b.t > 33) continue;
     if (b.k === K.BELL && b.c === 0 && (b.t - CH[4].u.first + 480) % CH[4].u.beat < 26) continue;
     return false;

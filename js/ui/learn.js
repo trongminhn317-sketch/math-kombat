@@ -1,6 +1,6 @@
 // Học chơi: danh sách bài của từng nhân vật, thẻ bài có mẫu chạy bên cạnh, rồi tập với dải nhắc và nút sáng lên cho tới khi làm được.
 import { h, btn } from './dom.js';
-import { Stand, face, fm, vars, moveIcon, keycap, full, look, nameOf, NCH, PICK } from './parts.js';
+import { Stand, face, fm, vars, moveIcon, keycap, full, look, nameOf, DUCK, PICK } from './parts.js';
 import { INFO } from '../data/info.js';
 import { lessonsOf, GROUPS, FOE, HALL } from '../data/lessons.js';
 import { fresh, play, passed, Foe, Watch, gapOf } from '../game/lesson.js';
@@ -28,7 +28,7 @@ function keyEl(app, c, k, sw) { const q = k.split('+'); return h('span.lk', null
 const raw = (k, sw) => k.split('+').map((x) => (DIR[x] ? DIR[x][sw] : x));
 // một câu ngắn nói cách bấm của phím này trên máy đang dùng
 function how(app, L) {
-  const K = L.keys || (L.steps ? L.steps.flatMap((q) => q.keys) : []), has = (r) => K.some((k) => r.test(k)), m = app.set.keys.solo; if (L.combo || L.grp === 0) return null;
+  const K = L.keys || (L.steps ? L.steps.flatMap((q) => q.keys) : []), has = (r) => K.some((k) => r.test(k)), m = app.set.keys.solo; if (L.combo || L.grp === 0) return null; if (L.how) return L.how;
   if (app.isTouch) return has(/S\dE/) ? 'Bản E: quẹt nhanh từ nút lên trên.' : has(/S\dW/) ? 'Bản W: chạm nhẹ vào nút, đừng quẹt.' : has(/ULT/) ? 'Nút chiêu cuối hiện ra khi đầy năng lượng.' : null;
   return has(/S\dE/) ? `Bản E: giữ ${keyName(m.MOD)} rồi bấm phím chiêu.` : null;
 }
@@ -40,10 +40,10 @@ const SIGN = { move: 'M3 12h18M7 7l-5 5 5 5M17 7l5 5-5 5', up: 'M12 21V4M5 11l7-
 function sign(k) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'sgn'); p.setAttribute('d', SIGN[k]); s.append(p); return s; }
 function badge(c, L, px = 34) { return L.k !== undefined && L.k >= 0 ? moveIcon(c, L.k, px) : h('span.pasi', null, L.grp === 2 ? '∑' : SIGN[L.sign] ? sign(L.sign) : L.sign || '★'); }
 export function learn(app, q) {
-  let c = q.ch ?? Math.max(0, app.set.last[0]); if (!(c >= 0)) c = 0; const st = new Stand(app, { face: 1, idle: 1, lo: 1 }), tabs = full().map((i) => h('button.tab', { cls: i === NCH - 1 ? 'mamt' : '', type: 'button', style: vars(i), 'data-snd': 'page', 'aria-label': nameOf(i), on: { click: () => { c = i; paint(1); } } }, look(i, 40), h('span', null, nameOf(i))));
+  let c = q.ch ?? Math.max(0, app.set.last[0]); if (!(c >= 0)) c = 0; const st = new Stand(app, { face: 1, idle: 1, lo: 1 }), tabs = full().map((i) => h('button.tab', { cls: i === DUCK ? 'mamt' : '', type: 'button', style: vars(i), 'data-snd': 'page', 'aria-label': nameOf(i), on: { click: () => { c = i; paint(1); } } }, look(i, 40), h('span', null, nameOf(i))));
   const left = h('div.lhl'), list = h('div.lhr'), foot = h('footer.lhf'); const el = h('section', null, h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, 'Luyện tập'), h('div.tabs', null, tabs)), h('div.lh', null, left, list), foot);
   function paint(pop) {
-    q.ch = c; const I = INFO[c], L = lessonsOf(c), [a, n] = progress(app, c), nx = nextOf(app, c); tabs.forEach((t, i) => t.classList.toggle('on', i === c)); for (const [k, v] of Object.entries(vars(c))) el.style.setProperty(k, v); app.sketch.show(c); st.set(c, 0, pop ? PICK[c].slice(0, 2) : null);
+    q.ch = c; const I = INFO[c], L = lessonsOf(c), [a, n] = progress(app, c), nx = nextOf(app, c); tabs.forEach((t, i) => t.classList.toggle('on', full()[i] === c)); for (const [k, v] of Object.entries(vars(c))) el.style.setProperty(k, v); app.sketch.show(c); st.set(c, 0, pop ? PICK[c].slice(0, 2) : null);
     left.replaceChildren(st.cv, h('div.lhn', null, h('b', null, I.name), h('small', null, I.style)), h('p', null, I.how));
     list.replaceChildren(...GROUPS.slice(0, 3).map((t, k) => { const Q = L.map((x, i) => [x, i]).filter(([x]) => x.grp === k), d = Q.filter(([x]) => done(app, x)).length; return h('div.lhg', { cls: 'g' + k }, h('h4', null, k === 1 ? `Chiêu của ${I.name}` : t, h('small', null, `${d}/${Q.length}`)), h('div.lhi', null, Q.map(([x, i]) => h('button.bi', { type: 'button', 'data-snd': 'page', cls: (done(app, x) ? 'ok ' : '') + (i === nx ? 'nx' : ''), on: { click: () => startLesson(app, c, i) } }, h('i.bdg', null, badge(c, x), done(app, x) ? h('em', null, '✓') : null), h('span', null, h('b', null, x.t), h('small', null, x.s)))))); }));
     const N = L[nx], go = btn(a === n ? 'Đấu thử lần nữa ›' : a || L.some((x) => x.grp === 0 && done(app, x)) ? `Học tiếp: ${N.t} ›` : 'Bắt đầu học ›', () => startLesson(app, c, nx), 'main def big'); foot.replaceChildren(...[h('div.lhp', null, h('b', null, `${I.name}: ${a}/${n} bài`), h('i', null, h('u', { style: { width: (100 * a) / n + '%' } }))), h('div.sp'), btn('Tập tự do', () => app.go('pick', { mode: 'train', sel: [c, app.set.last[1] >= 0 ? app.set.last[1] : 0] })), nx === L.length - 1 ? null : btn('Đấu thử', () => spar(app, c)), go].filter(Boolean));

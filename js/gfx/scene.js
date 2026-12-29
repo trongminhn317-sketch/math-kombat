@@ -5,6 +5,7 @@ import { addChar, facePic, PAL, ALT } from './art/chars.js';
 import { Rig, targetPose, TOP } from './rig.js';
 import { quillOut } from './poses.js';
 import { FX, cl, lerp, ez, hx, R, tint, shade } from './fx.js';
+import { ORBIT } from './orbit.js';
 import { floorObjects, backObjects, frontObjects, selfBack, selfFront, trails } from './moves.js';
 import { onEvent } from './impact.js';
 import { STAGE_ART } from './stages/index.js';
@@ -35,7 +36,7 @@ export class Scene {
       this.key = key; this.chsNew = [c0, c1]; const A = (this.atlas = new Atlas(2048)); const P0 = addChar(A, c0, 'a', 0, res), P1 = addChar(A, c1, 'b', c0 === c1, res);
       for (const [k, c] of [['a', c0], ['b', c1]]) this.faces(A, k, c, res);
       if (!A.build(4096)) { A.list.forEach((s) => { s.res *= 0.7; }); A.build(4096); }
-      this.g.upload('tex', A.canvas, true); this.chs = [c0, c1]; this.pal = [num(P0), { ...num(P1), name: PAL[c1].name }];
+      this.g.upload('tex', A.canvas, true); this.chs = [c0, c1]; this.pal = [num(P0), { ...num(P1), name: PAL[c1].name }]; [c0, c1].forEach((c, i) => { if (c === 7) this.pal[i].sk = ORBIT; });
     }
     this.fig = [0, 1].map((i) => ({ rig: new Rig(this.atlas, i ? 'b' : 'a', this.chs[i], i && c0 === c1 ? ALT[c1] : PAL[this.chs[i]]), x: 0, y: 0, px: 0, py: 0, face: 1, turn: 1, fl: 0, fc: 0xffffff, sq: 0, tr: [], gh: [], ghT: 0, a: 1, hide: 0, vx: 0, vy: 0, jit: 0, rec: null }));
     if (stage !== this.stageKey) { this.stageKey = stage; const Z = STAGE_ART[stage]; const A = (this.satlas = new Atlas(2048, 2)), q = [0.8, 1.1, 1.5][this.opt.q]; this.stage = new Z(this); this.stage.pieces(A, q); if (!A.build(this.opt.q > 1 ? 4096 : 2048)) { let k = 0.85; for (let i = 0; i < 6; i++) { A.list.forEach((s) => { s.res *= k; }); if (A.build(2048)) break; } } this.g.upload('stg', A.canvas, true); this.sp = A.map; }
@@ -92,7 +93,7 @@ export class Scene {
     this.world(); Z.floor(G, g); if (this.dim > 0.01) { G.box(-900, -16, W + 1800, 400, COL(this.dimC, this.dim * 0.55)); }
     Z.live && Z.live(G, g); floorObjects(this, G, g);
     // bóng người trên sàn
-    for (let i = 0; i < 2; i++) { const f = this.fig[i]; if (!f || f.a <= 0.02) continue; const h = Math.max(0, f.y), k = 1 / (1 + h / 160); const w = [62, 74, 66, 78, 76, 72, 70][this.chs[i]] * (f.z ?? 1); G.blobE(f.x + 4, 6, w * (0.6 + 0.6 * k), 11 * (0.5 + 0.5 * k), COL(0x10121a, 0.42 * k * f.a), 1.1); }
+    for (let i = 0; i < 2; i++) { const f = this.fig[i]; if (!f || f.a <= 0.02) continue; const h = Math.max(0, f.y), k = 1 / (1 + h / 160); const w = [62, 74, 66, 78, 76, 72, 70, 74][this.chs[i]] * (f.z ?? 1); G.blobE(f.x + 4, 6, w * (0.6 + 0.6 * k), 11 * (0.5 + 0.5 * k), COL(0x10121a, 0.42 * k * f.a), 1.1); }
     this.fx.draw(0); backObjects(this, G, g); for (let i = 0; i < 2; i++) selfBack(this, G, g, i);
     const o = this.front, order = [1 - o, o]; for (const i of order) this.fighter(G, g, i);
     for (let i = 0; i < 2; i++) selfFront(this, G, g, i); frontObjects(this, G, g); this.fx.draw(1); if (this.info.boxes) this.info.boxes(this, G, g);
@@ -134,12 +135,12 @@ export class Scene {
   }
   // vệt theo mũi đồ cầm khi ra đòn
   trail(f, p, dt) {
-    const r = f.rig, d = CH[p.ch]; let on = 0; if (p.st === S.ATK) { const n = p.mv === M.W ? d.W : p.mv === M.E ? d.E : p.mv === M.D ? d.D : p.mv === M.JW ? d.JW : p.mv === M.JE ? d.JE : null; if (n) on = p.mf >= n.s - 3 && p.mf <= n.s + n.a + 3; else if (p.mv === M.S1 && p.ch === 0) on = p.mph === 0 && p.mf > 5; else if (p.mv === M.S3 && p.ch === 0) on = p.mph === 1 && p.mf > 7 && p.mf < 16; else if (p.mv === M.U && p.ch === 1) on = p.mph === 2; }
+    const r = f.rig, d = CH[p.ch]; let on = 0; if (p.st === S.ATK) { const n = p.mv === M.W ? d.W : p.mv === M.E ? d.E : p.mv === M.D ? d.D : p.mv === M.JW ? d.JW : p.mv === M.JE ? d.JE : null; if (n) on = p.mf >= n.s - 3 && p.mf <= n.s + n.a + 3; else if (p.mv === M.S1 && p.ch === 0) on = p.mph === 0 && p.mf > 5; else if (p.mv === M.S3 && p.ch === 0) on = p.mph === 1 && p.mf > 7 && p.mf < 16; else if (p.mv === M.U && p.ch === 1) on = p.mph === 2; else if (p.mv === M.S1 && p.ch === 7) on = p.mvv ? p.mph === 0 && p.y > 0 : p.mph === 1 && p.mf > 4 && p.mf < 16; }
     for (let i = f.tr.length - 1; i >= 0; i--) { f.tr[i].t += dt; if (f.tr[i].t > 9) f.tr.splice(i, 1); }
     if (on && r.tip) { const m = p.face, tip = p.ch === 3 && p.mv === M.W && p.wc !== 2 ? r.back : p.ch === 4 && r.drw && p.mv !== M.W ? [r.drw[0] + r.drw[2], r.drw[1]] : p.ch === 4 && p.mv === M.W && p.wc === 2 ? r.back : p.ch === 0 && p.mv === M.W && p.wc === 2 ? r.back : p.ch === 5 && (p.mv === M.W || p.mv === M.JW) ? r.nib : r.tip, c = r.chest; f.tr.push({ x: f.x + tip[0] * m, y: -f.y + tip[1], x1: f.x + lerp(c[0], tip[0], 0.45) * m, y1: -f.y + lerp(c[1], tip[1], 0.45), t: 0 }); }
   }
   ghost(f, p, dt) {
-    const fast = p.st === S.DASH || p.st === S.ADASH || (p.st === S.ATK && ((p.ch === 0 && (p.mv === M.S1 || p.mv === M.S3) && p.mph <= 1 && p.mf > 4) || (p.ch === 1 && p.mv === M.U && p.mph >= 1 && p.mph <= 2) || (p.ch === 3 && p.mv === M.U && p.mph === 0 && p.mf > CH[3].u.s - 6) || (p.ch === 5 && p.mv === M.S3 && p.mph === 0) || (p.ch === 6 && p.mv === M.S1 && p.y > 0)));
+    const fast = p.st === S.DASH || p.st === S.ADASH || (p.st === S.ATK && ((p.ch === 0 && (p.mv === M.S1 || p.mv === M.S3) && p.mph <= 1 && p.mf > 4) || (p.ch === 1 && p.mv === M.U && p.mph >= 1 && p.mph <= 2) || (p.ch === 3 && p.mv === M.U && p.mph === 0 && p.mf > CH[3].u.s - 6) || (p.ch === 5 && p.mv === M.S3 && p.mph === 0) || (p.ch === 6 && p.mv === M.S1 && p.y > 0) || (p.ch === 7 && p.mv === M.S1 && p.mph === 0 && p.mf > 8)));
     for (let i = f.gh.length - 1; i >= 0; i--) { f.gh[i].t += dt; if (f.gh[i].t > 14) f.gh.splice(i, 1); }
     f.ghT -= dt; if (fast && f.ghT <= 0 && f.a > 0.5) { f.ghT = this.opt.q > 0 ? 3 : 5; const r = f.rig, n = r.n, P = new Array(n); for (let i = 0; i < n; i++) { const q = r.parts[i]; P[i] = [q.s, q.x, q.y, q.r, q.sx, q.sy, q.k]; } f.gh.push({ x: f.x, y: f.y, face: p.face, P, t: 0, z: f.z ?? 1 }); }
   }

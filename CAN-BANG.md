@@ -60,6 +60,31 @@ Bản đầu của Fermat lệch nặng ở máy khó: thắng Gauss 78% nhưng 
 
 Mọi con số sát thương, máu và thời gian hồi của Fermat giữ nguyên từ bản đầu.
 
+## Lagrange, người thứ bảy (bản 1.7)
+
+Luật và số của các nhân vật cũ không đổi. Lagrange có 960 máu, tốc độ 7, đòn W 21, E 60, ↓E 54. Lối chơi: vạch đường ràng buộc quanh đối thủ rồi ép họ chạm vạch.
+
+Đo bằng hai kiểu máy, hai bên luôn dùng cùng một kiểu:
+
+- **Máy chuẩn** là máy của game, trung bình mức vừa và mức khó. Mục tiêu 50 ± 15.
+- **Máy vụng** (`tools/human.mjs`) né chậm, quên combo, bấm trượt như người chơi thật. Mục tiêu 50 ± 10.
+
+| Lagrange gặp | Máy chuẩn | Máy vụng |
+|---|---|---|
+| Pythagoras | 55% | 70% |
+| Euler | 35% | 60% |
+| Gauss | 65% | 51% |
+| Cauchy | 66% | 74% |
+| Dirichlet | 55% | 33% |
+| Fermat | 36% | 45% |
+| Duck Sin | 40% | 31% |
+
+Mỗi con số còn sai lệch chừng 5 tới 10 điểm. Euler, Fermat và Cauchy nằm sát mép mục tiêu của máy chuẩn. Ở máy vụng, Cauchy và Pythagoras thua gần như mọi người chứ không riêng Lagrange; chủ game giữ nguyên vì hai người này là nhân vật kĩ năng.
+
+Độ dễ chơi, tính bằng tỉ lệ thắng chung khi mọi người đều do máy vụng cầm: Duck Sin 78%, Dirichlet 65%, Gauss 56%, Fermat 52%, **Lagrange 51%**, Euler 43%, Pythagoras 30%, Cauchy 24%. Lagrange đứng giữa nên không phải giảm gì để bù.
+
+Combo dài nhất khi đối thủ đứng yên: 266 không chiêu cuối, 358 có chiêu cuối.
+
 ## Mỗi người một lối đánh
 
 | Nhân vật | Khoảng cách ưa thích (ô) | Thời gian trên không | Đòn thường | Ba chiêu | Chiêu cuối | Vật | Combo dài nhất mỗi trận |

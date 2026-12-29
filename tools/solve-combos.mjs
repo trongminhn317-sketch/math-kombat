@@ -7,7 +7,7 @@ import { B, M, EV, HB, CELL, EMAX } from '../js/core/const.js';
 import { INFO } from '../js/data/info.js';
 import { NCH } from '../js/core/data.js';
 const BIT = { W: B.W, E: B.E, D: B.D | B.E, S1W: B.S1W, S1E: B.S1E, S2W: B.S2W, S2E: B.S2E, S3W: B.S3W, S3E: B.S3E, U: B.ULT, '→': B.DASH, J: B.U | B.R, JE: B.E, JW: B.W };
-const FREE0 = new Set(['→', 'J', 'S3W', 'S3E']), FREE5 = new Set(['→', 'J']); let FREE = FREE0; // các bước không cần trúng ngay; Chiêu 3 của Fermat là đòn đánh nên phải trúng
+const FREE0 = new Set(['→', 'J', 'S3W', 'S3E']), FREE5 = new Set(['→', 'J']), FREE7 = new Set(['→', 'J', 'S3W', 'S3E']); let FREE = FREE0; // các bước không cần trúng ngay; Chiêu 3 của Fermat là đòn đánh nên phải trúng
 // Mỗi nút phải thật sự ra đúng động tác của nó, nếu không người học bấm theo sẽ bị báo sai
 const TOK = { W: [EV.WHOOSH, M.W], E: [EV.WHOOSH, M.E], D: [EV.WHOOSH, M.D], JW: [EV.WHOOSH, M.JW], JE: [EV.WHOOSH, M.JE], J: [EV.JUMP], '→': [EV.DASH, 1], U: [EV.CAST, M.U], S1W: [EV.CAST, M.S1, 0], S1E: [EV.CAST, M.S1, 1], S2W: [EV.CAST, M.S2, 0], S2E: [EV.CAST, M.S2, 1], S3W: [EV.CAST, M.S3, 0], S3E: [EV.CAST, M.S3, 1], '+W': [EV.MARK, 11] };
 const isTok = (t, e) => { const k = TOK[t]; return e.p === 0 && e.t === k[0] && (k[1] === undefined || e.a === k[1]) && (k[2] === undefined || e.b === k[2]); };
@@ -15,7 +15,7 @@ const parse = (s) => s.split(' ').flatMap((t) => (t.includes('+') ? t.split('+')
 const cp = (g) => { const h = newState(); copyState(h, g); return h; };
 
 export function solve(ch, seq, opp = 1, gaps = [0.3, 0.8, 1.4, 2, 3, 4, 5, 6, 7]) {
-  const T = parse(seq); let best = null; FREE = ch >= 5 ? FREE5 : FREE0;
+  const T = parse(seq); let best = null; FREE = ch === 7 ? FREE7 : ch >= 5 ? FREE5 : FREE0;
   for (const gap of gaps) {
     const g = newMatch({ c0: ch, c1: opp, stage: 0, live: 0, seed: 3, wins: 2, skipIntro: 1 }); g.p[0].x = 9 * CELL; g.p[1].x = Math.round(9 * CELL + 2 * HB + gap * CELL); g.p[0].en = EMAX; if (ch === 3 && /U$/.test(seq)) g.p[0].hp = 600; for (let i = 0; i < 5; i++) step(g, 0, 0);
     const r = dfs(g, T, 0, [], 0); if (r) { let k = 0; const h = cp(g); let mx = 0, dmg = 0; const hp0 = h.p[1].hp; for (let f = 0; f < r.len + 200; f++) { let m = 0; for (const [a, l, b] of r.in) if (f >= a && f < a + l) m |= b; step(h, m, 0); mx = Math.max(mx, h.p[1].cbN); k = f; } dmg = hp0 - h.p[1].hp; void k; const q = { gap, in: r.in, n: mx, dmg, len: r.len }; if (!best || q.dmg > best.dmg) best = q; }

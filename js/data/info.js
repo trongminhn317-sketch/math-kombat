@@ -1,7 +1,7 @@
 // Lời giới thiệu nhân vật, chiêu và định lý. Mọi con số lấy thẳng từ data.js nên luôn khớp với luật đang chạy.
-import { CH, UNI, SV, MINES } from '../core/data.js';
+import { CH, UNI, SV, MINES, FOUR } from '../core/data.js';
 const s = (f) => (Math.round(f / 6) / 10).toString().replace('.', ',') + ' giây';   // khung ra giây
-const [P, E, G, C, D, F, N] = CH;
+const [P, E, G, C, D, F, N, L] = CH;
 const rt = (v) => { const i = v.indexOf(' / '); return i < 0 ? v : v.slice(0, i); };
 export { rt };
 
@@ -110,6 +110,29 @@ export const INFO = [
     ],
     tips: ['Nháy đèn trúng thì đừng vội: đối thủ đứng đơ gần một giây, đủ để gọi xe hoặc đánh trọn W W E.', 'Đối thủ hay ném đồ từ xa thì cứ hét ngang, vừa tan đồ vừa đẩy họ ra góc.', 'Gom đủ 5 vịt con rồi mới gọi SƠNNNN, đàn vịt sẽ dài gấp đôi.'],
     combos: [['Cơ bản', 'W W E S1W'], ['Nhìn đây rồi xe tông', 'S3W → W W E S1W', 1.4], ['Chụp từ xa', 'S3E → W W E S2W', 4], ['Vịt gọi bạn', 'S3W → W W E U', 1.4]],
+  },
+  {
+    name: 'Lagrange', epi: 'Kim tự tháp của toán học', years: '1736 đến 1813', style: 'Vạch ranh giới, ép góc', shape: 'Cây gậy đầu tròn',
+    how: 'Vạch đường ràng buộc quanh đối thủ rồi đánh tới: họ lùi ra chạm vạch thì bị kéo ngược lại, đúng tầm tay ông.',
+    bars: { 'Tốc độ': 3, 'Sức đánh': 3, 'Tầm xa': 4, 'Chịu đòn': 3, 'Dễ dùng': 3 },
+    W: 'Thúc đầu gậy', E: 'Quét gậy dài', D: 'Hất gậy lên trời', dash: 'Bước lướt 4,4 ô', air: 'Bổ gậy xuống',
+    pas: { n: 'Bốn bình phương', fk: 'lag0', t: () => `Mỗi đòn trúng lấp một ô vuông. Đủ bốn ô thì đòn thứ tư cộng thêm ${L.four[0]}, những lần sau trong hiệp cộng ${L.four.slice(1).join(', ')}.`,
+      th: 'Số tự nhiên nào cũng viết được thành tổng của bốn bình phương (Lagrange, 1770).', w: `${L.four.join(', ')} đều là những số mà ba bình phương không đủ, bắt buộc phải có cả bốn. Ví dụ 23 = 9 + 9 + 4 + 1.`, x: 'Bốn là đủ cho mọi số, nên thanh đếm của ông chỉ có đúng bốn ô.' },
+    mv: [
+      { n: 'Giá trị trung bình', fk: 'lag1', c: 'lag1', t: () => `Kẻ một dây cung từ a tới b rồi lao theo. Ở điểm c nằm giữa, tiếp tuyến song song với dây cung, và nhát chém đi đúng theo tiếp tuyến đó.`,
+        w: ['Trượt theo dây cung', () => `Lướt ${(L.s1.lW / 1200).toString().replace('.', ',')} ô, hai nhịp ${L.s1.dc} + ${L.s1.dt}.`], e: ['Nhảy theo cung', () => `Bay 5 ô qua đầu những thứ sát đất, từ đỉnh cung chém xuống ${L.s1.dE}.`],
+        th: 'Hàm f liên tục trên đoạn từ a tới b và có đạo hàm ở bên trong thì có điểm c nằm giữa a và b thỏa công thức này.', y: 'Đi từ a tới b, có lúc hướng đi tức thời trùng với hướng chung của cả chặng. Với đường parabol, điểm c nằm đúng chính giữa.', x: 'Lagrange viết định lý này trong cuốn Lý thuyết các hàm giải tích, năm 1797.' },
+      { n: 'Nội suy', fk: 'lag2', c: 'lin2', t: () => `Chốt một nút ngay chỗ đối thủ rồi bắn một quả cầu chạy theo đồ thị đi qua đúng các nút. Chốt xong thì đường không đổi nữa, ai rời chỗ kịp là thoát. Quả cầu đi qua đâu thì dập đạn của đối thủ ở đó.`,
+        w: ['Hai nút', () => `Đường thẳng, nhanh, ${L.s2.dW}. Ngắm được cả người đang nhảy.`], e: ['Ba nút', () => `Đường parabol vòng qua đầu rồi rơi xuống, ${L.s2.dE}. Bay qua được các vật đi ngang.`],
+        th: 'Qua n điểm có hoành độ khác nhau, có đúng một đa thức bậc nhỏ hơn n.', y: 'Hai điểm cho đúng một đường thẳng. Ba điểm không thẳng hàng cho đúng một parabol. Lagrange viết ngay ra được đa thức đó.', x: 'Waring đã công bố công thức từ năm 1779. Lagrange trình bày lại năm 1795 và nó mang tên ông.' },
+      { n: 'Nhân tử', fk: 'lag3', c: 'lag3', t: () => `Vẽ một đường ràng buộc g = 0 trên sàn. Ai chạm đường thì lực λ tác động vuông góc với nó. Mỗi vòng chỉ tác động một lần, chặn được.`,
+        w: ['Quanh đối thủ', () => `Bước ra khỏi vòng 2 ô thì mất ${L.s3.dW} và bị kéo vào tâm. Vòng nằm ${s(L.s3.lifeW)}.`], e: ['Quanh mình', () => `Bước vào vòng ${(L.s3.rE / 1200).toString().replace('.', ',')} ô thì mất ${L.s3.dE} và bị đẩy bật ra. Đạn bay tới vạch thì tắt. Vòng nằm ${s(L.s3.lifeE)}.`],
+        th: 'Nếu f đạt cực trị trên đường g = 0 thì tại đó hai gradien song song (khi gradien của g khác 0).', y: 'Đang đi trên đường ràng buộc mà f còn thay đổi được dọc theo đường thì chưa phải cực trị. Ở chỗ cực trị, hướng của f vuông góc với đường, y như hướng của g.', x: 'Phép nhân tử có trong cuốn Cơ học giải tích, năm 1788. Lời tựa cuốn sách khoe rằng trong đó không có hình vẽ nào.' },
+      { n: 'Ba thiên thể', fk: 'lagU', c: 'lagU', t: () => `Ba thiên thể hiện ra ở ba đỉnh một tam giác đều quanh đối thủ, vừa quay vừa thu nhỏ. Mỗi thiên thể đập ${L.u.d}, rồi cả tam giác sập vào tâm, ${L.u.dEnd}. Tâm khóa lại sớm, lướt ngay khi vừa hiện thì thoát được.`,
+        th: 'Bài toán ba vật thể có nghiệm mà ba vật luôn nằm ở ba đỉnh một tam giác đều (Lagrange, 1772).', y: 'Tam giác có thể quay, lớn lên hay nhỏ đi, nhưng lúc nào cũng đều. Năm 1906 người ta tìm thấy tiểu hành tinh Achilles đúng ở một đỉnh như thế, cùng với Mặt Trời và Sao Mộc.' },
+    ],
+    tips: ['Vạch vòng W rồi đứng ngay trong vòng mà đánh W W E: họ bị đẩy ra tới vạch là lại bị kéo về.', 'Đối thủ thích lao vào thì dựng vòng E quanh mình trước, rồi bắn nội suy từ trong vòng.', 'Nhớ đếm bốn ô vuông. Còn thiếu một ô thì để dành đòn thứ tư cho lúc chắc chắn trúng.'],
+    combos: [['Cơ bản', 'W W E S1W'], ['Từ đỉnh cung', 'S1E W W E S2E'], ['Theo sau parabol', 'S2E → W W E S1W'], ['Ba thiên thể', 'W W D U']],
   },
 ];
 

@@ -33,12 +33,12 @@ export function tryDemo(L, c, foe, stage, seed) {
 }
 
 // ---------- đối thủ tập ----------
-const MEL = [[M.S1], [M.U], [], [M.S1, M.U], [], [M.S3]];   // chiêu đánh bằng thân người, không có vật bay ra
+const MEL = [[M.S1], [M.U], [], [M.S1, M.U], [], [M.S3], [], [M.S1]];   // chiêu đánh bằng thân người, không có vật bay ra
 // Người luôn chặn: chỉ giữ hướng lùi khi đòn sắp chạm, để đứng lại đỡ chứ không lùi dần ra ngoài tầm
 export function guard(g, i) {
   const p = g.p[i], o = g.p[1 - i], bk = o.x > p.x ? B.L : B.R, gap = (Math.abs(o.x - p.x) - 2 * HB) / CELL; if (p.st === S.BSTUN || p.st === S.HSTUN) return bk;
   for (const b of g.o) {
-    if (!b.k || b.ow === i || b.k === K.MINE || b.k === K.GIFT) continue; if (b.k === K.LEM) { if (b.t > CH[5].u.years - 8) return bk; continue; }
+    if (!b.k || b.ow === i || b.k === K.MINE || b.k === K.GIFT) continue; if (b.k === K.RBC) { if (!b.c && Math.abs(Math.abs(b.x - p.x) - b.a) < CELL * 0.7) return bk; continue; } if (b.k === K.TRJ) return bk; if (b.k === K.LEM) { if (b.t > CH[5].u.years - 8) return bk; continue; }
     if (b.k === K.QUILL && b.a === 1 && b.d < 3 && (b.x - p.x) * (o.x - p.x) < 0) { if (Math.abs(b.x - p.x) < 3.2 * CELL) return bk ^ 3; continue; }   // bút bay về từ sau lưng thì đổi hướng
     if (b.k === K.OGH || b.k === K.PIG || b.k === K.COL || b.k === K.BELL || b.k === K.RAY || Math.abs(b.x - p.x) < 3 * CELL) return bk;
   }
@@ -49,7 +49,8 @@ export class Foe {
   reset() { this.n = 0; this.run = -1; this.rest = 24; this.say = -1; }
   bits(g) {
     const q = this.q, p = g.p[1], o = g.p[0], to = o.x > p.x ? B.R : B.L, gap = gapOf(g); this.say = -1;
-    if (q.t === 'come') { if (q.mine && !g.o.some((b) => b.k === K.MINE)) return 0; if (this.rest > 0) { this.rest--; return 0; } return gap > 0.5 ? to : 0; }
+    if (q.t === 'come') { if (q.mine && !g.o.some((b) => b.k === K.MINE || b.k === K.RBC)) return 0; if (this.rest > 0) { this.rest--; return 0; } return gap > 0.5 ? to : 0; }
+    if (q.t === 'flee') return g.o.some((b) => b.k === K.RBC && !b.c) ? to ^ (B.L | B.R) : 0;
     if (q.t === 'block') return guard(g, 1);
     if (q.t !== 'strike') return 0;
     if (this.run >= 0) {
