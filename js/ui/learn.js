@@ -28,7 +28,7 @@ function keyEl(app, c, k, sw) { const q = k.split('+'); return h('span.lk', null
 const raw = (k, sw) => k.split('+').map((x) => (DIR[x] ? DIR[x][sw] : x));
 // một câu ngắn nói cách bấm của phím này trên máy đang dùng
 function how(app, L) {
-  const K = L.keys || (L.steps ? L.steps.flatMap((q) => q.keys) : []), has = (r) => K.some((k) => r.test(k)), m = app.set.keys.solo; if (L.combo || L.grp === 0) return null;
+  const K = L.keys || (L.steps ? L.steps.flatMap((q) => q.keys) : []), has = (r) => K.some((k) => r.test(k)), m = app.set.keys.solo; if (L.combo || L.grp === 0) return null; if (L.how) return L.how;
   if (app.isTouch) return has(/S\dE/) ? 'Bản E: quẹt nhanh từ nút lên trên.' : has(/S\dW/) ? 'Bản W: chạm nhẹ vào nút, đừng quẹt.' : has(/ULT/) ? 'Nút chiêu cuối hiện ra khi đầy năng lượng.' : null;
   return has(/S\dE/) ? `Bản E: giữ ${keyName(m.MOD)} rồi bấm phím chiêu.` : null;
 }
