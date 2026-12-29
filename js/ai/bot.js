@@ -26,15 +26,16 @@ export const STYLE = [
   { pref: 2.6, k: 1.6, corner: 5, idle: 0, en: 0.6 },   // Lagrange: tầm vừa, vạch ràng buộc rồi ép đối thủ chạm vạch
 ];
 // learn: độ tin vào thói quen của đối thủ mà máy đã đếm được.
+// hold: đã giữ lùi để chặn thì phải giữ ít nhất bấy nhiêu khung, như tay người. Không được nhấp lùi một hai khung rồi đứng lại.
 // turn: tỉ lệ kịp đổi hướng chặn khi bút của Fermat bay về từ sau lưng.
 // phản xạ (khung), tỉ lệ đi bừa, số cách đi và cách đáp trả được xét, tỉ lệ thoát Vật, tỉ lệ nhớ Bung ra
 export const LEVELS = [
-  { name: 'Dễ', delay: 24, rnd: 0.42, rows: 8, cols: 2, tech: 0.08, burst: 0.1, lazy: 16, combo: 0.35, learn: 0, turn: 0.1 },
-  { name: 'Vừa', delay: 16, rnd: 0.14, rows: 12, cols: 4, tech: 0.22, burst: 0.4, lazy: 5, combo: 0.8, learn: 0.6, turn: 0.45 },
-  { name: 'Khó', delay: 10, rnd: 0.02, rows: 18, cols: 5, tech: 0.4, burst: 0.85, lazy: 0, combo: 1, learn: 0.7, turn: 0.75 },
+  { name: 'Dễ', delay: 24, rnd: 0.5, rows: 8, cols: 2, tech: 0.08, burst: 0.1, lazy: 16, combo: 0.35, learn: 0, turn: 0.1, hold: 26, idle: 0.01 },
+  { name: 'Vừa', delay: 16, rnd: 0.14, rows: 12, cols: 4, tech: 0.22, burst: 0.4, lazy: 5, combo: 0.8, learn: 0.6, turn: 0.45, hold: 22 },
+  { name: 'Khó', delay: 10, rnd: 0.02, rows: 18, cols: 5, tech: 0.4, burst: 0.85, lazy: 0, combo: 1, learn: 0.7, turn: 0.75, hold: 18 },
 ];
 // Đối thủ cứ lặp đúng một hai trò thì máy mức Vừa bắt được bài và tập trung hẳn lên; hết lặp thì trở về như cũ
-const SHARP = { delay: 11, rnd: 0.04, rows: 18, cols: 5, lazy: 0, combo: 1, learn: 0.8 };
+const SHARP = { hold: 20, delay: 11, rnd: 0.04, rows: 18, cols: 5, lazy: 0, combo: 1, learn: 0.8 };
 
 const free = (p) => p.st === S.IDLE || p.st === S.WALK;
 const hurt = (p) => p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.HOLD || p.st === S.THROWN;
@@ -55,7 +56,7 @@ function drive(g, i, m, t) {
   const press = (bit, dir = 0) => (t === 0 ? bit | dir : -1);
   switch (m) {
     case A.WAIT: return t < 6 ? 0 : -1;
-    case A.BACK: return t < 9 ? guard(g, i, b) : -1;
+    case A.BACK: return t < 18 ? guard(g, i, b) : -1;
     case A.BACKL: return t < 24 ? guard(g, i, b) : -1;
     case A.FWD: return t < 9 ? f : -1;
     case A.DASH: if (t === 0) return B.DASH | (rv ? Bk : 0); return p.st === S.DASH && p.sf < CH[p.ch].dash.can ? 0 : t < 3 ? 0 : -1;
@@ -336,7 +337,7 @@ export class Bot {
     this.ring = []; for (let k = 0; k < RING; k++) this.ring.push(null);
     this.mine = new Int32Array(RING); this.hab = new Float64Array(4 * NA); this.hsum = new Float64Array(4); this.hkey = 0; this.hz = -1; this.reset(); this.log = null; this.slice = 0;
   }
-  reset() { this.m = -1; this.t = 0; this.seen = -1; this.aid = 0; this.tech = 0; this.last = -99; this.burstAt = -1; this.pressed = 0; this.job = null; this.cbSeen = 0; this.qa = -1; this.qok = false; this.start = -1; this.dry = 0; this.ohp = -1; }
+  reset() { this.m = -1; this.bh = 0; this.t = 0; this.seen = -1; this.aid = 0; this.tech = 0; this.last = -99; this.burstAt = -1; this.pressed = 0; this.job = null; this.cbSeen = 0; this.qa = -1; this.qok = false; this.start = -1; this.dry = 0; this.ohp = -1; }
   r() { let s = this.s; s ^= s << 13; s ^= s >>> 17; s ^= s << 5; this.s = s | 0; return (s >>> 0) / 4294967296; }
 
   // ghi lại đối thủ vừa ra gì, theo hình ảnh trễ; chuyện cũ nhạt dần
@@ -406,6 +407,7 @@ export class Bot {
     if (o.ch === 5 && p.y === 0 && (x & ~DIRS) === 0) {   // có kịp đổi hướng chặn hay không: quyết một lần cho mỗi cây bút
       const Bk = flip(toward(p, o)), G = guard(g, i, Bk); if (G !== Bk) { if (this.qa !== o.aid) { this.qa = o.aid; this.qok = this.r() < this.lv.turn; } if (x === Bk || x === G) x = this.qok ? G : Bk; }
     }
+    if (free(p) && p.y === 0) { const Bk = flip(toward(p, o)); if (x === Bk) { if (this.bh <= 0) this.bh = this.lv.hold || 22; } else if (this.bh > 0 && (x === 0 || x === flip(Bk))) x = Bk; if (this.bh > 0) this.bh--; }   // đang lùi mà muốn đánh, nhảy hay lướt thì được, còn đứng lại hay đi tới thì chờ đủ
     this.mine[(g.f + 1) % RING] = x; return x;
   }
 
@@ -455,14 +457,14 @@ export class Bot {
         if (s) { const q = s.p[1 - i], key = q.st * 100 + q.mv + (q.aid & 1023) * 10000 + objSig(s, 1 - i) * 7; if (key !== this.seen) { this.seen = key; redo = true; } }
       }
       if (redo && (L.lazy === 0 || g.f - this.last > L.lazy || this.r() < 0.05)) { this.m = this.decide(g, 0); this.t = 0; if (this.log) this.log(g, this.m); }
-      if (this.m < 0) return this.r() < 0.6 ? Bk : 0;
+      if (this.m < 0) return this.r() < (L.idle ?? 0.03) ? Bk : 0;
     }
     if (this.m >= 0) {
       if (p.stop > 0 && this.t === 0 && this.m >= A.W) { // gửi sớm, trò chơi nhớ nút 8 khung
         if (p.stop > 6) return 0;
       }
       const x = drive(g, i, this.m, this.t);
-      if (x === -1) { this.m = -1; return p.st === S.ATK || p.y > 0 ? 0 : Bk; }
+      if (x === -1) { this.m = -1; return 0; }
       const pressBits = x & ~DIRS;
       if (this.t === 0 && pressBits && (p.in & pressBits)) return x & DIRS; // nhả nút ra đã
       this.t++; return x;
