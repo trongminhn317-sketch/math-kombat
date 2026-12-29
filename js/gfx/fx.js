@@ -81,7 +81,9 @@ export class FX {
   }
   // ---------- nét lực ----------
   // lưỡi chém trăng khuyết: đầu quét nhanh, đuôi đuổi theo rồi tan. at(): tâm chạy theo người
+  // bảng màu có sk (nét riêng của nhân vật) thì vẽ theo nét đó
   slash(o) {
+    if (o.P.sk) return o.P.sk.slash(this, o);
     const { r, a0, sw, w, P, life = 13, layer = 1 } = o, at = o.at || (() => [o.x, o.y]), op = { ex: o.ex, ey: o.ey, rot: o.rot, b: o.b };
     let S0 = 0; const e = this.add(life, (g, t, k) => {
       if (!S0) { S0 = 1; if (o.on && !o.on()) { e.on = false; return; } } // đòn đã bị ngắt trước khi vung ra thì thôi
@@ -92,6 +94,7 @@ export class FX {
   }
   // cú đâm: mũi nhọn phóng dài rồi co đuôi. x0: cách người bao xa, len: tầm, w: bề dày
   thrust(o) {
+    if (o.P.sk) return o.P.sk.thrust(this, o);
     const { d, x0, len, w, P, life = 12, layer = 1 } = o, J = []; for (let i = 0; i < 4; i++) J.push([R(-0.62, 0.62), R(0.3, 0.8), R(0, 0.3)]);
     let S0 = 0; const e = this.add(life, (g, t, k) => {
       if (!S0) { S0 = 1; if (o.on && !o.on()) { e.on = false; return; } }
@@ -103,6 +106,7 @@ export class FX {
   }
   // va chạm: ang là hướng đòn (0 sang phải, âm là lên), pw độ mạnh 0..3
   hit(x, y, ang, pw, P, Q, o = {}) {
+    if (P.sk) return P.sk.hit(this, x, y, ang, pw, P, Q, o);
     const s = (o.s || 34) * (0.8 + pw * 0.42), n = 9 + Math.round(pw * 3), life = 11 + pw * 4, S = []; for (let i = 0; i < n; i++) { const a = (i + R(-0.32, 0.32)) / n * TAU, c = Math.cos(a); S.push([ang + a, (0.62 + 0.75 * Math.max(0, c) ** 1.4) * R(0.75, 1.3), R(0.2, 0.34)]); }
     this.add(life, (g, t, k) => {
       const z = t < 2 ? 0.62 + t * 0.32 : 1.26 - (k - 0.12) * 0.75, a = k > 0.55 ? (1 - k) / 0.45 : 1, ux = Math.cos(ang), uy = Math.sin(ang), X = x + ux * s * k * 0.7, Y = y + uy * s * k * 0.7;

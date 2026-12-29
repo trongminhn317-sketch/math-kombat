@@ -29,8 +29,8 @@ function hit(sc, F, g, e, p, f, P, Q) {
   if (dmg > 0 && dmg <= 12) F.sum(tg + 's', x, y - 74, dmg, n60('#ffffff', '#22252b'), 27); else if (dmg > 0) F.num(x + R(-10, 10) - dir * 14, y - 40, String(dmg), sc.st('b', 60, cls === 2 ? '#ffe27a' : cls === 3 ? '#ffd0a8' : '#ffffff', cls === 2 ? '#7a1f0a' : '#22252b', 6), 27 + Math.min(36, dmg * 0.22), { life: big ? 58 : 44, vx: -dir * 0.4, tag: tg });
   sc.shake(cls === 2 ? 13 : 1.2 + pw * 2.4); sc.punch(cls === 2 ? 0.075 : 0.008 + pw * 0.015, x, y, Math.cos(ang) * pw * 6, Math.sin(ang) * pw * 5); f.rec = { t: 0, d: dir, p: pw, u: up ? 1 : 0 };
   if (p.y === 0 || up) F.smoke(f.x, 2 + Math.round(pw * 2), dusty(sc), 0.6 + pw * 0.2, up ? 0 : dir);
-  if (big) { F.focus(x, y, 8 + pw * 2, { c: Q.l, r: 170 + pw * 26, a: 0.5 + pw * 0.13 }); sc.dimKick(0.2 + pw * 0.1, shade(Q.d, 0.4)); F.shock(x, y, 220 + pw * 70, 0.018 + pw * 0.007); if (p.y === 0 && pw > 1.9) F.crack(f.x, pw * 0.5); }
-  if (cls === 2) { sc.flash(0xfff4dc, 0.45, 0.06); sc.pulse = 1; F.rays(x, y, 60, 420, 18, 0xffd27a, 18, 12); } st.hit && st.hit(dmg / 60 + (cls === 2 ? 1 : 0), x);
+  if (big) { if (Q.sk) Q.sk.swirl(F, x, y, 9 + pw * 3, Q.l, 150 + pw * 22, 14, 0.4 + pw * 0.13); else F.focus(x, y, 8 + pw * 2, { c: Q.l, r: 170 + pw * 26, a: 0.5 + pw * 0.13 }); sc.dimKick(0.2 + pw * 0.1, shade(Q.d, 0.4)); if (!Q.sk) F.shock(x, y, 220 + pw * 70, 0.018 + pw * 0.007); if (p.y === 0 && pw > 1.9) F.crack(f.x, pw * 0.5); }
+  if (cls === 2) { sc.flash(0xfff4dc, 0.45, 0.06); sc.pulse = 1; if (!Q.sk) F.rays(x, y, 60, 420, 18, 0xffd27a, 18, 12); } st.hit && st.hit(dmg / 60 + (cls === 2 ? 1 : 0), x);
 }
 // đỡ: tấm chắn cong bật ra trước mặt, tia lửa văng ngược về phía người đánh
 function block(sc, F, e, f, P) {
@@ -50,7 +50,7 @@ export function onEvent(sc, g, e) {
     case EV.WHOOSH: whoosh(sc, F, g, e, p, f, P); break;
     case EV.CAST: cast(sc, F, g, e, p, f, P); break;
     case EV.SUPER: // dừng hình: lực dồn về người ra chiêu, sàn nứt dưới chân
-      F.gather(() => [f.x, -f.y - 118], P, 30, 22, 260); F.crack(f.x, 1.6, { gl: P.m, c: shade(P.d, 0.6), life: 110 }); F.focus(f.x, -f.y - 118, 34, { c: P.l, n: 40, r: 240, a: 0.6 }); F.rubble(f.x, 9, [shade(dust, 0.72), P.d], 1.2); F.ring(f.x, 4, 30, 260, P.m, 30, 18, { flat: 0.2, layer: 0 }); F.ring(f.x, -f.y - 118, 40, 330, WH, 26, 20); sc.punch(0.06, f.x, -f.y - 118, 0, 0); break;
+      F.gather(() => [f.x, -f.y - 118], P, 30, 22, 260); F.crack(f.x, 1.6, { gl: P.m, c: shade(P.d, 0.6), life: 110 }); if (P.sk) P.sk.swirl(F, f.x, -f.y - 118, 36, P.l, 230, 20, 0.6); else F.focus(f.x, -f.y - 118, 34, { c: P.l, n: 40, r: 240, a: 0.6 }); F.rubble(f.x, 9, [shade(dust, 0.72), P.d], 1.2); F.ring(f.x, 4, 30, 260, P.m, 30, 18, { flat: 0.2, layer: 0 }); F.ring(f.x, -f.y - 118, 40, 330, WH, 26, 20); sc.punch(0.06, f.x, -f.y - 118, 0, 0); break;
     case EV.LAUNCH: { const x = X(e.a); F.slam(x, 0.7, Q, dust); for (let k = 0; k < 8; k++) { const xx = x + R(-58, 58), h = R(130, 320), w = R(7, 15), c = k % 3 ? WH : Q.l; F.add(R(13, 21), (G, t, q) => { const u = ez.out3(q), b = 1 - q; kite(G, xx, -40 - h * u - 100, xx, -20 - h * u * 0.55, w * b + 3, COL(0x1d1f29, 0.4 * b), 0.3); kite(G, xx, -40 - h * u - 100, xx, -20 - h * u * 0.55, w * b, COL(c, b), 0.3); }); } sc.punch(0.02, x, -90, 0, -10); break; }
     case EV.LAND: F.smoke(X(e.a), e.b ? 9 : 3, dust, e.b ? 1 : 0.55); if (e.b) { sc.shake(4); sc.punch(0.008, X(e.a), 0, 0, 5); F.ring(X(e.a), 4, 20, 130, WH, 15, 9, { flat: 0.2, layer: 0 }); } break;
     case EV.JUMP: F.smoke(X(e.a), 4, dust, 0.7); F.ring(X(e.a), 4, 12, 64, WH, 12, 6, { flat: 0.2, layer: 0 }); break;

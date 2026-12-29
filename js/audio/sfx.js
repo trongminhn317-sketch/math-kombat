@@ -44,6 +44,10 @@ export class Sfx {
     const s = this.s, P = pan * 0.7, p = e.p, now = s.c.currentTime; switch (e.t) {
       case EV.HIT: {
         const d = e.c, cls = e.d, v = g.p[p]; if (cls === 4) { if (this.ok('tk', 0.03)) { s.drum('tek', { g: 0.3, pan: P, rate: 1.1 + (v.cbHits % 9) * 0.05 }); this.slap(1500, 0.04, 0.2, P); } break; } if (cls === 8) { this.ping(880, 0.2, P); this.slap(900, 0.06, 0.25, P); break; }
+        if (g.p[1 - p].ch === 7) { // Lagrange: tiếng trầm tròn, chuông đồng của mô hình hành tinh và một tiếng vút cong, không có tiếng xé
+          const z = Math.min(1, d / 90), f = 185 * st([0, 4, 7, 11][g.p[1 - p].four & 3]); this.thump(120 + 40 * z, 36, 0.14 + 0.16 * z, 0.6 + 0.4 * z, P); this.slap(620, 0.05 + 0.05 * z, 0.3 + 0.2 * z, P); s.note('gong', f, { g: 0.2 + 0.26 * z, pan: P, rev: 0.3 }); this.ping(f * 4, 0.1 + 0.1 * z, P); s.tone({ f: f * 6, f1: f * 2, d: 0.16 + 0.16 * z, g: 0.09 + 0.07 * z, pan: P }); if (d >= 40) this.boomy(cls === 2 ? 1 : Math.min(0.95, (d - 15) / 70), P); if (cls === 2) s.drum('crash', { g: 0.34, rate: 0.7, pan: P });
+          if (v.cbN >= 2) this.harp(392 * st(PENT[Math.min(PENT.length - 1, v.cbN - 2)]), 0.2, P); break;
+        }
         const k = Math.min(1, d / 90); this.thump(150 + 60 * k, 44, 0.1 + 0.12 * k, 0.5 + 0.35 * k, P); this.slap(cls >= 1 ? 850 : 1700, 0.05 + 0.07 * k, 0.42 + 0.2 * k, P); this.paper(0.2 + 0.3 * k, 0.08 + 0.16 * k, P, 2000 + 900 * (1 - k)); if (d >= 40) { s.drum('snare', { g: 0.22 + 0.26 * k, pan: P, rate: 0.8 }); this.boomy(cls === 2 ? 1 : Math.min(0.9, (d - 25) / 75), P); } if (d >= 75 || cls === 2) this.tear(0.24, 0.24, P); if (cls === 2) s.drum('crash', { g: 0.34, rate: 0.8, pan: P });
         if (v.cbN >= 2) this.harp(392 * st(PENT[Math.min(PENT.length - 1, v.cbN - 2)]), 0.2, P); break; // combo dài thì tiếng đàn leo dần
       }
@@ -157,9 +161,9 @@ export class Sfx {
       case 5: s.drum('tek', { g: 0.34, rate: 1.5, pan: P }); this.ping(1480, 0.14, P); break;
       case 6: s.drum('dum', { g: 0.5, rate: 0.8, pan: P }); break;
       case 7: this.boomy(0.7, P); s.tone({ f: e.b ? 160 : 640, f1: e.b ? 640 : 160, d: 0.24, g: 0.24, pan: P, type: 'triangle' }); this.whoosh(e.b ? 300 : 2400, e.b ? 2600 : 300, 0.26, 0.5, P); this.ping(554.4, 0.24, P); break;
-      case 8: this.arp('bell', [554.4, 740, 1108.7], 0.03, 0.22, P); break;
-      case 9: this.boomy(0.6 + e.b * 0.15, P); this.thump(170 - e.b * 20, 42, 0.26, 0.7, P); s.note('gong', 185 * st([0, 4, 7][e.b] || 0), { g: 0.42, pan: P, rev: 0.4 }); break;
-      case 10: this.boomy(1, 0); s.nz({ f: 260, f1: 5600, q: 0.5, a: 0.02, d: 0.5, g: 0.6 }); s.drum('crash', { g: 0.6, rev: 0.4 }); s.drum('school', { g: 0.8, rate: 0.7, rev: 0.5 }); this.arp('bell', [370, 466.2, 554.4, 740, 1108.7], 0.045, 0.3, 0); s.note('gong', 92.5, { t: now + 0.04, g: 0.62, rev: 0.5 }); this.thump(130, 30, 0.5, 0.9, 0); break;
+      case 8: this.arp('bell', [554.4, 740, 1108.7], 0.03, 0.22, P); this.thump(90, 40, 0.3, 0.5, P); s.tone({ f: 46, f1: 92, d: 0.9, g: 0.3 }); break;
+      case 9: this.boomy(0.8 + e.b * 0.1, P); this.thump(180 - e.b * 26, 34, 0.32, 0.85, P); s.drum('crash', { g: 0.2 + e.b * 0.1, rate: 1.25 - e.b * 0.12, pan: P }); s.nz({ f: 3200, f1: 300, q: 0.6, a: 0.002, d: 0.22, g: 0.4, pan: P }); s.note('gong', 185 * st([0, 4, 7][e.b] || 0), { g: 0.44, pan: P, rev: 0.4 }); if (e.b === 2) { s.nz({ t: now + 0.05, b: s.pink, f: 180, f1: 5200, q: 1.4, a: 0.2, d: 0.05, g: 1.1 }); s.tone({ t: now + 0.05, f: 70, f1: 640, d: 0.22, g: 0.3, type: 'sawtooth' }); } break;
+      case 10: this.boomy(1, 0); s.tone({ f: 74, f1: 24, d: 1.1, g: 1 }); s.nz({ b: s.pink, f: 900, f1: 60, q: 0.4, a: 0.002, d: 1.1, g: 1.3 }); s.nz({ f: 260, f1: 5600, q: 0.5, a: 0.02, d: 0.5, g: 0.6 }); s.drum('crash', { g: 0.9, rate: 0.85, rev: 0.6 }); s.drum('school', { g: 0.8, rate: 0.6, rev: 0.6 }); this.arp('bell', [370, 466.2, 554.4, 740, 1108.7], 0.045, 0.3, 0); s.note('gong', 92.5, { t: now + 0.04, g: 0.75, rev: 0.6 }); this.thump(140, 26, 0.6, 1, 0); s.drum('kick', { t: now + 0.2, g: 0.8, rate: 0.6 }); s.tone({ t: now + 0.2, f: 58, f1: 26, d: 0.6, g: 0.6 }); for (let q = 0; q < 6; q++) s.drum('tek', { t: now + 0.3 + q * 0.06, g: 0.2, rate: 0.6 + (q % 3) * 0.2 }); break;
       case 11: this.paper(0.16, 0.1, P); this.ping(370, 0.1, P); break;
       case 12: this.ping(932.3, 0.24, P); this.slap(1400, 0.06, 0.24, P); break;
       default: break;
