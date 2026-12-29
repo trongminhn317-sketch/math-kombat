@@ -1,4 +1,4 @@
-dafc78a2a7dd
+d726117beb80
 index.html
 js/ai/bot.js
 js/ai/brain.js
@@ -68,6 +68,7 @@ js/ui/screens.js
 js/ui/sketch.js
 js/ui/store.js
 js/ui/train.js
+js/ui/vuot.js
 js/ver.js
 css/style.css
 snd/bua.mp3
