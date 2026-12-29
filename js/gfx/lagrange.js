@@ -25,21 +25,21 @@ const apex = (b) => { const x = (b.a + b.c) >> 1; return [X(x), Y(polyAt(b, x))]
 function pln(sc, G, o, P, x, y) {
   const n = o.v ? 26 : 2, a = cl(o.t / 5), end = o.c + o.e * (o.v ? 0 : 2400), far = (end - o.x) * o.e > 0; if (far) { const q = curve(o, o.x, end, n); for (let i = 0; i + 3 < q.length; i += 2) dash(G, q[i], q[i + 1], q[i + 2], q[i + 3], 4.5, P.m, 0.8 * a, -sc.t * 2 + i * 7, 18); }
   if (Math.abs(o.x - o.a) > 600) bold(G, curve(o, o.a, o.x, n), 11, P, a);
-  knot(sc, G, X(o.a), Y(o.b), 10, P, a, 'x₀', 0); knot(sc, G, X(o.c), Y(o.d), 12, P, a, o.v ? 'x₂' : 'x₁', 1); if (o.v) { const m = apex(o); knot(sc, G, m[0], m[1], 10, P, a, 'x₁', 0); sc.fm('lin2', m[0], sc.top(m[1] - 66, 190), 25, { a }); } else sc.fm('lin1', X((o.a + o.c) >> 1), Math.min(Y(o.b), Y(o.d)) - 62, 25, { a });
+  knot(sc, G, X(o.a), Y(o.b), 10, P, a, 'x₀', 0); knot(sc, G, X(o.c), Y(o.d), 12, P, a, o.v ? 'x₂' : 'x₁', 1); if (o.v) { const m = apex(o); knot(sc, G, m[0], m[1], 10, P, a, 'x₁', 0); }
   const y1 = Y(polyAt(o, o.x + o.e * 300)), an = Math.atan2(y1 - y, o.e * 15); G.blob(x, y, 90, COL(P.l, 0.7), 1.4, true); comet(G, x, y, an, 170, 54, P, 1); planet(G, x, y, 23, sc.t * 2, P);
 }
 // vạch ràng buộc: nửa sau vẽ mờ, nửa trước rõ; hai đầu có tường ánh sáng
 function rbc(sc, G, o, P) {
   const t = sc.t, r = o.a / 20, x = X(o.x), y = sc.fp(x, 0.5)[1], done = o.c === 1, lf = o.v ? C.s3.lifeE : C.s3.lifeW, a = done ? cl(1 - (o.t - lf) / 14) : cl(o.t / 6) * cl((lf - o.t) / 10 + 0.3), u = ez.out3(cl(o.t / C.s3.arm)), arm = o.t >= C.s3.arm, H = (done ? 150 : 118) * u, z = r * u * (done ? (o.v ? 1.25 : 0.55 + 0.45 * a) : 1); if (a <= 0) return;
-  G.oval(x, y, z, 24, 0, COL(P.m, 0.2 * a)); G.oval(x, y, z, 24, 0, COL(INK, 0.9 * a), 13); G.oval(x, y, z, 24, 0, COL(arm ? P.m : P.d, a), 8, 0); G.oval(x, y, z, 24, 0, COL(P.l, a), 3);
+  const E = []; for (let i = 0; i < 40; i++) { const h = i / 40 * TAU; E.push(x + Math.cos(h) * z, y + Math.sin(h) * 22); } G.poly(E, COL(P.m, 0.22 * a)); G.path(E, 12, COL(INK, 0.9 * a), 1, 0, 0, true); G.path(E, 7, COL(arm ? P.m : P.d, a), 1, 0, 0, true); G.path(E, 2.6, COL(P.l, a), 1, 0, 0, true);
   for (const s of [-1, 1]) { const X0 = x + s * z; for (let i = 0; i < 5; i++) G.box(X0 - 4 - i * 5, y - H * (1 - i * 0.13), 8 + i * 10, H * (1 - i * 0.13), COL(i ? P.l : P.m, (i ? 0.1 : 0.45) * a)); G.line(X0, y, X0, y - H, 8, COL(INK, 0.9 * a)); G.line(X0, y, X0, y - H, 4.5, COL(arm ? P.l : P.m, a), 14, COL(P.m, 0.7 * a)); G.circle(X0, y - H, 9, COL(INK, a)); G.circle(X0, y - H, 6, COL(arm ? GOLD : P.l, a));
     // mũi tên gradien: W chỉ vào tâm (giữ lại), E chỉ ra ngoài (đẩy đi)
     if (arm) { const dir = o.v ? s : -s; for (let k = 0; k < 2; k++) { const q = (t * 0.03 + k / 2) % 1, xx = X0 + dir * (10 + q * 46), b = Math.sin(q * Math.PI) * a, yy = y - 46 - k * 34; G.line(xx - dir * 26, yy, xx, yy, 10, COL(INK, 0.8 * b)); G.tri(xx - dir * 2, yy - 14, xx - dir * 2, yy + 14, xx + dir * 21, yy, COL(INK, 0.9 * b)); G.line(xx - dir * 25, yy, xx, yy, 5.5, COL(P.l, b)); G.tri(xx, yy - 9, xx, yy + 9, xx + dir * 15, yy, COL(P.l, b)); } } }
-  sc.math('g = 0', x + z, y - H - 26, 25, { a }); if (!done) sc.fm('lag2', x, y + 44, 21, { a: a * 0.95 });
+  sc.math('g = 0', x + z, y - H - 26, 25, { a });
 }
 // tam giác đều ba thiên thể, quay quanh tâm; bán kính co lại rồi sập
 const spin = (t) => t * 0.052 + t * t * 0.0006 - Math.PI / 2;
-const rad = (t) => RT * ez.out3(cl(t / 14)) * (t < U.at[2] + 4 ? 1 : 1 - ez.in2(cl((t - U.at[2] - 4) / (U.end - U.at[2] - 4))));
+const rad = (t) => RT * ez.out3(cl(t / 14)) * (t < U.at[2] + 4 ? 1 : 1 - cl((t - U.at[2] - 4) / (U.end - U.at[2] - 4)) ** 2);
 function trj(sc, G, o, P) {
   const t = o.t, x = X(o.x), y = -138, r = rad(t), a = t < U.end ? 1 : cl(1 - (t - U.end) / 16), lk = t >= U.follow, V = []; for (let q = 0; q < 3; q++) { const h = spin(t) + q * TAU / 3; V.push([x + Math.cos(h) * r, y + Math.sin(h) * r * 0.82, h]); }
   if (t >= U.end) return; G.blob(x, y, 230, COL(P.m, 0.5 * a), 1.5, true); G.oval(x, y, r, r * 0.82, 0, COL(INK, 0.6 * a), 7); G.oval(x, y, r, r * 0.82, 0, COL(P.l, 0.95 * a), 3.5);
@@ -89,7 +89,7 @@ export const LAGRANGE = {
       case 4: { // tiếp tuyến tại c, song song với dây cung
         const X0 = X(e.c) + (e.b ? 0 : 46 * d), Y0 = e.b ? Y(e.d) - 84 : -f.y - 122; F.add(30, (G, t, k) => { const a = k > 0.6 ? (1 - k) / 0.4 : 1, L = 170 * ez.out3(cl(k * 4)); G.line(X0 - L, Y0, X0 + L, Y0, 13, COL(INK, 0.9 * a)); G.line(X0 - L, Y0, X0 + L, Y0, 7.5, COL(GOLD, a), 12, COL(GOLD, 0.7 * a)); G.line(X0 - L, Y0, X0 + L, Y0, 2.6, COL(WH, a)); node(G, X0, Y0, 10, P.m, a); sc.math('c', X0, Y0 - 27, 28, { a }); sc.fm('lag1', X0, sc.top(Y0 - 84, 190), 27, { a }); }); F.star(X0, Y0, 34, GOLD, { n: 4, life: 12 }); if (!e.b) { F.slash({ x: X0, y: Y0, r: 118, a0: d > 0 ? -1.7 : Math.PI + 1.7, sw: 2.7 * d, w: 46, P, life: 14, delay: 1 }); sc.punch(0.014, X0, Y0, d * 5, 0); } break; }
       case 5: F.ring(x, y, 62, 16, GOLD, 12, 10); F.star(x, y, 26, GOLD, { n: 4, life: 10 }); break;
-      case 6: F.num(x, -210, e.b ? 'g ≥ 0' : 'g ≤ 0', m('#ffffff', '#3f4e0c'), 32, { rot: 0, vx: 0, life: 36, tag: 'g' + e.p }); break;
+      case 6: break;
       case 7: { const v = sc.fig[1 - e.p], s = Math.sign(e.d) || 1; sc.shake(7); F.hit(v.x, -v.y - 110, s > 0 ? 0 : Math.PI, 1.1, P, P); F.add(26, (G, t, k) => { const a = 1 - k, L = 190 * ez.out3(cl(k * 2.6)), y0 = -v.y - 112, x1 = v.x + s * L; G.line(v.x, y0, x1, y0, 26, COL(INK, a)); G.tri(x1 - s * 4, y0 - 34, x1 - s * 4, y0 + 34, x1 + s * 48, y0, COL(INK, a)); G.line(v.x, y0, x1, y0, 16, COL(P.m, a), 14, COL(P.m, 0.6 * a)); G.tri(x1, y0 - 24, x1, y0 + 24, x1 + s * 37, y0, COL(P.m, a)); G.line(v.x, y0 - 3, x1, y0 - 3, 5, COL(P.l, a)); sc.fm(e.b ? 'lam' : 'lap', v.x + s * 60, sc.top(y0 - 92, 170), 38, { a: cl(a * 2) }); }); sc.punch(0.026, v.x, -v.y - 100, s * 12, 0); break; }
       case 8: F.ring(X(e.b), -138, RT + 60, RT - 10, GOLD, 12, 10); sc.shake(3); break;
       case 9: { const xx = X(e.c), h = spin(U.at[e.b]) + e.b * TAU / 3, x0 = xx + Math.cos(h) * RT, y0 = -138 + Math.sin(h) * RT * 0.82; F.add(13, (G, t, k) => { const u = ez.out3(cl(k * 2.2)), a = 1 - k; comet(G, lerp(x0, xx, u), lerp(y0, -118, u), Math.atan2(-118 - y0, xx - x0), 200 * a + 30, 74, P, a); }); F.hit(xx, -118, Math.atan2(-118 - y0, xx - x0), 1.2 + e.b * 0.2, P, P); F.ring(xx, -118, 20, 150 + e.b * 30, WH, 16, 15); sc.shake(6 + e.b * 2); sc.punch(0.024, xx, -118, Math.cos(h) * -10, 4); break; }
