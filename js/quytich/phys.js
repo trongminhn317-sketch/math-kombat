@@ -120,3 +120,14 @@ export function segHit(u, v, b, w = 0) {
 }
 // vũ khí của a: cả thân gậy, thêm vệt đầu gậy vừa quét qua khung này nên vung nhanh không bị lọt
 export function caneHit(a, b, w = 0, sweep = 0) { const t = a.p[T], h = segHit(a.p[HF], t, b, w); return h < 0 && sweep ? segHit({ x: t.ox, y: t.oy }, t, b, w) : h; }
+// ---- thân đặc: hai người không đi xuyên qua nhau ----
+// vectơ ngắn nhất từ đoạn a-b tới đoạn c-d, đoạn sau dời thêm (sx, sy). Ghi vào O: [khoảng cách, x, y]
+const O = [0, 0, 0], pt = (px, py, ax, ay, bx, by, k) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))), x = ax + dx * t - px, y = ay + dy * t - py, d = len(x, y); if (d < O[0]) { O[0] = d; O[1] = x * k; O[2] = y * k; } };
+export const GAP = 64;   // hai thân gần nhất chừng này: vừa chạm vai, đầu không đè lên nhau
+export function bodyGap(A, B, sx, sy) {
+  O[0] = 1e9; O[1] = 1; O[2] = 0; for (const [i, j] of [[P, N], [N, H]]) for (const [m, n] of [[P, N], [N, H]]) {
+    const a = A[i], b = A[j], c = B[m], d = B[n], cx = c.x + sx, cy = c.y + sy, dx = d.x + sx, dy = d.y + sy, ux = b.x - a.x, uy = b.y - a.y, vx = dx - cx, vy = dy - cy;
+    if ((ux * (cy - a.y) - uy * (cx - a.x)) * (ux * (dy - a.y) - uy * (dx - a.x)) < 0 && (vx * (a.y - cy) - vy * (a.x - cx)) * (vx * (b.y - cy) - vy * (b.x - cx)) < 0) { O[0] = 0; const k = (cx + dx - a.x - b.x) < 0 ? -1 : 1; O[1] = k; O[2] = 0; return O; }
+    pt(a.x, a.y, cx, cy, dx, dy, 1); pt(b.x, b.y, cx, cy, dx, dy, 1); pt(cx, cy, a.x, a.y, b.x, b.y, -1); pt(dx, dy, a.x, a.y, b.x, b.y, -1);
+  } return O;
+}

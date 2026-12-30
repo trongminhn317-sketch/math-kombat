@@ -1,5 +1,5 @@
 // Luật chế độ vật lý. Không dùng Math.random hay hàm lượng giác của máy, nên hai máy nhận cùng nút bấm sẽ ra cùng kết quả.
-import { Body, caneHit, segHit, sn, cs, len, P, N, H, HF, T, FF, FB, NP, C, G } from './phys.js';
+import { Body, caneHit, segHit, bodyGap, GAP, sn, cs, len, P, N, H, HF, T, FF, FB, NP, C, G } from './phys.js';
 import { MAPS, plats } from './maps.js';
 export { P, N, H, HF, T, NP };
 export const KIND = ['P', 'L'];
@@ -35,7 +35,7 @@ export class Sim {
     const W = (this.W = plats(this.map, this.t, this.dips)); void W0;
     for (let i = 0; i < 2; i++) this.control(this.p[i], this.p[1 - i], this.ph === 1 ? I[i] : blank());
     for (const q of this.p) { q.vy0 = q.b.p[P].vy; q.wasGr = q.b.gr; q.b.step(W); if (q.b.wh > 8 && this.ph > 0) this.emit('wall', q.i, q.b.p[N].x, q.b.p[N].y, q.b.wh); if (q.wasGr <= 0 && q.b.gr > 0) { const v = q.vy0; if (v > 6) { this.emit('land', q.i, q.b.p[P].x, q.b.gy, v); const d = this.dips[q.b.on]; if (d) d.v += Math.min(7, v * 0.35); q.b.p[P].vy += v * 0.16; if (v > 20 && q.b.stun > 0) for (const z of q.b.p) z.vy = -Math.abs(z.vy) * 0.3 - v * 0.22; } } }
-    this.sep(); this.weapons(); this.objs();
+    this.solid(); this.weapons(); this.objs();
     if (this.ph === 1) for (const q of this.p) { if (!q.ko && (q.b.p[P].y > this.map.kill || Math.abs(q.b.p[P].x) > 2300)) { q.ko = 2; q.hp = 0; this.emit('fall', q.i, q.b.p[P].x, this.map.kill); this.emit('ko', q.i, q.b.p[P].x, this.map.kill, 1); } }
     if (this.ph === 1 && (this.p[0].ko || this.p[1].ko)) { this.ph = 2; this.pt = 0; const a = this.p[0].ko, b = this.p[1].ko; this.res = a && b ? -1 : a ? 1 : 0; this.last = this.res; if (this.res >= 0) { this.w[this.res]++; } this.emit('end', this.res, 0, 0, a === 2 || b === 2 ? 1 : 0); if (this.need !== VH && (this.w[0] >= this.need || this.w[1] >= this.need)) { this.over = 1; this.emit('match', this.res, 0, 0); } }
     if (this.ph === 2) { this.pt++; const w = this.p[this.res]; if (w && !w.ko && this.pt === 40 && w.b.gr > 0) w.b.act = { n: 'win', t: 0 }; if (!this.over && this.pt > 135) this.next(); }
@@ -88,11 +88,31 @@ export class Sim {
     const b = q.b, d = q.dash, o = b.p; d.t++; const cx = (o[P].x + o[N].x) / 2, cy = (o[P].y + o[N].y) / 2;
     if (d.k === 3) { const u = Math.min(1, d.t / d.n), s = u * u * (3 - 2 * u), X = d.x0 + (d.X - d.x0) * s, Y = d.y0 + (d.Y - d.y0) * s; b.path = [X - o[P].x, Y - o[P].y]; if (d.t >= d.n) { q.dash = null; b.path = 0; b.slow(0.1); b.tone = 1; const dx = e.b.p[P].x - o[P].x; b.f = dx > 0 ? 1 : -1; this.emit('ghost', q.i, o[P].x, o[P].y, 1); if (d.back) { b.act = { n: 'strong', t: 5, W: 8, end: 40, pw: 0.45 }; q.pwr = 0.45; q.hitDone = 0; this.emit('swing', q.i, o[P].x, o[P].y, 0.45); } } return; }
     if (q.ch === 0) b.path = [d.vx, d.vy]; else { const u = d.t / d.n, X = d.x0 + d.dx * u, Y = d.y0 + d.dy * u + d.h * 4 * u * (1 - u); b.path = [(X - d.px), (Y - d.py)]; d.px = X; d.py = Y; b.act.an = angTo(b.path[0] * b.f, b.path[1]); }
-    if (!q.hitDone) { const t = e.b.p, w = q.ch ? 32 : 26; let at = segHit(o[HF], o[T], e.b, w); if (at < 0) at = segHit(o[P], o[N], e.b, w + 10); if (at >= 0) { const [vx, vy] = b.path, l = len(vx, vy) || 1; if (this.hurt(e, q.ch ? 10 : 14, vx / l, vy / l - 0.5, q.ch ? 17 : 19, t[at].x, t[at].y, { stun: 26, fz: 8, pw: 2, at })) q.hitDone = 1; } }
+    this.dashHit(q, e);
     // đụng nền thì dừng
     if (d.t >= d.n || (b.path[1] > 4 && o[P].y > this.gy(o[P].x, o[P].y - 60) - 40 && o[P].y < this.gy(o[P].x, o[P].y - 60) + 60)) { q.dash = null; b.path = 0; b.slow(0.3); }
   }
-  sep() { const a = this.p[0].b, b = this.p[1].b; if (this.p[0].ghost || this.p[1].ghost || this.p[0].dash || this.p[1].dash) return; for (const i of [P, N, H]) for (const j of [P, N, H]) { const A = a.p[i], B = b.p[j], dx = B.x - A.x, dy = B.y - A.y, d = len(dx, dy) || 1, m = 46; if (d < m) { const k = (m - d) / d * 0.12; A.vx -= dx * k; B.vx += dx * k; A.vy -= dy * k * 0.3; B.vy += dy * k * 0.3; } } }
+  dashHit(q, e, near = 0) {
+    if (q.hitDone || !q.b.path) return; const o = q.b.p, t = e.b.p, w = q.ch ? 32 : 26; let at = segHit(o[HF], o[T], e.b, w); if (at < 0) at = segHit(o[P], o[N], e.b, w + 10); if (at < 0 && near) at = N; if (at < 0) return;
+    const [vx, vy] = q.b.path, l = len(vx, vy) || 1; if (this.hurt(e, q.ch ? 10 : 14, vx / l, vy / l - 0.5, q.ch ? 17 : 19, t[at].x, t[at].y, { stun: 26, fz: 8, pw: 2, at })) q.hitDone = 1;
+  }
+  // thân đặc: chạm là dừng, muốn sang bên kia thì nhảy qua đầu; chỉ chiêu dịch chuyển (ghost) mới xuyên. Cả người cùng dời một khối nên không rung
+  solid() {
+    const [p, q] = this.p, A = p.b, B = q.b, a = A.p, b = B.p; if (this.ph === 2 || p.ko || q.ko || p.ghost || q.ghost || p.dash && p.dash.k === 3 || q.dash && q.dash.k === 3) return;
+    // quãng dời tương đối trong khung này; đi nhanh thì dò từng chặng ngắn để không lọt qua nhau
+    const mx = b[P].x - b[P].ox - a[P].x + a[P].ox, my = b[P].y - b[P].oy - a[P].y + a[P].oy, l = len(mx, my), n = l > 20 ? Math.ceil(l / 20) : 1; let g = null, bx = 0, by = 0;
+    for (let k = 1; k <= n; k++) { const z = k / n - 1; g = bodyGap(a, b, mx * z, my * z); if (g[0] < GAP) { bx = mx * z; by = my * z; break; } g = null; } if (!g) return;
+    const d = g[0]; let nx = d > 0.01 ? g[1] / d : g[1], ny = d > 0.01 ? g[2] / d : 0; const e = Math.min(GAP - d, 9); const top = Math.abs(ny) > 0.6;   // top: một người ở trên đầu người kia
+    if (!top) { ny *= 0.3; const m = len(nx, ny) || 1; nx /= m; ny /= m; }
+    const X = bx + nx * e, Y = by + ny * e, gA = A.gr > 0, gB = B.gr > 0;
+    // chia phần dời: đang đứng thì không bị ép xuống sàn, không bị đẩy khỏi mép bệ hay vào tường
+    const stuck = (z, dx) => { const h = z.p[P]; if (z.edge && Math.abs(h.x + dx) > z.edge - 34 && h.x * dx > 0) return 1; const w = z.gr > 0 && this.W[z.on]; return w && Math.abs(h.x + dx - w.x) > w.w / 2 - 24 && (h.x - w.x) * dx > 0 && this.gy(h.x + dx + (dx > 0 ? 30 : -30), z.gy - 40) > z.gy + 60 ? 1 : 0; };
+    const sA = stuck(A, -X), sB = stuck(B, X), kx = sA === sB ? 0.5 : sA ? 1 : 0, ky = gA && !gB ? 1 : gB && !gA ? 0 : 0.5;   // phần của người thứ hai
+    A.move(-X * (1 - kx), gA ? 0 : -Y * (1 - ky)); B.move(X * kx, gB ? 0 : Y * ky);
+    const vn = (b[P].vx - a[P].vx) * nx + (b[P].vy - a[P].vy) * ny; if (vn < 0) { A.push(vn * nx * (1 - kx), gA ? 0 : vn * ny * (1 - ky)); B.push(-vn * nx * kx, gB ? 0 : -vn * ny * ky); }
+    if (top) { const u = ny > 0 ? p : q, w = ny > 0 ? q : p, dx = u.b.p[P].x - w.b.p[N].x, s = Math.abs(dx) > 8 ? (dx > 0 ? 1 : -1) : Math.abs(u.b.p[P].vx) > 0.6 ? (u.b.p[P].vx > 0 ? 1 : -1) : u.b.f; if (u.b.gr <= 0) u.b.push(s * 0.9, 0); }   // rơi trúng đầu thì trượt sang bên
+    for (const [z, o] of [[p, q], [q, p]]) if (z.dash) { this.dashHit(z, o, 1); z.dash = null; z.b.path = 0; z.b.slow(0.3); }   // lao trúng ai thì dừng ngay ở người đó
+  }
   weapons() {
     for (const q of this.p) {
       const e = this.p[1 - q.i], b = q.b, a = b.act; if (q.ko || e.ko) continue;
