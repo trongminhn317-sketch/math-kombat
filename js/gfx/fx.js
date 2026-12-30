@@ -27,16 +27,18 @@ export function crescent(g, x, y, r, a0, sw, th, c, o = {}, gc = 0) {
 
 export class FX {
   constructor(sc) { this.sc = sc; this.L = []; this.P = []; this.T = new Map(); this.max = 150; this.w = 0; }
+  // vẽ các nét gắn với mặt sàn ở một độ cao khác
+  at(y, f) { this.oy = y || 0.001; f(); this.oy = undefined; }
   clear() { this.L.length = 0; this.P.length = 0; this.T.clear(); }
   // draw(g, t khung đã qua, k = t / life); lớp 0: sau người, 1: trước người, 2: theo màn hình
-  add(life, draw, layer = 1) { const e = { t: 0, life, draw, layer, on: true }; this.L.push(e); return e; }
+  add(life, draw0, layer = 1) { const oy = this.oy, draw = oy ? (g, t, k) => { const o = g.oy; g.oy = o + oy * g.cs; draw0(g, t, k); g.oy = o; } : draw0; const e = { t: 0, life, draw, layer, on: true }; this.L.push(e); return e; }
   update(dt) {
     for (let i = this.L.length - 1; i >= 0; i--) { const e = this.L[i]; e.t += dt; if (e.t >= e.life || !e.on) this.L.splice(i, 1); }
-    const P = this.P; for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; if (p.t >= p.life) { P[i] = P[P.length - 1]; P.pop(); continue; } p.vy += p.g * dt; const f = Math.pow(p.dr, dt); p.vx *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.ph += p.vp * dt; if (p.fl && p.y > 6 && p.vy > 0) { p.y = 6; p.vy *= -p.bn; p.vx *= 0.6; p.vr *= 0.5; p.vp *= 0.3; } }
+    const P = this.P; for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; if (p.t >= p.life) { P[i] = P[P.length - 1]; P.pop(); continue; } p.vy += p.g * dt; const f = Math.pow(p.dr, dt); p.vx *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.ph += p.vp * dt; if (p.fl && p.y > p.fy && p.vy > 0) { p.y = p.fy; p.vy *= -p.bn; p.vx *= 0.6; p.vr *= 0.5; p.vp *= 0.3; } }
   }
   draw(layer) { const g = this.sc.g; for (const e of this.L) if (e.layer === layer && e.t >= 0) e.draw(g, e.t, Math.min(1, e.t / e.life)); if (layer === 1) this.scraps(g); }
   // kind 0 tam giác giấy, 1 mảnh chữ nhật, 2 chấm, 3 vệt sáng, 4 cụm bụi, 5 cục đá nảy, 6 vệt nhọn bay nhanh
-  p(x, y, vx, vy, o = {}) { if (this.P.length >= this.max) { if (Math.random() < 0.5) return; this.P.shift(); } this.P.push({ x, y, vx, vy, t: 0, life: o.life || 40, s: o.s || 7, c: o.c ?? 0xffffff, k: o.k || 0, g: o.g ?? 0.32, dr: o.dr ?? 0.965, r: o.r ?? R(0, 6.28), vr: o.vr ?? R(-0.2, 0.2), ph: R(0, 6.28), vp: o.vp ?? R(0.1, 0.35), fl: o.fl ?? 1, gl: o.gl || 0, a: o.a ?? 1, w: o.w || 6, sd: (Math.random() * 97) | 0, bn: o.bn ?? 0.25 }); }
+  p(x, y, vx, vy, o = {}) { if (this.P.length >= this.max) { if (Math.random() < 0.5) return; this.P.shift(); } this.P.push({ x, y, vx, vy, t: 0, life: o.life || 40, s: o.s || 7, c: o.c ?? 0xffffff, k: o.k || 0, g: o.g ?? 0.32, dr: o.dr ?? 0.965, r: o.r ?? R(0, 6.28), vr: o.vr ?? R(-0.2, 0.2), ph: R(0, 6.28), vp: o.vp ?? R(0.1, 0.35), fl: o.fl ?? 1, gl: o.gl || 0, a: o.a ?? 1, w: o.w || 6, sd: (Math.random() * 97) | 0, bn: o.bn ?? 0.25, fy: 6 }); { const q = this.P[this.P.length - 1]; if (this.oy) { q.y += this.oy; q.fy = this.oy + 6; } else if (this.floorAt) q.fy = this.floorAt(q.x, q.y) + 6; } }
   scraps(g) {
     for (const p of this.P) {
       const k = p.t / p.life, a = p.a * (k > 0.65 ? (1 - k) / 0.35 : 1);

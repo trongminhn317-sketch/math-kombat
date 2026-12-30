@@ -89,7 +89,7 @@ export class Rig {
   solid(g, X, Y, face, hex, a, z = 1) { const c = COL(0xffffff, a), c2 = COL(hex, 1); z *= this.scale; if (this.ch === 0 && this.cape) this.capeDraw(g, X, Y, face, z, a, 1, { fc: hex, shadow: 0 }); for (let i = 0; i < this.n; i++) { const p = this.parts[i]; if (p.k === 2) continue; g.sprite(p.s, X + p.x * z * face, Y + p.y * z, p.r * face, p.sx * z * face, p.sy * z, c, c2); } }
   outline(g, X, Y, face, z, hex, a, w) { z /= this.scale; for (const [dx, dy] of [[w, 0], [-w, 0], [0, w], [0, -w], [w * 0.7, w * 0.7], [-w * 0.7, w * 0.7], [w * 0.7, -w * 0.7], [-w * 0.7, -w * 0.7]]) this.solid(g, X + dx, Y + dy, face, hex, a, z); }
   capeDraw(g, X, Y, face, z, a, fl, o) {
-    const [cx, cy] = this.cape, P = this.P, w = this.lag, u = this.flare, h = 118, bx = cx - 74 + w * 60 - Math.abs(w) * 10, by = Math.min(-6, cy + h + 20 - Math.abs(w) * 40 + u * -46), mx = cx + 6 + w * 34, my = Math.min(-8, cy + h + 14 - u * 30);
+    let [cx, cy] = this.cape, P = this.P, w = this.lag, u = this.flare, h = 118, bx = cx - 74 + w * 60 - Math.abs(w) * 10, by = Math.min(-6, cy + h + 20 - Math.abs(w) * 40 + u * -46), mx = cx + 6 + w * 34, my = Math.min(-8, cy + h + 14 - u * 30); if (this.cpt) [bx, by, mx, my] = this.cpt;
     const f = (x, y) => [X + x * z * face * (o.kx || 1), Y + y * z * (o.ky || 1)]; const A = f(cx + 16, cy), B1 = f(cx - 12, cy - 2), C = f(bx, by), D = f(mx, my), hex = fl > 0 ? (o.fc ?? 0xffffff) : this.pal.d, sh = o.shadow ?? 0.24; void P;
     if (sh > 0) g.poly([A[0] + 5, A[1] + 7, B1[0] + 5, B1[1] + 7, C[0] + 5, C[1] + 7, D[0] + 5, D[1] + 7], COL(0x12141c, sh * a));
     g.poly([A[0], A[1], B1[0], B1[1], C[0], C[1], D[0], D[1]], COL(hex, a)); if (fl > 0) return;

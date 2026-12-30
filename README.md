@@ -11,6 +11,7 @@ Mở `index.html` qua một địa chỉ web (GitHub Pages là đủ). Muốn ch
 | Đấu với máy | 3 mức, lần đầu mở là mức Dễ, xong trận có nút đổi mức. Mức Vừa và Khó nhớ thói quen của bạn |
 | Chơi với bạn bè | Tạo phòng, gửi đường dẫn, mã 5 ký tự hoặc mã QR |
 | Hai người một máy | Chung bàn phím hoặc tay cầm |
+| Quỹ Tích | Đánh nhau trên bệ nổi, 6 map: giữ cần lên cho đầy thanh rồi nhảy, trúng đòn nặng thì văng, rơi khỏi sàn là thua hiệp. Trang riêng `quytich.html`, hiện có Pythagoras và Lagrange, đấu với máy; dùng lại phím và cài đặt của game |
 | Vượt ải | 8 trận liên tiếp, khó dần |
 | Luyện tập | Học chơi từng người: 7 bài điều khiển, 8 bài chiêu, 4 combo rồi một trận thử. Mỗi bài có mẫu chạy bên cạnh, nút cần bấm sáng lên, bấm sai thì được nhắc sai ở đâu. Xong bài thì game hỏi qua bài tiếp theo hay tập tiếp, không tự chuyển; dấu × là về danh sách bài. Mục Tập tự do hiện số khung, sát thương, vùng trúng |
 | Sổ định lý | Xem thử từng chiêu cùng công thức và lời giải thích |
@@ -53,6 +54,7 @@ Chặn: giữ phím lùi. Điện thoại: cần trái để đi, nút tròn bê
 | `js/audio` | Tiếng và nhạc, tổng hợp ngay trong trình duyệt |
 | `js/net` | Phòng, nối máy, quay lại khung |
 | `js/ui`, `js/game` | Màn hình, nút bấm, vòng lặp trận đấu |
+| `js/quytich` | Chế độ Quỹ Tích: vật lý, luật, máy đấu, map và nút bấm riêng, vẽ bằng `js/gfx` |
 | `tools` | Kiểm tra luật, máy đấu máy để cân bằng |
 
 Cân bằng được đo thế nào và đã đổi những số nào so với kế hoạch: xem `CAN-BANG.md`.
@@ -60,7 +62,7 @@ Cân bằng được đo thế nào và đã đổi những số nào so với k
 ## Kiểm tra sau khi sửa
 
 ```
-npm test                                  # luật đấu, nút chạm, cùng đầu vào cùng kết quả, mọi bài học đều làm được
+npm test                                  # luật đấu, nút chạm, cùng đầu vào cùng kết quả, mọi bài học đều làm được, chế độ Quỹ Tích
 node tools/test-net.mjs 2                 # hai máy qua mạng giả lập: trễ, mất gói
 node tools/balance.mjs 24 2 0             # tỉ lệ thắng của mọi cặp, 24 trận mỗi cặp, máy cấp 2
 node tools/human.mjs 24 7                 # máy chơi vụng như người: né chậm, quên combo, bấm trượt (24 trận mỗi cặp của nhân vật số 7)
