@@ -4,7 +4,7 @@ const run = async (dir, map, seeds) => {
   const { Sim, P, N, H, blank } = await import(pathToFileURL(resolve(dir, 'quytich/sim.js'))); const { Bot } = await import(pathToFileURL(resolve(dir, 'quytich/bot.js')));
   const R = { f: 0, air: 0, hor: 0, under: 0, wall: 0, pin: 0, in: 0, limp: 0, n: {}, ex: [] };
   for (const sd of seeds) {
-    const S = new Sim([sd & 1, (sd >> 1) & 1], 0, map, 99); let s = sd * 7919 + 13; const r = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+    const S = new Sim([(sd + map) % 8, (sd * 3 + map + 1) % 8], 0, map, 99); let s = sd * 7919 + 13; const r = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
     const bot = sd % 3 === 0 ? new Bot(1, 1, sd) : null, C = [0, 1].map(() => ({ x: 0, y: 0, n: 0, hit: 0, k: 0, h: [], ins: 0, run: 0, up: 0 })), I = [blank(), blank()];
     for (let t = 0; t < 3600; t++) {
       for (let i = 0; i < 2; i++) {
