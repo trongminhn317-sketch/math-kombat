@@ -1,4 +1,4 @@
-f99188f30781
+0403aa55d71c
 index.html
 quytich.html
 js/ai/bot.js
@@ -63,9 +63,10 @@ js/net/room.js
 js/net/signal.js
 js/net/voice.js
 js/quytich/bot.js
-js/quytich/icons.js
-js/quytich/main.js
+js/quytich/chars.js
+js/quytich/hud.js
 js/quytich/maps.js
+js/quytich/mode.js
 js/quytich/phys.js
 js/quytich/prig.js
 js/quytich/scene.js
@@ -74,6 +75,7 @@ js/quytich/snd.js
 js/quytich/stage.js
 js/quytich/stage2.js
 js/quytich/touch.js
+js/quytich/ui.js
 js/ui/app.js
 js/ui/arcade.js
 js/ui/book.js
@@ -93,7 +95,6 @@ js/ui/store.js
 js/ui/train.js
 js/ui/vuot.js
 js/ver.js
-css/quytich.css
 css/style.css
 snd/bua.mp3
 snd/car.mp3
