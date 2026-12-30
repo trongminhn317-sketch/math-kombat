@@ -191,3 +191,5 @@ kbd { display:inline-block; min-width:1.7em; padding:.02em .45em; border-radius:
 #qpad .stick i { outline:.14rem dashed #1d7f8c; outline-offset:calc(4*var(--u)) } #qpad .tb:not(.wait):not(.t-HIT):not(.t-ULT) { outline:.14rem dashed #1d7f8c; outline-offset:calc(4*var(--u)) }
 .qt .qplan rect.mv { fill:#6cc7d3 }
 .qt footer .tog { white-space:nowrap } @media (max-width:740px) { .qt footer { gap:.45rem } .qt footer .lab > span { display:none } .qt footer .seg button { padding:.3rem .5rem; font-size:.92rem } .qt footer .tog { gap:.35rem; font-size:.92rem } .qt footer .btn { padding:.3rem .7rem; font-size:.95rem } .qt footer .btn.big { font-size:1.3rem; padding:.45rem 1.1rem } } @media (max-width:640px) { .qt footer { flex-wrap:wrap } }
+/* ô chưa vào lần nào: dấu chấm than đỏ ở góc, cùng kiểu với số tin nhắn chưa đọc */
+.item.chua { overflow:visible } .item.chua::before { border-radius:.35rem 0 0 .35rem } .item.chua::after { content:"!"; position:absolute; right:-.45rem; top:-.45rem; width:1.6rem; height:1.6rem; border-radius:50%; background:var(--red); color:#fff; font:900 1.1rem/1.6rem var(--ui); text-align:center; box-shadow:0 0 0 .12rem #fff }
