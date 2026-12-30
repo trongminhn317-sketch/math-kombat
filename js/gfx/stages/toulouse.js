@@ -1,12 +1,12 @@
 // Toulouse: quảng trường thành phố gạch hồng, nơi Fermat làm quan tòa. Cuốn Số học để mở giữa sân, bút tự ghi vào lề cho tới lúc hết chỗ.
-import { Base, COL, paper, dot, box, cl, ez, tint, rn, WH, TAU } from './base.js';
+import { Base, SIG, COL, paper, dot, box, cl, ez, tint, rn, WH, TAU } from './base.js';
 import { EV } from '../../core/const.js';
 import { SV } from '../../core/data.js';
 import { fsprite } from '../math.js';
 
 const NOTE = ['Tôi có một', 'chứng minh', 'tuyệt diệu,', 'nhưng lề', 'này hẹp', 'quá nên…'], CYC = 1150, GOLD = 0xffd873, LC = [0xffd873, 0xff9ec4, 0xb9a2ff], PK = 0xc2387c, BZ = 0.78;
 export class Toulouse extends Base {
-  constructor(sc) { super(sc); this.tints = [0xffffff, 0xffd9b8, 0x9aa0da]; this.dust = 0xe9cfc2; this.bg = 0xe6d3d6; this.wt = 60; this.sw = [0, 0, 0]; this.win = 0; this.boom = 0; }
+  constructor(sc) { super(sc); this.tints = [0xffffff, 0xffd9b8, 0x9aa0da]; this.dust = 0xe9cfc2; this.hz = [[0xf6ece6, 0.34], [0xf2cba6, 0.26], [0x27315f, 0.28]]; this.bg = 0xe6d3d6; this.wt = 60; this.sw = [0, 0, 0]; this.win = 0; this.boom = 0; }
   pieces(A, q) {
     const f = q * 0.8; this.addClouds(A, f * 0.8);
     A.add('sun', [-90, -90, 90, 90], (c) => { paper(c, dot(0, 0, 84), '#fff4dc', { b: 0.4, w: 3 }); paper(c, dot(0, 0, 58), '#ffe3ae', { sh: 3, sa: 0.12, b: 0.5 }); }, f * 0.8);
@@ -50,6 +50,7 @@ export class Toulouse extends Base {
     this.layer(0.5); const jr = this.jolt > 0.6 ? Math.sin(this.t * 2.1) * this.jolt * 0.004 : 0; this.s('easel', 720, -14, { z: 0.86 }); this.s('book', 720, -236, { r: jr, sa: 0.24, bl: 7, z: BZ }); this.write(G, 720, -236);
     this.layer(0.72); this.crowd(G, -60, 6, 74, -62, 0.9, 17); this.crowd(G, 1130, 6, 74, -62, 0.9, 29); this.s('stall', 116, -16, { z: 0.98 }); this.s('stall', 1324, -16, { z: 0.98, sx: -1 }); this.crowd(G, 320, 2, 66, -22, 0.98, 41); this.crowd(G, 1060, 2, 66, -22, 0.98, 53);
     this.layer(0.86); for (const [x, s] of [[-24, 1], [420, 1], [1020, -1], [1464, -1]]) { this.s('lamp', x, 0, { z: 1.12, sx: s }); G.blob(x, -260, T === 2 ? 170 : T ? 130 : 60, COL(0xffd88a, T ? 0.55 : 0.2), 1.6, true); } for (const [x, z] of [[250, 1], [300, 0.8], [1190, 0.85], [1146, 1.05]]) this.s('pot', x, 2, { z }); void g;
+    this.veil(G, [0.26, 0.26, 0.2]); this.layer(1);
   }
   // bút viết đề bài, rồi ghi vào lề, chữ nhỏ dần cho tới lúc hết giấy
   write(G, bx, by) {
@@ -64,8 +65,9 @@ export class Toulouse extends Base {
   // ba ngọn đèn: thả dần từng ngọn, rồi hai ngọn ngoài rọi về ngọn ở giữa
   live(G, g) {
     if (!g.live || g.evK !== 1) return; const sc = this.sc, t = g.evT, T = SV.lampTel, end = cl((T + 40 - t) / 24), all = t > SV.lampGap * 2 + 12, m = g.evB * 60 + 30; const X = [0, 1, 2].map((k) => ((g.evA >> (5 * k)) & 31) * 60 + 30);
-    if (all) { const k = cl((t - SV.lampGap * 2 - 12) / 20), w = SV.lampRad / 20, u = cl(t / T), b = t < T ? 0.6 + 0.4 * Math.sin(this.t * 0.3) : 1; for (const x of X) { if (x === m) continue; const A = sc.fp(x, 0.5), B = sc.fp(m, 0.5), d = Math.sign(B[0] - A[0]), L = Math.abs(B[0] - A[0]) - 60; if (L > 10) { G.line(A[0] + d * 20, A[1], A[0] + d * (20 + L * k), A[1], 5, COL(PK, 0.85 * end), 12, COL(0xff9ec4, 0.5 * end), 18, -this.t * 1.1); } } sc.floorQuad(m - w, m + w, GOLD, 0.5 * b * k * end); const p = sc.fp(m, 0.5); hoop(G, p[0], p[1], w, 19, 8, COL(0x6e1f49, 0.85 * k * end)); hoop(G, p[0], p[1], w, 19, 4.4, COL(GOLD, k * end)); if (t < T) { const r = 1 + 0.9 * (1 - u); hoop(G, p[0], p[1], w * r, 19 * r, 3, COL(WH, 0.9 * k)); } }
-    for (let k = 0; k < 3; k++) { const a = t - k * SV.lampGap; if (a < 0) continue; const mid = X[k] === m && all, u = ez.back(cl(a / 18)), y = -372 - (1 - u) * 260 - (1 - end) * 300, x = X[k] + Math.sin(this.t * 0.05 + k * 2) * 3, L = cl((a - 10) / 12) * end, c = LC[k], w = mid ? 62 : 44; G.line(x, -900, x, y - 44, 2.6, COL(this.c(0x3f3a4e))); G.quadGrad(x - 14, y + 26, x + 14, y + 26, x - w, 10, COL(c, 0.5 * L), COL(c, 0.12 * L)); G.poly([x - 14, y + 26, x + 14, y + 26, x + w, 8, x - w, 8], COL(c, (mid ? 0.34 : 0.22) * L)); const p = sc.fp(X[k], 0.5); G.blobE(p[0], p[1], w * 1.2, 26, COL(c, 0.7 * L), 1.5, true); G.blob(x, y, mid ? 120 : 84, COL(c, (mid ? 0.9 : 0.6) * L), 1.6, true); this.s('lant', x, y, { r: Math.sin(this.t * 0.05 + k * 2) * 0.05, z: mid ? 1.35 : 1.1, tint: T ? tint(this.tn, 0.5) : this.tn }); }
+    if (all) { const k = cl((t - SV.lampGap * 2 - 12) / 20), w = SV.lampRad / 20, u = cl(t / T), b = t < T ? 0.6 + 0.4 * Math.sin(this.t * 0.3) : 1; for (const x of X) { if (x === m) continue; const A = sc.fp(x, 0.5), B = sc.fp(m, 0.5), d = Math.sign(B[0] - A[0]), L = Math.abs(B[0] - A[0]) - 60; if (L > 10) { G.line(A[0] + d * 20, A[1], A[0] + d * (20 + L * k), A[1], 5, COL(PK, 0.85 * end), 12, COL(0xff9ec4, 0.5 * end), 18, -this.t * 1.1); } } { const me = this.inZ(0, m - w, m + w) || this.inZ(1, m - w, m + w); this.zone(G, m - w, m + w, SIG.good, k * end, { f: me ? 0.95 : 0.5 * b }); } const p = sc.fp(m, 0.5); if (t < T) { const r = 1 + 0.9 * (1 - u); hoop(G, p[0], p[1], w * r * 0.8, 17 * r, 3.6, COL(WH, 0.95 * k)); } }
+    for (let k = 0; k < 3; k++) { const a = t - k * SV.lampGap; if (a < 0) continue; const mid = X[k] === m && all, u = ez.back(cl(a / 18)), y = Math.max(-372, sc.top(-372, 172)) - (1 - u) * 260 - (1 - end) * 300, x = X[k] + Math.sin(this.t * 0.05 + k * 2) * 3, L = cl((a - 10) / 12) * end, c = LC[k], w = mid ? 62 : 44; G.line(x, -900, x, y - 44, 2.6, COL(this.c(0x3f3a4e))); G.quadGrad(x - 14, y + 26, x + 14, y + 26, x - w, 10, COL(c, 0.5 * L), COL(c, 0.12 * L)); G.poly([x - 14, y + 26, x + 14, y + 26, x + w, 8, x - w, 8], COL(c, (mid ? 0.34 : 0.22) * L)); const p = sc.fp(X[k], 0.5); G.blobE(p[0], p[1], w * 1.2, 26, COL(c, 0.7 * L), 1.5, true); G.blob(x, y, mid ? 120 : 84, COL(c, (mid ? 0.9 : 0.6) * L), 1.6, true); this.s('lant', x, y, { r: Math.sin(this.t * 0.05 + k * 2) * 0.05, z: mid ? 1.35 : 1.1, tint: T ? tint(this.tn, 0.5) : this.tn }); }
+    if (all) { const k = cl((t - SV.lampGap * 2 - 12) / 14) * end; this.pin(G, m, Math.max(-372, sc.top(-372, 172)) + 62 / G.cs + 34, [['HỒI CHIÊU', 24]], SIG.good, k, 176); }
     if (this.boom > 0) { const k = 1 - this.boom / 34, x = this.win * 60 + 30, a = 1 - k, w = 70 * (1 - k * k); G.box(x - w, -900, 2 * w, 934, COL(GOLD, 0.6 * a)); G.box(x - w * 0.5, -900, w, 934, COL(WH, 0.75 * a)); G.blobE(x, -60, 260, 200, COL(0xffd36a, 0.8 * a), 1.5, true); }
   }
   front(G) {

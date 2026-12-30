@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf-8><title>do</title><pre id=o style="font:12px monospace;white-space:pre-wrap">chạy…</pre><script type=module>
+const q=new URLSearchParams(location.search),B=q.get('b')||'',only=q.get('only');
+const S=[[1366,600],[1366,633],[1440,700],[1536,700],[1280,580],[1920,950],[1093,480],[1229,560],[1024,467],[911,400],[1280,720],[1024,768],[844,390,1],[667,375,1],[932,430,1],[844,340,1]];
+const P=[['title',{}],['pick',{mode:'ai'}],['pick',{mode:'two'}],['stage',{mode:'ai',sel:[0,1]}],['learn',{ch:0}],['book',{ch:0}],['settings',{}],['arcade',{}],['online',{}],['rank',{}]].filter(p=>!only||p[0]===only);
+const sl=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
+for(const [w,h,t] of S){const f=document.createElement('iframe');f.style.cssText=`width:${w}px;height:${h}px;border:0;position:absolute;left:0;top:0;opacity:.01`;f.src=B+'index.html'+(t?'?touch=1':'');document.body.append(f);const W=f.contentWindow;let n=0;while(!(W.app&&W.app.scr)&&n++<200)await sl(100);const a=W.app;if(!a){out.push(w+'x'+h+' không mở');continue}
+ await sl(200);while(a.modals.length)a.modals[0].close();a.set.rank.p=500;const D=W.document,st=D.createElement('style');st.textContent='*,*::before,*::after{animation:none!important;transition:none!important}';D.head.append(st);
+ for(const [s,p] of P){await a.go(s,JSON.parse(JSON.stringify(p)),{root:1});await sl(250);const bad=[];const R=a.scr.el;
+  for(const e of R.querySelectorAll('button,h1,h2,h3,h4,p,b,small,input,label,footer,.seg')){const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;let sc=e.parentElement,scr=0;while(sc&&sc!==R){const c=W.getComputedStyle(sc);if(/auto|scroll|hidden/.test(c.overflowY+c.overflowX)){scr=1;break}sc=sc.parentElement}
+   const nm=(e.tagName+(typeof e.className==='string'&&e.className?'.'+e.className.split(' ').join('.'):'')+' "'+e.textContent.slice(0,18)+'"');
+   if(!scr&&(r.top<-1||r.left<-1||r.bottom>h+1||r.right>w+1))bad.push('TRÀN '+nm+` t${r.top|0} b${r.bottom|0} l${r.left|0} r${r.right|0}`);
+   if(/BUTTON|H2|SMALL|B/.test(e.tagName)&&e.scrollWidth>e.clientWidth+2&&e.clientWidth&&W.getComputedStyle(e).overflowX!=='visible')bad.push('CHỮ '+nm)}
+  for(const e of R.querySelectorAll('*')){const c=W.getComputedStyle(e);if(/auto|scroll/.test(c.overflowY)&&e.scrollHeight>e.clientHeight+2)bad.push(`cuộn ${e.className||e.tagName} ${e.scrollHeight}/${e.clientHeight}`)}
+  let ex='';if(s==='title'){const m=R.querySelector('.right'),x=[...m.querySelectorAll('button')].map(b=>b.getBoundingClientRect()),mi=[...m.querySelectorAll('.minis button')].map(b=>b.getBoundingClientRect().top|0);ex=` [mục ${Math.min(...x.map(r=>r.top))|0}..${Math.max(...x.map(r=>r.bottom))|0}, nút dưới ${new Set(mi).size} hàng, phải ${Math.max(...x.map(r=>r.right))|0}]`}
+  if(bad.length||ex)out.push(`${w}x${h}${t?' chạm':''} ${s}${p.mode==='two'?'2':''}${ex}: ${bad.slice(0,6).join(' | ')||'ổn'}${bad.length>6?' … +'+(bad.length-6):''}`);o.textContent='chạy…\n'+out.join('\n')}
+ f.remove()}
+o.textContent='XONG\n'+out.join('\n');</script>

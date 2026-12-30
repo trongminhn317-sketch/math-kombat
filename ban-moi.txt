@@ -1,4 +1,4 @@
-92014b265548
+7f52b675b660
 index.html
 js/ai/bot.js
 js/ai/brain.js
@@ -34,6 +34,7 @@ js/gfx/fermat.js
 js/gfx/fx.js
 js/gfx/gl.js
 js/gfx/hud.js
+js/gfx/icon.js
 js/gfx/impact.js
 js/gfx/lagrange.js
 js/gfx/math.js
@@ -57,9 +58,11 @@ js/net/qr.js
 js/net/rollback.js
 js/net/room.js
 js/net/signal.js
+js/net/voice.js
 js/ui/app.js
 js/ui/arcade.js
 js/ui/book.js
+js/ui/chat.js
 js/ui/demo.js
 js/ui/dom.js
 js/ui/fonts.js

@@ -2,7 +2,7 @@
 import { h, btn } from './dom.js';
 import { Figure, C2, PAL, ALT, portrait } from '../gfx/c2d.js';
 import { COL } from '../gfx/gl.js';
-import { icon } from '../gfx/hud.js';
+import { icon } from '../gfx/icon.js';
 import { fsvg } from '../gfx/math.js';
 import { hx, polyPts, tint, cl, ez } from '../gfx/fx.js';
 import { TOP } from '../gfx/rig.js';
@@ -63,8 +63,7 @@ function shape(g, ch, P, t, k) {
 }
 
 // ---------- hình nhỏ ----------
-export function moveIcon(ch, k, px, alt = 0) { const c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1), P = alt ? ALT[ch] : PAL[ch]; c.width = c.height = Math.round(px * d); c.className = 'mic'; const g = new C2(c.getContext('2d')); g.cam((px * d) / 100, 0, 0); if (k < 3) icon(g, ch, k, 50, 50, 30, 0xffffff); else ULTI(g, ch); c.style.background = P.m; return c; }
-const m6 = hx(PAL[6].d); function ULTI(g, ch) { const W = 0xffffffff, w = 6; if (ch === 0) { g.path([26, 62, 74, 62, 74, 26], w, W, 1, 0, 0, true); g.box(20, 68, 60, 14, W, 0, 5); } else if (ch === 1) { for (let i = 0; i < 3; i++) g.arc(50, 78 - i * 4, 14 + i * 13, 5, Math.PI, Math.PI, W); g.line(14, 80, 86, 80, 6, W); } else if (ch === 2) { [[50, 26], [36, 50], [64, 50], [22, 74], [50, 74], [78, 74]].forEach(([x, y]) => g.circle(x, y, 9, W)); } else if (ch === 3) { g.box(20, 36, 60, 10, W); g.box(20, 56, 60, 10, W); } else if (ch === 7) { g.circle(50, 55, 31, W, 4); g.path([50, 24, 76.8, 70.5, 23.2, 70.5], 5, W, 1, 0, 0, true); for (const [x, y] of [[50, 24], [76.8, 70.5], [23.2, 70.5]]) g.circle(x, y, 11, W); } else if (ch === 6) { g.oval(44, 64, 27, 17, 0, W); g.circle(62, 38, 16, W); g.poly([74, 32, 94, 38, 74, 45], W); g.line(52, 35, 76, 35, 7, COL(m6)); } else if (ch === 5) { g.path([24, 18, 76, 18, 76, 82, 24, 82], 5, W, 1, 0, 0, true); g.line(38, 18, 38, 82, 4, W); for (let i = 0; i < 4; i++) g.line(46, 32 + i * 11, i === 3 ? 56 : 68, 32 + i * 11, 4, W); g.line(31, 30, 31, 60, 4, W); } else { g.path([26, 66, 32, 34, 50, 22, 68, 34, 74, 66], w, W, 1, 0, 0, true); g.circle(50, 78, 7, W); } }
+export function moveIcon(ch, k, px, alt = 0) { const c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1), P = alt ? ALT[ch] : PAL[ch]; c.width = c.height = Math.round(px * d); c.className = 'mic'; const g = new C2(c.getContext('2d')); g.cam((px * d) / 100, 0, 0); icon(g, ch, k, 50, 50, 32, 0xffffff); c.style.background = P.m; return c; }
 const PORT = new Map(); export function face(ch, px, ex = 0, alt = 0) { const k = [ch, px, ex, alt].join(); let c = PORT.get(k); if (!c) PORT.set(k, (c = portrait(ch, Math.round(px * Math.min(2, devicePixelRatio || 1)), ex, alt))); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; e.getContext('2d').drawImage(c, 0, 0); e.className = 'face'; return e; }
 // ---------- nhân vật bí ẩn ----------
 // chưa gặp thì ô là bóng đen: chỉ thấy đường viền và cặp kính sáng. Gặp rồi thì vẫn ô tối đó, hiện mặt thật có viền tròn

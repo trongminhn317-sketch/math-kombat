@@ -1,1 +1,4 @@
-<!doctype html><meta charset=utf-8><body style="margin:0;background:#333"><iframe src="index.html?touch=1" style="width:844px;height:390px;border:0;display:block"></iframe>
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#333"><script>
+const q=new URLSearchParams(location.search),w=q.get('w')||844,h=q.get('h')||390,k=q.get('k')||1,b=q.get('b')||'';
+document.title='xem';const f=document.createElement('iframe');f.style.cssText=`width:${w}px;height:${h}px;border:0;display:block;transform:scale(${k});transform-origin:0 0`;f.src=b+'index.html'+(q.get('t')==='0'?'':'?touch=1');document.body.append(f);
+const go=async()=>{const W=f.contentWindow;while(!W.app||!W.app.scr)await new Promise(r=>setTimeout(r,100));const a=W.app;await new Promise(r=>setTimeout(r,300));if(q.get('s')){while(a.modals.length)a.modals[0].close();await a.go(q.get('s'),JSON.parse(q.get('p')||'{}'))}else if(q.get('x'))while(a.modals.length)a.modals[0].close()};go();</script>

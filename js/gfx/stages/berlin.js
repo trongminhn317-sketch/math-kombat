@@ -1,9 +1,10 @@
 // Berlin: thư viện tủ ngăn kéo. Ngăn tự mở, bồ câu bay ra, thư rơi vào bốn ngăn.
-import { Base, COL, paper, dot, box, cl, lerp, ez, R, tint, shade, rn, WH, SH, TAU } from './base.js';
+import { Base, SIG, COL, paper, dot, box, cl, lerp, ez, R, tint, shade, rn, WH, SH, TAU } from './base.js';
+import { K } from '../../core/const.js';
 import { SV } from '../../core/data.js';
 
 export class Berlin extends Base {
-  constructor(sc) { super(sc); this.tints = [0xffffff, 0xffdcb4, 0xa8a6cf]; this.dust = 0xe2d3b4; this.bg = 0xd9c7a2; this.op = []; this.bd = []; this.let = []; this.perch = Array.from({ length: 9 }, (_, i) => ({ x: 160 + i * 140 + rn(i, 3) * 50, up: 0, vy: 0, f: rn(i, 4) > 0.5 ? 1 : -1, fly: 0 })); this.zf = [0, 0, 0, 0]; }
+  constructor(sc) { super(sc); this.tints = [0xffffff, 0xffdcb4, 0xa8a6cf]; this.dust = 0xe2d3b4; this.hz = [[0xf3e6cc, 0.36], [0xf0c89c, 0.28], [0x2a2f5c, 0.3]]; this.bg = 0xd9c7a2; this.op = []; this.bd = []; this.let = []; this.perch = Array.from({ length: 9 }, (_, i) => ({ x: 160 + i * 140 + rn(i, 3) * 50, up: 0, vy: 0, f: rn(i, 4) > 0.5 ? 1 : -1, fly: 0 })); this.zf = [0, 0, 0, 0]; }
   pieces(A, q) {
     const f = q * 0.8; this.addClouds(A, f * 0.8);
     // tủ lớn: khung và từng ngăn
@@ -30,6 +31,7 @@ export class Berlin extends Base {
     this.perch.forEach((p, i) => { if (p.fly) return; const L = p.x < 720, X = L ? -200 + i * 130 : 1020 + (i - 5) * 130; this.pigeon(G, X, -478 - p.up, 1, p.f, 0, p.up > 1 ? 0.5 + 0.5 * Math.sin(this.t * 1.2 + i) : 0, Math.sin(this.t * 0.05 + i * 3) * 0.05); });
     for (const b of this.bd) { const a = cl(b.t / 8) * cl((b.life - b.t) / 20); this.pigeon(G, b.x, b.y, b.z, b.vx > 0 ? 1 : -1, Math.atan2(b.vy, Math.abs(b.vx)) * (b.vx > 0 ? 1 : -1) * 0.6, Math.sin(b.t * 0.75), 0, a); }
     this.layer(0.56); this.s('ladder', 486 + Math.sin(this.t * 0.004) * 60, 0, { r: 0.05, z: 0.96 }); const j = this.jolt > 0.6 ? Math.sin(this.t * 2.1) * this.jolt * 0.02 : 0; void j; this.layer(0.76); this.s('desk', 236, 0, { z: 1.1 }); G.blobE(236 + 99, -132, 150, 110, COL(0xffe2a0, T === 2 ? 0.75 : 0.4), 1.6, true); this.s('globe', 1218, 0, { z: 1.12 }); void g;
+    this.veil(G, [0.26, 0.26, 0.2]); this.layer(1);
   }
   cell(X, c, r) { return [X + (-376 + c * 83.4) * 0.98, (-392 + r * 66) * 0.98]; }
   pigeon(G, x, y, z, f, rot, flap, bob = 0, a = 1) { const s = this.sc.sp, c = COL(this.c(WH), a), w = s.pw, b = s.pb; if (flap) G.sprite(w, x - 2 * f, y - 3 * z, rot * 1 + (0.5 + flap * 0.9) * -f, z * f, z, COL(this.c(0xc9ced8), a)); G.shadow(b, x + 3, y + 5, rot + bob * f, z * f, z, COL(SH, 0.16 * a), 2); G.sprite(b, x, y, rot + bob * f, z * f, z, c); if (flap) G.sprite(w, x, y - 3 * z, rot + (0.1 + flap * 1.1) * f, z * f, z, c); else G.sprite(w, x - 2 * f, y + 6 * z, rot - 0.55 * f, z * 0.8 * f, z * 0.8, c); }
@@ -39,12 +41,19 @@ export class Berlin extends Base {
     for (let z = 0; z < 4; z++) { const x = z * 360, c = z & 1 ? 0x8f3b30 : 0x9c463a; this.quad(G, x + 3, x + 357, 0.18, 0.85, c); this.quad(G, x + 10, x + 350, 0.23, 0.29, 0xe2b86a, 0.8); this.quad(G, x + 10, x + 350, 0.74, 0.8, 0xe2b86a, 0.8); for (let k = 0; k < 6; k++) { const p = this.sc.fp(x + 30 + k * 60, 0.515); const w = 17; G.poly([p[0] - w, p[1], p[0], p[1] - 7, p[0] + w, p[1], p[0], p[1] + 7], COL(this.c(0xe2b86a), 0.75)); G.poly([p[0] - w * 0.5, p[1], p[0], p[1] - 3.5, p[0] + w * 0.5, p[1], p[0], p[1] + 3.5], COL(this.c(c))); } }
   }
   // bốn hộp thư treo trên bốn khúc thảm
+  wide(g) { return this.evOn(g) || (g.live && g.o.some((o) => o.k === K.GIFT)); }
+  get slotY() { return Math.max(-404, this.sc.top(-404, 190)); }
   live(G, g) {
-    if (!g.live) return; const on = g.evK === 1, sc = this.sc; this.dn = this.dn || 0; if (this.dn < 0.02) return; const y = -404 + (1 - ez.out3(this.dn)) * -260; for (let z = 0; z < 4; z++) { const x = z * 360 + 180, has = (g.evA >> z) & 1, h = this.zf[z], jy = h > 0 ? Math.sin(h * 0.9) * h * 0.5 : 0; for (const s of [-44, 44]) G.line(x + s, y - 460, x + s, y - 40, 2.4, COL(this.c(0x5a3820))); if (h > 0) G.blob(x, y, 110, COL(0xffe08a, h / 14), 1.6, true); this.s('slot', x, y + jy, { z: 1.05, sa: 0.22 }); if (has && on) this.s('letter', x, y - 20 + jy, { z: 0.8, r: 0.08, tint: WH }); sc.txt(String(z + 1), sc.st('b', 40, '#ffffff', '#5a3b04', 5), x + 38, y + 24 + jy, 20); }
-    if (on && g.evA) for (let z = 0; z < 4; z++) if ((g.evA >> z) & 1) sc.floorQuad(z * 360 + 3, z * 360 + 357, 0xffe08a, 0.13 + 0.05 * Math.sin(this.t * 0.2));
+    if (!g.live) return; const on = g.evK === 1, sc = this.sc; this.dn = this.dn || 0;
+    // quà đang nằm trên sàn: ô xanh và biển hồi máu
+    for (let n = 0; n < g.o.length; n++) { const o = g.o[n]; if (o.k !== K.GIFT) continue; const x = o.x / 20, r = SV.giftRad / 20, a = cl(o.t / 10) * cl((SV.giftT - o.t) / 20) * (SV.giftT - o.t < 70 && (Math.floor(o.t / 5) & 1) ? 0.4 : 1); this.zone(G, x - r, x + r, SIG.good, a, { f: 0.5 + 0.2 * Math.sin(this.t * 0.16) }); this.pin(G, x, this.signY + Math.abs(Math.sin(this.t * 0.11)) * 9, [['+' + SV.giftHp + ' máu', 26]], SIG.good, a, 146); }
+    if (this.dn < 0.02) return; const k = Math.min(1, this.dn), y = this.slotY + (1 - ez.out3(this.dn)) * -260;
+    // khúc thảm nào đã có một thư thì viền vàng: thêm một lá nữa là có quà ở đó
+    for (let z = 0; z < 4; z++) { const x = z * 360 + 180, has = on && (g.evA >> z) & 1, p = sc.fp(x, 0.5); if (has) this.zone(G, z * 360 + 8, z * 360 + 352, SIG.warn, k, { f: 0.3 + 0.12 * Math.sin(this.t * 0.2) }); G.circle(p[0], p[1], 18, COL(SIG.ink, 0.9 * k)); G.circle(p[0], p[1], 15, COL(has ? SIG.warn : 0xf6ead0, k)); sc.txt(String(z + 1), sc.st('b', 40, '#1b2230', '#1b2230', 0), p[0], p[1], 21, { a: k }); }
+    for (let z = 0; z < 4; z++) { const x = z * 360 + 180, has = (g.evA >> z) & 1, h = this.zf[z], jy = h > 0 ? Math.sin(h * 0.9) * h * 0.5 : 0; for (const s of [-44, 44]) G.line(x + s, y - 460, x + s, y - 40, 2.4, COL(this.c(0x5a3820))); if (h > 0) G.blob(x, y, 110, COL(0xffe08a, h / 14), 1.6, true); if (has && on) G.box(x - 72, y - 52 + jy, 144, 104, COL(SIG.warn, 0.95 * k), 10); this.s('slot', x, y + jy, { z: 1.05, sa: 0.22 }); if (has && on) this.s('letter', x, y - 20 + jy, { z: 0.95, r: 0.08, tint: WH }); sc.txt(String(z + 1), sc.st('b', 40, '#ffffff', '#5a3b04', 5), x + 38, y + 24 + jy, 26); }
   }
-  front(G) { for (const l of this.let) { const k = cl(l.t / 26), x = l.x + Math.sin(l.t * 0.2 + l.p) * 26 * (1 - k), y = lerp(-900, -424, ez.in(k)); if (l.t < 26) this.s('letter', x, y, { r: Math.sin(l.t * 0.25 + l.p) * 0.7 * (1 - k), tint: WH, z: 1.15 }); } }
-  event(g, e) { if (e.t !== 32 || e.p !== 4) return; if (e.a === 1) this.let.push({ x: e.b * 360 + 180, t: 0, p: R(0, 6), z: e.b }); else if (e.a === 2) { const x = e.b * 360 + 180; this.sc.fx.ring(x, -400, 20, 170, 0xffd36a, 24, 14); this.sc.fx.rays(x, -400, 30, 230, 12, 0xffe08a, 22, 8); this.sc.fx.burst(x, -390, 12, [0xfdf8ea, 0xffe08a, 0xc0392b], { v1: 9 }); this.zf[e.b] = 30; } }
+  front(G) { for (const l of this.let) { const k = cl(l.t / 26), x = l.x + Math.sin(l.t * 0.2 + l.p) * 26 * (1 - k), y = lerp(-900, this.slotY - 20, ez.in(k)); if (l.t < 26) this.s('letter', x, y, { r: Math.sin(l.t * 0.25 + l.p) * 0.7 * (1 - k), tint: WH, z: 1.15 }); } }
+  event(g, e) { if (e.t !== 32 || e.p !== 4) return; if (e.a === 1) this.let.push({ x: e.b * 360 + 180, t: 0, p: R(0, 6), z: e.b }); else if (e.a === 2) { const x = e.b * 360 + 180; const Y = this.slotY; this.sc.fx.ring(x, Y, 20, 170, 0xffd36a, 24, 14); this.sc.fx.rays(x, Y, 30, 230, 12, 0xffe08a, 22, 8); this.sc.fx.burst(x, Y + 10, 12, [0xfdf8ea, 0xffe08a, 0xc0392b], { v1: 9 }); this.zf[e.b] = 30; } }
   tick(g, dt) {
     const want = g.live && g.evK === 1 ? 1 : 0; this.dn = (this.dn || 0) + (want - (this.dn || 0)) * (1 - Math.pow(want ? 0.86 : 0.95, dt)); for (let z = 0; z < 4; z++) if (this.zf[z] > 0) this.zf[z] -= dt; for (let i = this.let.length - 1; i >= 0; i--) { const l = this.let[i], b = l.t; l.t += dt; if (b < 26 && l.t >= 26) this.zf[l.z] = 14; if (l.t > 30) this.let.splice(i, 1); }
     if (Math.random() < 0.014 * dt + this.jolt * 0.03 && this.op.length < 9) { const k = (Math.random() * 120) | 0; if (!this.op.some((o) => o.k === k)) { this.op.push({ k, t: 0, life: 110 }); if (Math.random() < 0.45 && this.bd.length < 7) { const p = this.cell(k >= 60 ? 1344 : 96, k % 10, ((k % 60) / 10) | 0); this.bd.push({ x: p[0], y: p[1], vx: (k >= 60 ? -1 : 1) * R(1.6, 3.4), vy: -R(0.6, 2), t: -22, life: 260, z: R(0.8, 1.1) }); } } }

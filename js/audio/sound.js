@@ -17,8 +17,8 @@ export class Sound {
   }
   open() {
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const old = this.s, mu = this.mu, S = navigator.audioSession;
-    if (old) { mu.on = 0; clearInterval(mu.tm); old.c.onstatechange = null; const k = S && (this.set.manh ? 'playback' : S.type); try { if (S) S.type = k === 'auto' || k === 'playback' ? 'ambient' : 'auto'; } catch (e) { /* máy không cho đổi */ } old.c.close().catch(() => {}); try { if (S) S.type = k; } catch (e) { /* như trên */ } this.lan++; }
-    else if (S && this.set.manh) try { S.type = 'playback'; } catch (e) { /* như trên */ }
+    if (old) { mu.on = 0; clearInterval(mu.tm); old.c.onstatechange = null; const k = S && (this.noiOn ? 'play-and-record' : this.set.manh ? 'playback' : S.type); try { if (S) S.type = k === 'auto' || k === 'playback' ? 'ambient' : 'auto'; } catch (e) { /* máy không cho đổi */ } old.c.close().catch(() => {}); try { if (S) S.type = k; } catch (e) { /* như trên */ } this.lan++; }
+    else if (S && (this.set.manh || this.noiOn)) try { S.type = this.noiOn ? 'play-and-record' : 'playback'; } catch (e) { /* như trên */ }
     if (IOS && this.set.manh) this.lang();
     let c; try { c = new A({ latencyHint: 'interactive' }); this.s = new Synth(c, old); } catch (e) { this.note('không mở được: ' + e.message); if (c) c.close().catch(() => {}); if (old) this.bad = 1; return; }
     this.ran = 0; this.t0 = this.ck = performance.now(); if (!old) this.t0 = -1e4; this.ct = -1; this.fx = new Sfx(this.s); this.mu = new Music(this.s); this.s.duckG.gain.value = this.dk; this.apply(); c.onstatechange = () => { this.note(c.state); if (c.state === 'running' && !this.bad) this.ran = 1; }; c.resume().catch((e) => this.note('từ chối: ' + e.message)); if (this.want) this.mu.play(this.want);
@@ -41,6 +41,8 @@ export class Sound {
       if (k) { this.note('đồng hồ đứng, nối lại'); await Promise.race([c.suspend().catch(() => {}), ngu(500)]); if (!con()) return; c.resume().catch((e) => this.note('từ chối: ' + e.message)); }
     }
   }
+  // bật mic: iPhone cần loại phiên vừa phát vừa thu, tắt mic thì trả về như cũ
+  noi(on) { this.noiOn = on; const S = navigator.audioSession; try { if (S) S.type = on ? 'play-and-record' : this.set.manh ? 'playback' : 'auto'; } catch (e) { /* máy không cho đổi */ } const c = this.s && this.s.c; if (c && c.state !== 'running') c.resume().catch(() => {}); }
   note(x) { this.log.push(x); if (this.log.length > 8) this.log.shift(); }
   // một dòng cho màn Cài đặt, để khi mất tiếng còn biết kẹt ở đâu
   tinh() { const c = this.s && this.s.c; return c ? `${c.state} ${c.currentTime.toFixed(1)}s, dựng lại ${this.lan} lần. ${this.log.join(' › ')}` : 'chưa bật'; }

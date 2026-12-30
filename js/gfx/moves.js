@@ -27,7 +27,6 @@ function bird(G, x, y, z, face, flap, a) { const c = COL(0xfbf6ea, a); G.oval(x,
 // ================= TRÊN MẶT SÀN =================
 export function floorObjects(sc, G, g) {
   each(g, K.BELL, (o) => bellFloor(sc, G, g, o)); each(g, K.PIG, (o) => pigFloor(sc, G, o)); each(g, K.COL, (o) => colFloor(sc, G, g, o)); each(g, K.MINE, (o) => mineFloor(sc, G, o));
-  each(g, K.METEOR, (o) => { const t = o.t, x = X(o.x), a = cl(t / 12) * (t > SV.metTel ? 1 - (t - SV.metTel) / 24 : 1), hot = t / SV.metTel; sc.floorQuad(x - 30, x + 30, 0xffe9a8, 0.25 * a + 0.35 * a * hot); const c = sc.fp(x, 0.5); G.oval(c[0], c[1], 54, 20, 0, COL(0xffffff, 0.8 * a), 3); G.oval(c[0], c[1], 54 * (1 - hot * 0.75), 20 * (1 - hot * 0.75), 0, COL(0xd8772a, a), 3.5); sc.math(String(o.a), c[0], c[1] - 1, 24, { a, c: '#8a4a12' }); });
 }
 function colFloor(sc, G, g, o) {
   const P = sc.pal[o.ow], c = CH[2].s1, t = o.t, on = t >= c.wait, a = on ? cl(1 - (t - c.wait - c.act) / 12) : cl(t / 5);

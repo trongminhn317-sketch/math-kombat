@@ -1,5 +1,5 @@
 // Königsberg: bến sông Pregel. Cầu đá bảy nhịp, thuyền giấy trôi, nhà đầu hồi bậc thang, nước dâng.
-import { Base, COL, paper, dot, box, cl, lerp, ez, R, tint, shade, rn, WH, SH, TAU } from './base.js';
+import { Base, SIG, COL, paper, dot, box, cl, lerp, ez, R, tint, shade, rn, WH, SH, TAU } from './base.js';
 import { S, M } from '../../core/const.js';
 import { SV } from '../../core/data.js';
 
@@ -38,15 +38,19 @@ export class Konigsberg extends Base {
     this.layer(0.7); const L = this.lit, jy = this.jolt > 0.6 ? Math.sin(this.t * 2.2) * this.jolt * 1.6 : 0; for (let k = -2; k < 9; k++) { const x = -96 + k * 240 + 96, on = k < 0 || k > 6 ? 0 : cl(L * 7 - k); this.s('span', x, -62 + jy * (k & 1 ? 1 : -1), { tint: on > 0 ? tint(this.tn, 0.5 * on, 0xfff2c0) : this.tn, fl: on * 0.35, fc: 0xffe9a0 }); if (on > 0) { G.blobE(x, -140, 150, 110, COL(0xffd36a, 0.55 * on), 1.5, true); G.line(x - 120, -198, x + 120, -198, 4, COL(0xffe9a0, on), 12, COL(0xffc23a, 0.8 * on)); } }
     this.crowd(G, -260, 21, 98, -148, 0.8, 7); this.waves(G, -30, 5, 200, w * 1.6 - this.fx0 * 0.04, COL(riv), 200, -500, 1940, 2.4); this.waves(G, -14, 4, 170, -w * 1.9 - this.fx0 * 0.05 + 2, COL(shade(riv, 0.92)), 200, -500, 1940, 2);
     this.layer(0.84); for (const x of [120, 500, 940, 1320]) { this.s('lamp', x, 0, { z: 1.25 }); G.blob(x, -172, T ? 150 : 60, COL(0xffd88a, T ? 0.6 : 0.2), 1.6, true); } this.s('bar', 40, 0, { z: 1.2 }); this.s('bar', 84, 0, { z: 1.05 }); this.s('bollard', 720, 0, {}); this.s('bar', 1420, 0, { z: 1.2 }); void g;
+    this.veil(G); this.layer(1);
   }
   floor(G, g) {
     this.floorBase(G, g, { base: 0xbfc3c4, face: 0x6d7b8a, tile: (q, inn) => { const x = q * 60; for (let r = 0; r < 2; r++) { const o = r ? 30 : 0; this.quad(G, x + o + 1.5, x + o + 58.5, r * 0.5 + 0.02, r * 0.5 + 0.48, rn(q, r) > 0.66 ? 0xd3d6d4 : rn(q, r) > 0.33 ? 0xc7cbca : 0xb7bdbf); } this.seam(G, x, 0, 1, 1.4, 0x7b8a97, inn ? 0.42 : 0.2); } });
-    const wet = this.flow; if (wet > 0.02) { const A = this.sc; for (let k = 0; k < 3; k++) { const y0 = -16 + k * 16, N = 40; let px = -400, py = y0; for (let i = 1; i <= N; i++) { const x = -400 + i * 56, y = y0 + Math.sin(x * 0.03 + this.t * 0.16 * this.dir * (1 + k * 0.2) + k) * 3 - wet * 5; G.poly([px, py, x, y, x, y + 17, px, py + 17], COL(this.c(k & 1 ? 0x9cc4d8 : 0x7fb0ca), 0.62 * wet)); G.line(px, py, x, y, 2.4, COL(WH, 0.75 * wet)); px = x; py = y; } } void A; }
+    const wet = this.flow; if (wet > 0.02) { const A = this.sc; for (let k = 0; k < 3; k++) { const y0 = -16 + k * 16, N = 40; let px = -400, py = y0; for (let i = 1; i <= N; i++) { const x = -400 + i * 56, y = y0 + Math.sin(x * 0.03 + this.t * 0.16 * this.dir * (1 + k * 0.2) + k) * 3 - wet * 9; G.poly([px, py, x, y, x, y + 17, px, py + 17], COL(this.c(k & 1 ? 0x9cc4d8 : 0x7fb0ca), 0.8 * wet)); G.line(px, py, x, y, 2.4, COL(WH, 0.75 * wet)); px = x; py = y; } } void A; }
   }
   // mũi tên báo hướng nước, rồi sóng giấy cuốn ngang
   live(G, g) {
-    const sc = this.sc; if (!g.live || g.evK !== 1) return; const t = g.evT, T = SV.flowTel, d = g.evA, warn = t <= T; for (let k = 0; k < 12; k++) { const x = 60 + k * 120 + ((t * (warn ? 1.4 : 6) * d) % 120), a = warn ? cl(t / 12) * (0.5 + 0.5 * Math.sin(t * 0.3 - k * d * 0.6)) : 0.8 * cl((T + SV.flowDur - t) / 20); const A = sc.fp(x - 16 * d, 0.2), B = sc.fp(x + 16 * d, 0.5), C = sc.fp(x - 16 * d, 0.8); G.path([A[0], A[1], B[0], B[1], C[0], C[1]], 7, COL(warn ? 0x2b5fa6 : WH, a), 1, 5, COL(0x6fb4e8, 0.5 * a)); }
-    if (warn) { const x = d > 0 ? 40 : 1400; G.blobE(x, -20, 120, 60, COL(0x9fd0ea, 0.5 * (t / T)), 1.4); }
+    const sc = this.sc; if (!g.live || g.evK !== 1) return; const t = g.evT, T = SV.flowTel, d = g.evA, warn = t <= T, k = cl(t / 12) * cl((T + SV.flowDur - t) / 16), hi = warn ? SIG.warn : 0x8fe6ff, bl = warn ? 0.88 + 0.12 * Math.sin(t * 0.32) : 1;
+    for (let n = -1; n < 11; n++) { const x = 60 + n * 130 + (((t * (warn ? 1.6 : 6) * d) % 130) + 130) % 130; if (x > 24 && x < 1416) this.chev(G, x, d, hi, k * cl(Math.min(x - 24, 1416 - x) / 40), bl); }
+    // phía nước tràn vào: một bức sóng dâng ở đầu sàn
+    { const x0 = d > 0 ? 0 : 1440, h = (warn ? 46 * cl(t / T) : 74) * k; for (const [m, c, a] of [[9, SIG.ink, 0.85], [0, 0x5fb2d8, 1]]) { const P = [x0 - d * 260, 34 + m]; for (let n = 0; n <= 10; n++) P.push(x0 - d * 260 + d * n * 30, -16 - m - h * (1 - Math.pow(n / 10, 2)) - Math.sin(this.t * 0.2 + n * 0.9) * 5 * k); P.push(x0 + d * 40, 34 + m); G.poly(P, COL(c, a * k)); } }
+    for (let i = 0; i < 2; i++) { const f = sc.fig[i]; if (!f || f.y > 4) continue; this.push(G, g, i, d, 58, k, warn ? 3 : (t * 1.4) % 10); if (g.p[i].st <= S.BSTUN) this.hop(G, i, k); }
   }
   front(G) { for (const b of this.bits) { const k = b.t / b.life; G.circle(b.x + b.vx * b.t, b.y + b.vy * b.t + 0.16 * b.t * b.t, b.s * (1 - k * 0.5), COL(b.c, 0.9 * (1 - k))); } }
   event(g, e) { if (e.t === 32 && e.p === 1) { if (e.a === 1) { this.dir = e.b; this.on = 1; this.sc.shake(8); } else if (e.a === 2) this.on = 0; } }
