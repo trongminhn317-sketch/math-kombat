@@ -2,7 +2,6 @@
 // Nét riêng để nhận ra chế độ: vòng số hiệp là một điểm chạy trên đường đứt đoạn, màu nhấn hồng tím (QT).
 // Riêng chế độ này có thanh nhảy trên đầu và mũi tên chỉ người bị văng ra ngoài màn hình.
 import { COL } from '../gfx/gl.js';
-import { icon } from '../gfx/icon.js';
 import { cl, shade, tint } from '../gfx/fx.js';
 import { CD, VH } from './sim.js';
 import { CHARS } from './chars.js';
@@ -47,7 +46,7 @@ export class QHud {
     if (full) sc.txt('CHIÊU CUỐI', sc.st('b', 40, '#ffe27a', '#5a2f06', 6), x0, ph ? y + 27 : y - 15, ph ? 17 : 21, { al: i ? 1 : -1 }); if (ph) this.cds(G, S, i, x0 + d * (w + 18), y + 5, d, 21, P); else this.cds(G, S, i, i ? X - 24 : X + w + 24, y + h - 20, d, 38, P);
   }
   cds(G, S, i, x, y, d, z, P) {
-    const sc = this.sc, q = S.p[i], c = CHARS[q.ch].g; for (let k = 0; k < 3; k++) { const X = x + d * k * (z + 7), v = q.cd[k], f = cl(v / CD[q.ch][k]), fl = Math.max(0, this.cdF[i][k] / 14); G.rect(X + 2, y + 3, z, z, COL(SH, 0.25), z * 0.16); G.rect(X, y, z + 4, z + 4, COL(WH), z * 0.2); G.rect(X, y, z, z, COL(f > 0 ? shade(P.m, 0.55) : P.m), z * 0.14); if (f > 0) G.box(X - z / 2, y - z / 2 + z * f, z, z * (1 - f), COL(P.m, 0.85), 2); icon(G, c, k, X, y, z * 0.35, f > 0 ? P.l : WH, f > 0 ? 0.5 : 1);
+    const sc = this.sc, q = S.p[i], c = CHARS[q.ch].g; for (let k = 0; k < 3; k++) { const X = x + d * k * (z + 7), v = q.cd[k], f = cl(v / CD[q.ch][k]), fl = Math.max(0, this.cdF[i][k] / 14); G.rect(X + 2, y + 3, z, z, COL(SH, 0.25), z * 0.16); G.rect(X, y, z + 4, z + 4, COL(WH), z * 0.2); G.rect(X, y, z, z, COL(f > 0 ? shade(P.m, 0.55) : P.m), z * 0.14); if (f > 0) G.box(X - z / 2, y - z / 2 + z * f, z, z * (1 - f), COL(P.m, 0.85), 2); { const s = sc.A.map[(i ? 'b' : 'a') + 'qi' + k]; if (s) G.sprite(s, X, y, 0, z / 72, z / 72, COL(WH, f > 0 ? 0.55 : 1)); }
       if (z > 30) { if (f > 0) sc.txt((v / 60).toFixed(v < 60 ? 1 : 0).replace('.', ','), sc.st('b', 40, '#ffffff', '#22252b', 6), X, y + 1, v < 60 ? 15 : 19); if (this.keys && this.keys[i]) sc.txt(this.keys[i][k], sc.st('u', 40, '#22252b', '#ffffff', 6), X - z * 0.42, y - z * 0.46, 14); } if (fl) G.rect(X, y, z + 14 * (1 - fl) + 6, z + 14 * (1 - fl) + 6, COL(0xffe27a, fl), z * 0.24, 4); }
   }
   // đồng hồ của game chính, ở đây ghi số hiệp vì trận không tính giờ
