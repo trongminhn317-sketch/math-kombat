@@ -17,6 +17,7 @@ import { online } from './online.js';
 import { learn, home } from './learn.js';
 import { rank, record, rankLabel, banned } from './rank.js';
 import { VOHAN } from '../core/const.js';
+import { MOI } from '../data/moi.js';
 export { book, arcade, online, learn, rank, keys };
 // Quỹ Tích chỉ tải khi cần: trang đầu hiện xong thì lặng lẽ tải trước, bấm vào là mở ngay
 let QT = null; const loadQT = () => (QT ? Promise.resolve(QT) : import('../quytich/ui.js').then((m) => (QT = m)));
@@ -32,7 +33,7 @@ export function title(app) {
   const two = !app.isTouch || app.input.pads().length > 1; const it = (t, sub, fn, cls = '') => h('button.btn.item', { type: 'button', cls, on: { click: fn } }, h('b', null, t), h('small', null, sub));
   const menu = h('nav.menu', null, it('Đấu với máy', 'Ba mức, chọn người và sàn', () => app.go('pick', { mode: 'ai' }), 'c0 def'), it('Chơi với bạn bè', 'Tạo phòng, gửi đường dẫn là vào', () => app.go('online'), 'c1'), two ? it('Hai người một máy', 'Chung bàn phím hoặc tay cầm', () => app.go('pick', { mode: 'two' }), 'c2') : null, it('Quỹ Tích', 'Nhảy cả trên không, rơi là thua', () => openQT(app), 'c6'), it('Vượt ải', `Hạ lần lượt ${chu(roster().length + 1)} đối thủ`, () => app.go('arcade'), 'c3'), it('Luyện tập', 'Học từng chiêu, từng combo của mỗi người', () => app.go('learn'), 'c4'), it('Sổ định lý', 'Mỗi chiêu là một định lý, xem thử được', () => app.go('book', { ch: 0 }), 'c5'));
   const el = h('section', { cls: two ? 'six sev' : 'six' }, h('div.left', null, h('h1.logo', { 'aria-label': 'Math Kombat' }, L('MATH', 0), L('KOMBAT', 1)), h('p.tag', null, `${Chu(NCH - 1)} nhà toán học, một kẻ bí ẩn. Mỗi chiêu là một định lý.`), row), h('div.right', null, menu, h('div.row.minis', null, btn(rankLabel(app), () => app.go('rank'), 'small rkbtn'), btn('Cách chơi', () => help(app), 'small'), btn('Cài đặt', () => app.go('settings'), 'small'), app.canFull && !app.isTouch ? btn('Toàn màn hình', () => app.full(), 'small') : null)));
-  return { el, at: [0.33, 0.36, 1.25], a: 0.2, tick: (dt) => cast.tick(dt), enter: () => { setTimeout(() => loadQT().catch(() => {}), 2500); [...'MATHKOMBAT'].forEach((_, i) => setTimeout(() => app.snd.ui('drop'), 90 + i * 70)); } };
+  return { el, at: [0.33, 0.36, 1.25], a: 0.2, tick: (dt) => cast.tick(dt), enter: () => { setTimeout(() => news(app), 900); setTimeout(() => loadQT().catch(() => {}), 2500); [...'MATHKOMBAT'].forEach((_, i) => setTimeout(() => app.snd.ui('drop'), 90 + i * 70)); } };
 }
 export function nogl(app) { return { el: h('section', null, h('div.paper.ask', null, h('h3', null, 'Trình duyệt chưa vẽ được cảnh đấu'), h('p', null, 'Game cần WebGL 2. Hãy cập nhật trình duyệt, bật tăng tốc phần cứng, hoặc mở bằng Chrome, Edge, Firefox hay Safari bản mới.'), btn('Về trang đầu', () => app.go('title', {}, { root: 1 }), 'main def'))) }; }
 
@@ -120,8 +121,15 @@ export function help(app) {
 export function welcome(app) {
   if (app.set.chao || app.modals.length || !app.scr || app.scr.name !== 'title') return null; const K = (k) => keycap(app, k), T = app.isTouch, it = (k, t, x) => h('li', null, h('div.hk', null, k), h('div', null, h('b', null, t), h('p', null, x)));
   const el = h('div.paper.ask.chao', null, h('h3', null, 'Lần đầu chơi Math Kombat?'), h('p', null, 'Vào phần Luyện tập để học từng nút một: có mẫu chạy bên cạnh, bạn làm theo là được.'), h('ul.help', null, it([K('L'), K('R')], 'Đi và chặn', T ? 'Kéo cần để đi. Giữ hướng lùi là chặn.' : 'Giữ phím lùi là chặn.'), it([K('W'), K('E')], 'Đánh', 'W nhanh, E chậm mà đau.'), it(T ? ['① ② ③'] : [K('S1'), K('S2'), K('S3')], 'Ba chiêu', 'Mỗi chiêu là một định lý.')), h('p.note', null, 'Bỏ qua cũng được, lúc nào muốn học thì bấm Luyện tập ở trang đầu.'), h('div.row', null, btn('Bỏ qua', () => M.close(), '', { 'data-snd': 'back' }), btn('Học cách chơi ›', () => { M.close(); app.go('learn'); }, 'main def')));
-  const M = app.modal(el, { cls: 'dim', onClose: () => { app.set.chao = 1; app.save(); } }); return M;
+  const M = app.modal(el, { cls: 'dim', onClose: () => { app.set.chao = 1; app.save(); setTimeout(() => news(app), 450); } }); return M;
 }
+// bảng "Có gì mới": một lần cho mỗi số MOI.so, chỉ ở trang đầu lúc rảnh. Người mới thì bảng hướng dẫn đi trước; vào bằng link phòng thì để lần sau
+export function news(app) {
+  if (!app.set.chao || app.set.moi >= MOI.so || app.modals.length || app.busy || app.net || app.match || !app.scr || app.scr.name !== 'title') return null; const T = app.isTouch;
+  const el = h('div.paper.ask.chao.moi', null, h('h3', null, MOI.ten), h('p', null, MOI.mo), h('ul.help', null, ...MOI.dong.map(([t, x]) => h('li', null, h('b', null, t), h('p', null, typeof x === 'function' ? x(T) : x)))), h('div.row', null, btn('Đóng', () => M.close(), '', { 'data-snd': 'back' }), btn(MOI.nut, () => { M.close(); DI[MOI.di](app); }, 'main def')));
+  const M = app.modal(el, { cls: 'dim', onClose: () => { app.set.moi = MOI.so; app.save(); } }); return M;
+}
+const DI = { openQT };
 
 // ---------- cài đặt ----------
 // nút cứu khi mất tiếng, kèm một dòng tình trạng để quay màn hình gửi lại là biết kẹt ở đâu
