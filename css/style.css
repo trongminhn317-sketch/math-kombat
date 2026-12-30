@@ -170,5 +170,5 @@ kbd { display:inline-block; min-width:1.7em; padding:.02em .45em; border-radius:
 .kbang { position:relative } .kbang > .mx { position:absolute; float:none; left:auto; right:1rem; top:.8rem; margin:0 }
 /* máy tính có đủ sáu mục và nút Toàn màn hình: cửa sổ trình duyệt thấp chỉ có 33rem chiều cao nên các mục phải gọn hơn trên điện thoại */
 .s-title.six .right { flex:1.06; max-width:30rem; gap:.95rem } .six .menu { gap:.55rem } .six .item { min-height:3.6rem; padding-top:.4rem; padding-bottom:.45rem } .six .item small { line-height:1.3 } .six .minis { gap:.4rem } .six .minis .btn { padding:.3rem .36rem; font-size:.84rem }
-.seth { justify-content:space-between; flex-wrap:nowrap }
+.seth { justify-content:space-between; flex-wrap:nowrap; padding-right:2.6rem }
 @media (max-width:740px) { .on2 { gap:.8rem } .onf { gap:.3rem } .onf .face { width:2.9rem; height:2.9rem } .keys button { width:2.85rem } }
