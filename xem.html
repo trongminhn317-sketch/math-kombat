@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Math Kombat: bảy nhà toán học, một kẻ bí ẩn, mỗi chiêu một định lý</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Game đối kháng 2D: Pythagoras, Euler, Gauss, Cauchy, Dirichlet. Chơi với máy, hai người một máy, hoặc mời bạn bè qua đường dẫn.">
+<meta name="theme-color" content="#f3ecdc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Math Kombat">
+<meta property="og:title" content="Math Kombat">
+<meta property="og:description" content="Bảy nhà toán học, một kẻ bí ẩn. Mỗi chiêu là một định lý. Bấm vào là chơi được.">
+<meta property="og:image" content="https://trongminhn317-sketch.github.io/math-kombat/icons/og.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/dela-gothic-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<!--preload-->
+<link rel="modulepreload" href="js/ui/fonts.js">
+<link rel="modulepreload" href="js/ui/dom.js">
+<link rel="modulepreload" href="js/gfx/paper.js">
+<link rel="modulepreload" href="js/gfx/art/ducksin-face.js">
+<link rel="modulepreload" href="js/gfx/art/pen.js">
+<link rel="modulepreload" href="js/gfx/art/chars.js">
+<link rel="modulepreload" href="js/gfx/gl.js">
+<link rel="modulepreload" href="js/core/const.js">
+<link rel="modulepreload" href="js/core/data.js">
+<link rel="modulepreload" href="js/gfx/poses.js">
+<link rel="modulepreload" href="js/gfx/rig.js">
+<link rel="modulepreload" href="js/core/state.js">
+<link rel="modulepreload" href="js/gfx/c2d.js">
+<link rel="modulepreload" href="js/gfx/fx.js">
+<link rel="modulepreload" href="js/gfx/icon.js">
+<link rel="modulepreload" href="js/data/formulas.js">
+<link rel="modulepreload" href="js/gfx/math.js">
+<link rel="modulepreload" href="js/data/info.js">
+<link rel="modulepreload" href="js/game/input.js">
+<link rel="modulepreload" href="js/ui/parts.js">
+<link rel="modulepreload" href="js/ui/store.js">
+<link rel="modulepreload" href="js/game/touch.js">
+<link rel="modulepreload" href="js/audio/synth.js">
+<link rel="modulepreload" href="js/audio/sfx.js">
+<link rel="modulepreload" href="js/audio/music.js">
+<link rel="modulepreload" href="js/audio/sound.js">
+<link rel="modulepreload" href="js/ui/sketch.js">
+<link rel="modulepreload" href="js/gfx/orbit.js">
+<link rel="modulepreload" href="js/core/sim.js">
+<link rel="modulepreload" href="js/gfx/fermat.js">
+<link rel="modulepreload" href="js/gfx/ducksin.js">
+<link rel="modulepreload" href="js/gfx/lagrange.js">
+<link rel="modulepreload" href="js/gfx/extra.js">
+<link rel="modulepreload" href="js/gfx/moves.js">
+<link rel="modulepreload" href="js/gfx/impact.js">
+<link rel="modulepreload" href="js/gfx/stages/base.js">
+<link rel="modulepreload" href="js/gfx/stages/croton.js">
+<link rel="modulepreload" href="js/gfx/stages/konigsberg.js">
+<link rel="modulepreload" href="js/gfx/stages/gottingen.js">
+<link rel="modulepreload" href="js/gfx/stages/paris.js">
+<link rel="modulepreload" href="js/gfx/stages/berlin.js">
+<link rel="modulepreload" href="js/gfx/stages/toulouse.js">
+<link rel="modulepreload" href="js/gfx/stages/torino.js">
+<link rel="modulepreload" href="js/gfx/stages/index.js">
+<link rel="modulepreload" href="js/gfx/cine.js">
+<link rel="modulepreload" href="js/gfx/hud.js">
+<link rel="modulepreload" href="js/gfx/scene.js">
+<link rel="modulepreload" href="js/ai/bot.js">
+<link rel="modulepreload" href="js/ai/brain.js">
+<link rel="modulepreload" href="js/game/meter.js">
+<link rel="modulepreload" href="js/game/lesson.js">
+<link rel="modulepreload" href="js/game/match.js">
+<link rel="modulepreload" href="js/ui/app.js">
+<link rel="modulepreload" href="js/ui/vuot.js">
+<link rel="modulepreload" href="js/ui/phim.js">
+<link rel="modulepreload" href="js/data/combos.js">
+<link rel="modulepreload" href="js/data/scenes.js">
+<link rel="modulepreload" href="js/ui/demo.js">
+<link rel="modulepreload" href="js/ui/book.js">
+<link rel="modulepreload" href="js/ui/train.js">
+<link rel="modulepreload" href="js/ui/rank.js">
+<link rel="modulepreload" href="js/ui/arcade.js">
+<link rel="modulepreload" href="js/net/signal.js">
+<link rel="modulepreload" href="js/net/room.js">
+<link rel="modulepreload" href="js/net/rollback.js">
+<link rel="modulepreload" href="js/net/qr.js">
+<link rel="modulepreload" href="js/net/voice.js">
+<link rel="modulepreload" href="js/ui/chat.js">
+<link rel="modulepreload" href="js/ui/online.js">
+<link rel="modulepreload" href="js/data/lessons.js">
+<link rel="modulepreload" href="js/ui/learn.js">
+<link rel="modulepreload" href="js/ui/screens.js">
+<link rel="modulepreload" href="js/ban.js">
+<link rel="modulepreload" href="js/ver.js">
+<link rel="modulepreload" href="js/capnhat.js">
+<!--/preload-->
+</head>
+<body>
+<div id="app" class="menu">
+  <canvas id="cv"></canvas>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="ui"></div>
+  <div id="pad" aria-hidden="true"></div>
+  <div id="over"></div>
+  <div id="sheet" aria-hidden="true"><span>Đang dựng sàn đấu</span></div>
+</div>
+<div id="boot"><div><b>MATH KOMBAT</b><span id="bootm">Đang mở sổ…</span></div></div>
+<noscript>Game cần JavaScript để chạy.</noscript>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="xem.js"></script></body>
+</html>
