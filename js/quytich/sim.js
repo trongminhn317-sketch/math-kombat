@@ -45,11 +45,11 @@ export class Sim {
     b.guard = 0; q.guard = 0; const act0 = b.act; if (q.ko || b.stun > 0 || b.tone < 0.5) { b.drive = 0; b.crouch *= 0.8; q.jc = 0; q.hold = 0; if (act0 && act0.W === 999) b.act = null; q.last = I.hit; q.up = 0; b.ix = b.iy = 0; if (q.dash) { q.dash = null; b.path = 0; } return; }
     let ax = clamp(I.x, -127, 127) / 100; if (q.dr) { if (Math.abs(ax) > 0.15 || b.gr > 0 && q.jl <= 0) q.dr = 0; else ax = q.dr; } const up = I.y < -60 && -I.y > 0.9 * Math.abs(I.x), dn = I.y > 70 && I.y > Math.abs(I.x), act = b.act, busy = act && act.n !== 'win' && (act.n !== 'tap' && act.n !== 'strong');
     if (q.dash) { q.jc = 0; this.dashing(q, e); b.drive = 0; q.last = I.hit; q.up = up ? 1 : 0; return; }
-    b.ix = Math.abs(I.x) > 18 ? clamp(I.x / 115, -1, 1) : 0; b.iy = Math.abs(I.y) > 18 ? clamp(I.y / 115, -1, 1) : 0; if (busy) b.ix *= 0.4;
+    b.ix = Math.abs(I.x) > 18 ? clamp(I.x / 115, -1, 1) : 0; b.iy = Math.abs(I.y) > 18 ? clamp(I.y / 115, -1, 1) : 0; if (busy) b.ix *= 0.6;
     // chạm tường mà cần không kéo xuống thì đạp tường bật lên, càng đạp liền càng yếu
     if (q.wk > 0) q.wk--; if (b.gr > 0) q.wj = 3; else if (b.wt > 0 && q.wk <= 0 && q.wj > 0 && I.y < -20 && !busy && pe.vy > -9) { const v = WV * (0.55 + 0.15 * q.wj); for (const z of b.p) { z.vy = -v + (z.vy - pe.vy) * 0.3; z.vx = b.wn * WX + (z.vx - pe.vx) * 0.3; } q.wj--; q.wk = 22; b.wt = 0; b.leg ^= 1; this.emit('kick', q.i, pe.x - b.wn * 24, pe.y + 30, b.wn); }
     // đi, quay mặt
-    const sp = SPD[q.ch] * (q.hold > 0 ? 0.55 : q.jc > 0 && b.gr > 0 ? 0.65 : 1); b.drive = Math.abs(ax) > 0.18 && !busy && !(act && act.n === 'win') ? clamp(ax * 1.15, -1, 1) * sp : 0;
+    const sp = SPD[q.ch] * (q.hold > 0 ? 0.75 : q.jc > 0 && b.gr > 0 ? 0.88 : 1); b.drive = Math.abs(ax) > 0.18 && !busy && !(act && act.n === 'win') ? clamp(ax * 1.15, -1, 1) * sp : 0;
     const dx = e.b.p[P].x - pe.x; if (!act || act.n === 'win') { const want = Math.abs(ax) > 0.25 && Math.abs(dx) > (q.free ? 210 : 300) ? (ax > 0 ? 1 : -1) : dx > 14 ? 1 : dx < -14 ? -1 : b.f; q.free = Math.abs(dx) > (q.free ? 210 : 300) ? 1 : 0; if (q.tn > 0) q.tn--; else if (want !== b.f) { b.f = want; q.tn = 9; } }
     // thủ
     if (dn && b.gr > 0) { if (!act) { q.guard = 1; b.guard = 1; b.drive = 0; } } q.down = dn ? 1 : 0;
@@ -62,7 +62,7 @@ export class Sim {
     if (q.jl > 0) q.jl--; q.up = up ? 1 : 0; b.crouch += (cr - b.crouch) * (cr ? 0.5 : 0.3);
     // đánh: chạm là vung, giữ rồi thả là vung mạnh
     if (I.hit && !q.last && !act && !q.guard) { b.act = { n: 'tap', t: 0, W: 999, end: 0 }; q.hold = 1; q.hitDone = 0; this.emit('wind', q.i, pe.x, pe.y); }
-    else if (q.hold > 0) { if (I.hit && q.hold < 70) { q.hold++; if (q.hold === 30) this.emit('charge', q.i, pe.x, pe.y); } else { const a = b.act; if (a) { const pw = q.hold < 14 ? 0 : Math.min(1, (q.hold - 8) / 42); a.n = pw > 0 ? 'strong' : 'tap'; a.W = Math.max(a.t + 1, 7); a.end = a.W + (pw > 0 ? 34 : 24); a.pw = pw; q.pwr = pw; // đánh theo hướng cần; địch ở gần đúng phía đó, hoặc không đẩy cần, thì tự nhắm vào địch
+    else if (q.hold > 0) { if (I.hit && q.hold < 70) { q.hold++; if (q.hold === 30) this.emit('charge', q.i, pe.x, pe.y); } else { const a = b.act; if (a) { const pw = q.hold < 14 ? 0 : Math.min(1, (q.hold - 8) / 42); a.n = pw > 0 ? 'strong' : 'tap'; a.W = Math.max(a.t + 1, 7); a.end = a.W + (pw > 0 ? 27 : 18); a.pw = pw; q.pwr = pw; // đánh theo hướng cần; địch ở gần đúng phía đó, hoặc không đẩy cần, thì tự nhắm vào địch
           { let X = I.x / 127, Y = I.y / 127; const t = e.b.p[N], o = b.p[N], ex = t.x - o.x, ey = t.y + 20 - o.y, ed = len(ex, ey) || 1, m = len(X, Y); if (m < 0.3 || ed < 330 && (X * ex + Y * ey) / (m * ed) > 0.1) { X = ex / ed; Y = ey / ed; if (m < 0.3 && ed > 420) { X = b.f; Y = 0.25; } } else { X /= m; Y /= m; } if (Math.abs(X) > 0.2) b.f = X > 0 ? 1 : -1; a.dx = X; a.dy = Y; a.an = angTo(Math.max(0.05, X * b.f), Y); }
           const l = (pw > 0 ? 9 + 6 * pw : 5.5) * (b.gr > 0 ? 1 : 0.5); b.push(a.dx * l, b.gr > 0 ? -1 : a.dy * l * 0.8); this.emit('swing', q.i, pe.x, pe.y, pw); } q.hold = 0; } }
     q.last = I.hit;
