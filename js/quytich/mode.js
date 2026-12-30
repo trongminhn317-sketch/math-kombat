@@ -18,7 +18,7 @@ export const startQT = (app, o) => app.startMatch({ mode: 'qt', ...o, make: (a, 
 
 export class QMatch {
   constructor(app, o) {
-    this.app = app; this.o = { ch: [0, 1], map: -1, need: 3, lv: 0, you: 0, seed: (Math.random() * 9973) | 0, names: null, ...o }; this.o.c = this.o.ch.map((c) => CHARS[c].g); this.net = o.net || null; this.over = this.paused = this.run = 0; this.raf = 0; this.loop = this.loop.bind(this);
+    this.app = app; this.qt = 1; this.o = { ch: [0, 1], map: -1, need: 3, lv: 0, you: 0, seed: (Math.random() * 9973) | 0, names: null, ...o }; this.o.c = this.o.ch.map((c) => CHARS[c].g); this.net = o.net || null; this.over = this.paused = this.run = 0; this.raf = 0; this.loop = this.loop.bind(this);
     if (!app.qsc) app.qsc = new Scene(app.gl, { q: app.isTouch ? 1 : 2, shake: app.set.shake, flash: app.set.flash, phone: app.isTouch ? 1 : 0 }); this.v = app.qsc; app.take(this.v); this.v.me = this.o.you; this.v.aim = null; this.pad = new Touch(app, (a) => { this.v.aim = a && { ...a, i: Math.max(0, this.o.you) }; });
     // lớp phủ để map cũ tan dần vào map mới
     this.x = document.createElement('canvas'); this.x.className = 'qx'; this.x.hidden = true; app.cv.after(this.x);

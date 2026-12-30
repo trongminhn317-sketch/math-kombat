@@ -1,4 +1,5 @@
 // Bảng thông tin trong trận Quỹ Tích, cùng kiểu với js/gfx/hud.js của game chính: chân dung, thanh máu giấy, năng lượng, ô hồi chiêu, số hiệp.
+// Nét riêng để nhận ra chế độ: vòng số hiệp là một điểm chạy trên đường đứt đoạn, màu nhấn hồng tím (QT).
 // Riêng chế độ này có thanh nhảy trên đầu và mũi tên chỉ người bị văng ra ngoài màn hình.
 import { COL } from '../gfx/gl.js';
 import { icon } from '../gfx/icon.js';
@@ -6,7 +7,7 @@ import { cl, shade, tint } from '../gfx/fx.js';
 import { CD, VH } from './sim.js';
 import { CHARS } from './chars.js';
 
-const WH = 0xffffff, INK = 0x22252b, SH = 0x12141c, GOLD = 0xe8a92a, cla = (v, a, b) => (v < a ? a : v > b ? b : v);
+const WH = 0xffffff, INK = 0x22252b, SH = 0x12141c, GOLD = 0xe8a92a, QT = 0xc2387c, cla = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export class QHud {
   constructor(sc) { this.sc = sc; this.names = null; this.keys = null; this.hide = 0; this.reset(); }
@@ -23,8 +24,8 @@ export class QHud {
     const sc = this.sc, q = S.p[i], f = sc.f[i], P = sc.pal[i]; if (q.ko === 2) return; const x = f.hd[0] * cs + ox, hy = f.hd[1] * cs + oy, y0 = (Z.top + (Z.ph ? 92 : 66)) * Z.z;
     if (x < -10 || x > G.vw + 10 || hy < -10 || hy > G.vh + 40) { const X = cla(x, 60, G.vw - 60), Y = cla(hy, y0 + 10, G.vh - 60), a = Math.atan2(hy - Y, x - X); G.tri(X + Math.cos(a) * 46, Y + Math.sin(a) * 46, X + Math.cos(a + 0.6) * 26, Y + Math.sin(a + 0.6) * 26, X + Math.cos(a - 0.6) * 26, Y + Math.sin(a - 0.6) * 26, COL(WH)); G.circle(X + 2, Y + 4, 27, COL(SH, 0.28)); G.circle(X, Y, 27, COL(WH)); const pf = sc.A && sc.A.map[(i ? 'b' : 'a') + 'pf0']; if (pf) G.sprite(pf, X, Y, 0, (i ? -1 : 1) * 0.72, 0.72, COL(WH), 0); else G.circle(X, Y, 23, COL(P.m)); return; }
     let top = hy - 66 * cs - 6;
-    if (S.ph < 2 && (q.jc > 0 || q.b.gr > 0)) {   // thanh nhảy ba ô: càng đầy nhảy càng cao
-      const y = Math.max(top, y0); f.jf = q.jc > 0 ? 1 : Math.max(0, (f.jf || 0) - 0.06); const w = 28, H = 11, T = w * 3 + 4, a = 0.4 + 0.6 * Math.max(0.35, f.jf), X = x - T / 2; this.paper(G, X, y - H / 2, T, H, 0x2b2e38, a, 3); const full = q.jc > 0.93; for (let k = 0; k < 3; k++) { const v = cl(q.jc * 3 - k), bx = X + k * (w + 2); if (v > 0.02) { G.box(bx, y - H / 2 + 1.5, w * v, H - 3, COL(full ? tint(GOLD, 0.35 + 0.3 * Math.sin(this.t * 0.3)) : P.m), 2); G.box(bx, y - H / 2 + 1.5, w * v, 3.5, COL(WH, 0.3), 1.5); } if (k) G.box(bx - 2, y - H / 2, 2, H, COL(WH, a), 0); } top = y - 14;
+    if (S.ph < 2 && (q.b.gr > 0 || q.aj < 4)) {   // thanh nhảy ba ô: càng đầy nhảy càng cao
+      const y = Math.max(top, y0); f.jf = q.jc > 0 ? 1 : Math.max(0, (f.jf || 0) - 0.06); const w = 28, H = 11, T = w * 3 + 4, a = 0.4 + 0.6 * Math.max(0.35, f.jf), X = x - T / 2; this.paper(G, X, y - H / 2, T, H, 0x2b2e38, a, 3); const full = q.jc > 0.93; for (let k = 0; k < 3; k++) { const v = cl(q.jc * 3 - k), bx = X + k * (w + 2); if (v > 0.02) { G.box(bx, y - H / 2 + 1.5, w * v, H - 3, COL(full ? tint(GOLD, 0.35 + 0.3 * Math.sin(this.t * 0.3)) : QT), 2); G.box(bx, y - H / 2 + 1.5, w * v, 3.5, COL(WH, 0.3), 1.5); } if (k) G.box(bx - 2, y - H / 2, 2, H, COL(WH, a), 0); } top = y - 14;
     }
     if (S.need === VH && S.round > 1 && S.ph < 2 && S.t < 170) { const u = cl(S.t / 12), z = 1 + (1 - u) * (1 - u) * 0.9 + (S.last === i ? 0.22 * Math.max(0, 1 - Math.abs(S.t - 24) / 10) : 0), me = i === sc.me; sc.txt(String(S.w[i]), sc.st('b', 90, '#ffffff', '#' + (P.d ?? INK).toString(16).padStart(6, '0'), 9), cla(x, 50, G.vw - 50), Math.max(y0 + 36, top - (me ? 78 : 34)), 62 * z, { a: u * cl((170 - S.t) / 25) }); }
     if (i === sc.me && S.ph < 2 && S.t < 210) { const a = cl(S.t / 10) * cl((210 - S.t) / 30), y = Math.max(top - 34, y0) + 5 * Math.sin(this.t * 0.16); G.tri(x - 13, y + 14, x + 13, y + 14, x, y + 32, COL(WH, a)); G.tri(x - 9, y + 15, x + 9, y + 15, x, y + 27, COL(P.m, a)); sc.txt('BẠN', sc.st('b', 50, '#ffffff', '#22252b', 6), x, y, 26, { a }); }
@@ -37,7 +38,7 @@ export class QHud {
     sc.txt(String(Math.ceil(q.hp)), sc.st('b', 40, '#ffffff', '#22252b', 5), x1 - d * 12, y + H / 2 + 1, 18, { al: i ? -1 : 1, a: 0.95 });
     const cx = Z.X(i, 34) + dx, cy = Z.top + 30 + dy, face = q.ko || q.hp <= 0 || q.b.stun > 0 ? 2 : S.ph === 2 && S.res === i ? 3 : low || q.b.act ? 1 : 0, pf = sc.A.map[(i ? 'b' : 'a') + 'pf' + face]; G.circle(cx + 3, cy + 5, 36, COL(SH, 0.28)); G.circle(cx, cy, 37, COL(WH)); if (pf) G.sprite(pf, cx, cy, 0, d * 1.02, 1.02, COL(WH), sh > 3 ? COL(WH, 0.35) : 0);
     sc.txt((this.names && this.names[i]) || P.name, sc.st('b', 40, '#ffffff', '#22252b', 6), x0, y + H + 18, 20, { al: i ? 1 : -1 });
-    if (S.need === VH) sc.txt(String(S.w[i]), sc.st('b', 60, '#ffe08a', '#22252b', 7), x1 - d * 4, y + H + 20, 34, { al: i ? -1 : 1 }); else for (let k = 0; k < S.need; k++) { const x = x1 - d * (10 + k * 26), yy = y + H + 19, on = k < S.w[i]; G.circle(x + 1.5, yy + 3, 9, COL(SH, 0.25)); G.circle(x, yy, 10, COL(WH)); G.circle(x, yy, 7.5, COL(on ? GOLD : 0xcfc9bb)); if (on) sc.txt('✓', sc.st('u', 40, '#ffffff', '#7d5306', 3), x, yy + 1, 14); }
+    if (S.need === VH) sc.txt(String(S.w[i]), sc.st('b', 60, '#ffe08a', '#22252b', 7), x1 - d * 4, y + H + 20, 34, { al: i ? -1 : 1 }); else for (let k = 0; k < S.need; k++) { const x = x1 - d * (10 + k * 26), yy = y + H + 19, on = k < S.w[i]; G.circle(x + 1.5, yy + 3, 9, COL(SH, 0.25)); G.circle(x, yy, 10, COL(WH)); G.circle(x, yy, 7.5, COL(on ? QT : 0xcfc9bb)); if (on) sc.txt('✓', sc.st('u', 40, '#ffffff', '#6b1741', 3), x, yy + 1, 14); }
   }
   energy(G, S, i, Z) {
     const sc = this.sc, q = S.p[i], P = sc.pal[i], d = i ? -1 : 1, ph = Z.ph, w = ph ? Z.hw * 0.62 : Math.min(320, Z.hw), h = ph ? 11 : 17, y = ph ? Z.top + 72 : Z.b - h - 8, x0 = Z.X(i, ph ? 74 : 8), X = i ? x0 - w : x0, f = cl(q.en / 100), full = q.en >= 100, W = (w - 4) * f, bx = i ? X + w - 2 - W : X + 2;
@@ -50,5 +51,5 @@ export class QHud {
       if (z > 30) { if (f > 0) sc.txt((v / 60).toFixed(v < 60 ? 1 : 0).replace('.', ','), sc.st('b', 40, '#ffffff', '#22252b', 6), X, y + 1, v < 60 ? 15 : 19); if (this.keys && this.keys[i]) sc.txt(this.keys[i][k], sc.st('u', 40, '#22252b', '#ffffff', 6), X - z * 0.42, y - z * 0.46, 14); } if (fl) G.rect(X, y, z + 14 * (1 - fl) + 6, z + 14 * (1 - fl) + 6, COL(0xffe27a, fl), z * 0.24, 4); }
   }
   // đồng hồ của game chính, ở đây ghi số hiệp vì trận không tính giờ
-  mid(G, S, Z) { const sc = this.sc, x = Z.w / 2, y = Z.top + 30, r = 38; G.circle(x + 3, y + 5, r + 1, COL(SH, 0.3)); G.circle(x, y, r + 3, COL(WH)); G.circle(x, y, r, COL(INK)); G.arc(x, y, r - 5, 4, -Math.PI / 2, 6.2832, COL(GOLD)); sc.txt(String(S.round), sc.st('b', 70, '#ffffff', '#22252b', 0, 'n'), x, y + 1, 36); sc.txt(S.need === VH ? 'Vô hạn' : 'Hiệp', sc.st('u', 40, '#22252b', '#ffffff', 6), x, y + 55, 16); }
+  mid(G, S, Z) { const sc = this.sc, x = Z.w / 2, y = Z.top + 30, r = 38; G.circle(x + 3, y + 5, r + 1, COL(SH, 0.3)); G.circle(x, y, r + 3, COL(WH)); G.circle(x, y, r, COL(INK)); for (let k = 0; k < 14; k++) G.arc(x, y, r - 5, 4, k * 0.4488, 0.27, COL(0xf08fbd)); { const a = this.t * 0.03; G.circle(x + Math.cos(a) * (r - 5), y + Math.sin(a) * (r - 5), 7, COL(WH)); G.circle(x + Math.cos(a) * (r - 5), y + Math.sin(a) * (r - 5), 5, COL(QT)); } sc.txt(String(S.round), sc.st('b', 70, '#ffffff', '#22252b', 0, 'n'), x, y + 1, 36); sc.txt(S.need === VH ? 'Vô hạn' : 'Hiệp', sc.st('u', 40, '#22252b', '#ffffff', 6), x, y + 55, 16); }
 }
