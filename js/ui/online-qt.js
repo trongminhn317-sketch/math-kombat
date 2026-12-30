@@ -12,3 +12,5 @@ const any = (n) => Math.floor(Math.random() * n);
 // chủ phòng rút thăm phần ngẫu nhiên rồi gửi kết quả cho máy kia
 export const qpick = (a, b, map) => ({ c: [a, b].map((v) => (v >= 0 ? v : QCH[any(QCH.length)])), first: any(MAPS.length), lock: map });
 export const qnet = (m, o) => new RollbackQT({ ...o, params: { ch: m.c.map((v) => Math.max(0, QCH.indexOf(v))), first: m.first, lock: m.lock, need: m.wins } });
+// một câu cách đánh của từng người ở Quỹ Tích, hiện trong phòng thay cho câu của trận thường
+export const QHOW = { 0: 'Lao theo cạnh huyền rồi hiện ra sau lưng mà đánh. Giữ nút đánh rồi thả để hất đối thủ khỏi bệ.', 7: 'Trượt theo cung vòng để áp sát, kéo xa để hút đối thủ lại, kéo ngắn để đẩy họ khỏi bệ.' };
