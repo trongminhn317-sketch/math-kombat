@@ -11,23 +11,25 @@ import { PRig } from './prig.js';
 import { ART } from './stage2.js';
 import { P as HP, N, H, HF, T, C, NP } from './phys.js';
 import { MAPS, plats } from './maps.js';
-import { CD, UR, VH } from './sim.js';
+import { UR } from './sim.js';
+import { CHARS } from './chars.js';
+import { QHud } from './hud.js';
 
 const F_BIG = 'Dela, "Be Vietnam Pro", sans-serif', F_UI = '"Be Vietnam Pro", sans-serif', F_MATH = 'Stix, "STIX Two Text", "Times New Roman", serif';
 const num = (p) => ({ m: hx(p.m), l: hx(p.l), d: hx(p.d), w: hx(p.w), name: p.name });
-const WH = 0xffffff, INK = 0x1d1f29, SH = 0x12141c, GOLD = 0xffd23a, BK = 0x22252b, GI = [0, 7];   // số thứ tự nhân vật trong game
-export const NAME = ['Pythagoras', 'Lagrange'];
+const WH = 0xffffff, INK = 0x1d1f29, SH = 0x12141c, GOLD = 0xffd23a, BK = 0x22252b, GI = CHARS.map((c) => c.g);   // số thứ tự nhân vật trong game
 const cla = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export class Scene {
   constructor(canvas, opt = {}) {
-    this.opt = { q: 1, shake: 1, flash: 1, ...opt }; this.g = new GL(canvas, this.opt.q); this.g.onrestore = () => { this.up(); }; this.fx = new FX(this); this.fx.floorAt = (x, y) => this.floorAt(x, y); this.t = 0; this.fonts = {}; this.cam = { x: 0, y: -200, s: 0.6 }; this.pk = { m: 0, x: 0, y: 0, ox: 0, oy: 0, vx: 0, vy: 0 };
-    this.sh = this.shx = this.shy = 0; this.dim = this.dimT = 0; this.dimC = 0x15171f; this.inv = 0; this.fl = { a: 0, c: WH, d: 0.1 }; this.safe = { l: 0, r: 0, t: 0, b: 0 }; this.mi = -1; this.f = []; this.tods = [0, 0]; this.zoomK = 0; this.k0 = 1; this.hud = 1;
+    this.opt = { q: 1, shake: 1, flash: 1, ...opt }; this.g = canvas instanceof GL ? canvas : new GL(canvas, this.opt.q); this.g.onrestore = () => { this.up(); }; this.hudk = new QHud(this); this.fx = new FX(this); this.fx.floorAt = (x, y) => this.floorAt(x, y); this.t = 0; this.fonts = {}; this.cam = { x: 0, y: -200, s: 0.6 }; this.pk = { m: 0, x: 0, y: 0, ox: 0, oy: 0, vx: 0, vy: 0 };
+    this.sh = this.shx = this.shy = 0; this.dim = this.dimT = 0; this.dimC = 0x15171f; this.inv = 0; this.fl = { a: 0, c: WH, d: 0.1 }; this.safe = { l: 0, r: 0, t: 0, b: 0 }; this.mi = -1; this.f = []; this.tods = [0, 0]; this.zoomK = 0; this.k0 = 1;
   }
   resize(w, h, dpr) { this.g.resize(w, h, dpr); this.ts = Math.max(1, Math.min(2.2, this.g.h / 720)); this.text = new TextStore(this.g, this.opt.q > 0 ? 2048 : 1024); this.fx.max = [50, 90, 160][this.opt.q]; }
+  drop() { this.chs = null; this.mi = -1; this.A = this.B = this.text = null; this.fonts = {}; }
   up() { if (this.A) this.g.upload('tex', this.A.canvas, true); if (this.B) this.g.upload('stg', this.B.canvas, true); this.text && this.text.reset && this.text.reset(); }
   load(ch) {
-    if (this.chs && this.chs[0] === ch[0] && this.chs[1] === ch[1]) return; this.chs = [...ch]; const q = this.opt.q, res = [1.4, 1.9, 2.4][q], A = new Atlas(2048), gc = ch.map((c) => GI[c]); addChar(A, gc[0], 'a', 0, res); addChar(A, gc[1], 'b', gc[0] === gc[1], res);
+    if (this.chs && this.chs[0] === ch[0] && this.chs[1] === ch[1]) return; this.chs = [...ch]; const q = this.opt.q, res = [1.4, 1.9, 2.4][q], A = new Atlas(2048), gc = ch.map((c) => GI[c]); addChar(A, gc[0], 'a', 0, res); addChar(A, gc[1], 'b', gc[0] === gc[1], res); gc.forEach((c, s) => { const k = s ? 'b' : 'a'; for (let i = 0; i < 4; i++) A.add(k + 'pf' + i, [-36, -36, 36, 36], (g) => facePic(g, A.map, k, c, i, PAL[c]), res * 0.8); });
     if (!A.build(4096)) { A.list.forEach((s) => (s.res *= 0.7)); A.build(4096); } this.A = A; this.g.upload('tex', A.canvas, true); this.pal = gc.map((c) => { const p = num(PAL[c]); if (c === 7) p.sk = ORBIT; return p; }); this.rig = gc.map((c, i) => new PRig(A, i ? 'b' : 'a', c, PAL[c]));
   }
   setMap(mi, tod) {
@@ -92,7 +94,7 @@ export class Scene {
     for (const f of this.f) { const gy = f.gy; if (gy > 5000) continue; const h = gy - f.p[1] - 90, k = cl(1 - h / 520); if (k > 0) g.blobE(f.p[0], gy + 3, 64 * (0.6 + 0.4 * k), 12, COL(0x10121a, 0.42 * k), 1.6); }
     this.fx.draw(0); for (const o of S.o) this.objB(g, S, o); for (let i = 0; i < 2; i++) this.fig(g, S, i); for (const o of S.o) this.objF(g, S, o, al); for (let i = 0; i < 2; i++) this.self(g, S, i); if (this.aim) this.aimDraw(g, S, this.aim); this.fx.draw(1); st.front(g);
     const X = g.fx; X.vig = 0.26 + dm * 0.35; X.ab = Math.min(0.02, this.sh * 0.0007); X.inv = this.inv > 0 ? 1 : 0; X.gray = 0; X.glow = 0.95; X.grain = this.opt.q > 1 ? 0.028 : 0.018; g.grade[0] = g.grade[1] = g.grade[2] = 1; g.grade[3] = 0; const F = this.fl; g.flash[0] = ((F.c >> 16) & 255) / 255; g.flash[1] = ((F.c >> 8) & 255) / 255; g.flash[2] = (F.c & 255) / 255; g.flash[3] = F.a; if (!this.useWave) g.waves.fill(0);
-    this.W1(); const c = [g.cs, g.ox, g.oy]; g.end(this.t); if (hud) this.hudDraw(g, S, c); g.screen(); this.fx.draw(2); g.finish();
+    this.W1(); const c = [g.cs, g.ox, g.oy]; g.end(this.t); if (hud) this.hudk.draw(g, S, c); g.screen(); this.fx.draw(2); g.finish();
   }
   fig(g, S, i) {
     const f = this.f[i], q = S.p[i], P = this.pal[i], r = this.rig[i]; for (const z of f.gh) { const a = 0.34 * (1 - z.t / 14); if (a > 0) for (const p of z.L) g.sprite(p[0], p[1], p[2], p[3], p[4], p[5], COL(WH, a), COL(z.t < 5 ? P.l : P.m, 1)); }
@@ -154,23 +156,6 @@ export class Scene {
       if (A.s === 3) { const push = !au && m < 0.5; if (push) mark(x, y + 40, 215); else { const L = au ? Math.min(D, 520) : 520 * m; line(Math.max(20, L - 190)); mark(x + ux * L, y + uy * L, 190); } } }
   }
 
-  // ================= BẢNG MÁU, ĐIỂM =================
-  hudDraw(g, S, [cs, ox, oy]) {
-    g.screen(); const SL = this.safe.l || 0, SR = this.safe.r || 0, mid = g.vw / 2, x9 = 158, x8 = Math.min(mid - 128 - SL, mid - 128 - SR), W = Math.min(430, x8 - x9), h = 24, Y = 31 + this.safe.t; S.p.forEach((q, i) => {
-      const f = this.f[i], P = this.pal[i], d = i ? 1 : -1, X = mid + d * (x9 + W / 2), bar = (k, y, hh, c, r) => g.box(d < 0 ? X + W / 2 - W * k : X - W / 2, y, W * k, hh, c, r);
-      // mũi tên ở mép màn khi người bị văng ra ngoài
-      if (q.ko !== 2) { const x = f.hd[0] * cs + ox, y = f.hd[1] * cs + oy; if (x < -10 || x > g.vw + 10 || y < -10 || y > g.vh + 40) { const X1 = cla(x, 60, g.vw - 60), Y1 = cla(y, 96, g.vh - 60), a = Math.atan2(y - Y1, x - X1); g.circle(X1, Y1, 19, COL(WH)); g.circle(X1, Y1, 16, COL(P.m)); g.tri(X1 + Math.cos(a) * 42, Y1 + Math.sin(a) * 42, X1 + Math.cos(a + 0.6) * 24, Y1 + Math.sin(a + 0.6) * 24, X1 + Math.cos(a - 0.6) * 24, Y1 + Math.sin(a - 0.6) * 24, COL(WH)); } else if (i === this.me && S.ph < 2 && S.t < 210 && y > 150) { const k = cl(S.t / 10) * cl((210 - S.t) / 30), yy = y - 74 * cs - 30 - 4 * Math.sin(this.t * 0.16); this.txt('BẠN', this.st('u', 30, '#fff3b8', '#22252b', 5), x, yy - 14, 21, { a: k }); g.tri(x - 9, yy + 2, x + 9, yy + 2, x, yy + 14, COL(0xfff3b8, k)); } }
-      // chơi vô hạn: vào hiệp mới thì hiện số điểm to trên đầu mỗi người, bên vừa ghi điểm nảy lên một nhịp
-      if (S.need === VH && S.round > 1 && S.ph < 2 && S.t < 170 && q.ko !== 2) { const u = cl(S.t / 12), a = u * cl((170 - S.t) / 25), z = 1 + (1 - u) * (1 - u) * 0.9 + (S.last === i ? 0.25 * Math.max(0, 1 - Math.abs(S.t - 24) / 10) : 0); this.txt(String(S.w[i]), this.st('b', 90, '#ffffff', '#' + (P.d ?? 0x22252b).toString(16).padStart(6, '0'), 9), cla(f.hd[0] * cs + ox, 50, g.vw - 50), Math.max(130 + this.safe.t, f.hd[1] * cs + oy - 74 * cs - (i === this.me ? 92 : 40)), 62 * z, { a }); }
-      // thanh nhảy trên đầu: 3 ô, giữ cần lên thì đầy dần, càng đầy nhảy càng cao
-      if (q.ko !== 2 && S.ph < 2 && (q.jc > 0 || q.b.gr > 0)) { const x = f.hd[0] * cs + ox, y = Math.max(f.hd[1] * cs + oy - 66 * cs - 6, 92 + this.safe.t); if (x > -10 && x < g.vw + 10 && y < g.vh) { f.jf = q.jc > 0 ? 1 : Math.max(0, (f.jf || 0) - 0.06); const w = 30, H = 12, x0 = x - w * 1.5 - 2, on = Math.max(0.5, f.jf); g.box(x0 - 3, y - H / 2 - 3, w * 3 + 10, H + 6, COL(BK, 0.35 + 0.55 * on), 4); for (let k = 0; k < 3; k++) { const X0 = x0 + k * (w + 2), v = cl(q.jc * 3 - k); g.box(X0, y - H / 2, w, H, COL(0x4a4f5c, 0.4 + 0.5 * on), 2); if (v > 0.02) g.box(X0, y - H / 2, w * v, H, COL(q.jc > 0.93 ? 0xfff0a8 : WH), 2); } } }
-      g.rect(X + 2, Y + 5, W + 12, h + 12, COL(SH, 0.3), 8); g.rect(X, Y, W + 11, h + 11, COL(WH), 8); g.rect(X, Y, W + 4, h + 4, COL(BK), 6); const k = f.hpS / 100, L = (f.hpL ?? 100) / 100; if (L > k) bar(L, Y - h / 2, h, COL(0xffffff, 0.85), 4); if (k > 0.004) { const c = k < 0.3 ? 0xe2503a : k < 0.55 ? 0xf0a92e : 0x6fb54a; bar(k, Y - h / 2, h, COL(c), 4); bar(k, Y - h / 2, 7, COL(WH, 0.35), 3); }
-      const y2 = Y + h / 2 + 13, w2 = W * 0.62, xe = d < 0 ? X + W / 2 - w2 : X - W / 2, e = q.en / 100; g.box(xe - 2, y2 - 6, w2 + 4, 12, COL(BK), 5); if (e > 0.004) g.box(d < 0 ? xe + w2 * (1 - e) : xe, y2 - 4, w2 * e, 8, COL(e >= 1 ? (Math.sin(this.t * 0.3) > 0 ? 0xfff0a8 : GOLD) : P.m), 3);
-      this.num(String(Math.ceil(q.hp)), X + d * -(W / 2 - 34), Y - 1, 27 + (f.pop > 0 ? f.pop * 1.2 : 0)); this.txt((i === this.me ? 'BẠN' : this.me >= 0 ? 'MÁY' : '') + (this.me >= 0 ? ' · ' : '') + NAME[q.ch], this.st('u', 30, i === this.me ? '#fff3b8' : '#ffffff', '#22252b', 5), X + d * (W / 2 - 8), Y - 1, 20, { al: d });
-    });
-    // điểm hiệp ở giữa trên
-    const cx = g.vw / 2, y = 34 + this.safe.t; for (let i = 0; i < 2; i++) { const P = this.pal[i], d = i ? 1 : -1; if (S.need === VH) this.txt(String(S.w[i]), this.st('b', 60, '#ffe08a', '#22252b', 7), cx + d * 50, y + 1, 38, { al: -d }); else for (let k = 0; k < S.need; k++) { const x = cx + d * (58 + k * 32), on = S.w[i] > k; g.circle(x + 1, y + 3, 14, COL(SH, 0.3)); g.circle(x, y, 13.5, COL(WH)); g.circle(x, y, 11, COL(BK)); if (on) { g.circle(x, y, 9.5, COL(P.m)); g.circle(x - 3, y - 3, 3, COL(WH, 0.8)); } } } g.rect(cx, y + 1, 68, 34, COL(WH), 8); g.rect(cx, y + 1, 62, 28, COL(BK), 6); this.txt('Hiệp ' + S.round, this.st('u', 30, '#ffffff', null, 0), cx, y, 17);
-  }
   // chữ lớn giữa màn
   // dòng chữ lớn của game chính: từng chữ rơi xuống như giấy cắt, ĐPCM có thêm ô vuông đóng dấu
   say(str, T) {
@@ -200,7 +185,7 @@ export class Scene {
         const L = e.a, X1 = x + e.b * L, Y1 = y + e.c * L, X2 = X1, Y2 = y; this.punch(0.012, x, y, -e.b * 8, -e.c * 6); F.at(this.gyOf(i), () => F.smoke(x, 5, dust, 0.8, -d)); F.add(34, (g, t, k) => { const a = k > 0.6 ? (1 - k) / 0.4 : 1, u = ez.out3(cl(k * 3)), fl = Math.abs(Y1 - y) < 60, y2 = fl ? y + 110 : Y2, y1 = fl ? y + 0 : Y1, x2 = fl ? x : X2, X = lerp(x, X1, u), Y = lerp(y, y1, u); g.tri(x, y, X1, y1, x2, y2, COL(P.l, 0.3 * a), 0); strip(g, x, y, lerp(x, x2, u), lerp(y, y2, u), 5, P.d, a); strip(g, lerp(X1, x2, 1 - u), lerp(y1, y2, 1 - u), x2, y2, 5, P.d, a); strip(g, x, y, X, Y, 11, P.m, a, 8); node(g, x, y, 9, P.m, a); node(g, X, Y, 9, P.m, a); this.math('c', lerp(x, X1, 0.5) + e.c * 30, lerp(y, y1, 0.5) - 34, 30, { a: a * u }); }, 0); F.thrust({ at: at(C), d, x0: -10, len: 150, w: 46, P, life: 13, delay: 2 }); break; }
       case 'chord': { const h = e.a, dx = e.b, dy = e.c; F.at(this.gyOf(i), () => F.smoke(x, 5, dust, 0.8, -d)); F.add(38, (g, t, k) => { const a = k > 0.65 ? (1 - k) / 0.35 : 1, u = ez.out3(cl(k * 2)), L = []; for (let n = 0; n <= 20; n++) { const v = n / 20 * u; L.push(x + dx * v, y + dy * v + h * 4 * v * (1 - v)); } bold(g, L, 9, P, a); strip(g, x, y, x + dx * u, y + dy * u, 7, P.d, a); node(g, x, y, 10, P.m, a); node(g, x + dx * u, y + dy * u, 10, P.m, a); this.math('a', x, y + 32, 27, { a }); this.math('b', x + dx, y + dy + 32, 27, { a: a * u }); }, 0); late(9, () => { const X0 = x + dx / 2, Y0 = y + dy / 2 + h, an = Math.atan2(dy, dx), c = Math.cos(an), s = Math.sin(an); F.add(28, (g, t, k) => { const a = k > 0.6 ? (1 - k) / 0.4 : 1, L = 170 * ez.out3(cl(k * 4)); g.line(X0 - c * L, Y0 - s * L, X0 + c * L, Y0 + s * L, 14, COL(INK, 0.9 * a)); g.line(X0 - c * L, Y0 - s * L, X0 + c * L, Y0 + s * L, 8, COL(GOLD, a), 12, COL(GOLD, 0.7 * a)); g.line(X0 - c * L, Y0 - s * L, X0 + c * L, Y0 + s * L, 2.6, COL(WH, a)); node(g, X0, Y0, 10, P.m, a); this.math('c', X0, Y0 - 30, 28, { a }); this.fm('lag1', X0, this.top(Y0 - 92, 96), 25, { a }); }, 0); F.ring(X0, Y0, 10, 60, GOLD, 13, 9); }); break; }
       case 'ghost': { const X = x, Y = y - 50; F.burst(X, Y, e.a ? 12 : 16, [P.m, P.l, WH, P.d], { v0: 3, v1: 11, k: 1 }); F.ring(X, Y, e.a ? 90 : 16, e.a ? 14 : 100, P.l, 14, 9); F.add(30, (g, t, k) => { const a = k > 0.5 ? (1 - k) / 0.5 : 1, s = 70 * ez.out3(cl(k * 4)); if (e.a) return; g.rect(X, Y, s, s, COL(INK, 0.9 * a), 3, 8, k * 0.5); g.rect(X, Y, s, s, COL(P.m, a), 3, 4.5, k * 0.5); const c = Math.cos(k * 0.5 + 0.785) * s * 0.707, z = Math.sin(k * 0.5 + 0.785) * s * 0.707; g.line(X - c, Y - z, X + c, Y + z, 9, COL(INK, a)); g.line(X - c, Y - z, X + c, Y + z, 5, COL(GOLD, a), 10, COL(GOLD, 0.7 * a)); this.math('√2', X, Y - 66 - 20 * k, 32, { a }); }); break; }
-      case 'ult': { this.big(NAME[S.p[i].ch] === 'Lagrange' ? 'BA THIÊN THỂ' : '9 + 16 = 25', '#ffe27a', 58, 60, 0.19); this.dimKick(0.62, shade(P.d, 0.4)); this.dimT = 0.36; this.ultN = 170; this.shake(7); this.flash(P.l, 0.3, 0.04); this.punch(0.05, x, y, 0, 0); F.gather(at(N), P, 18, 18, 260); F.ring(x, y, 30, 300, WH, 22, 16); if (P.sk) { F.ultT = this.t + 125; F.ring(x, y, UR + 160, UR, GOLD, 18, 14); } break; }
+      case 'ult': { this.big(CHARS[S.p[i].ch].cry, '#ffe27a', 58, 60, 0.19); this.dimKick(0.62, shade(P.d, 0.4)); this.dimT = 0.36; this.ultN = 170; this.shake(7); this.flash(P.l, 0.3, 0.04); this.punch(0.05, x, y, 0, 0); F.gather(at(N), P, 18, 18, 260); F.ring(x, y, 30, 300, WH, 22, 16); if (P.sk) { F.ultT = this.t + 125; F.ring(x, y, UR + 160, UR, GOLD, 18, 14); } break; }
       case 'bounce': F.hit(x, y, -Math.PI / 2, 0.2, P, Q); F.ring(x, y, 12, 84, P.l, 15, 9); break;
       case 'pop': F.hit(x, y, -Math.PI / 2, 0.7, P, Q); F.ring(x, y, 14, 90, GOLD, 14, 10); break;
       case 'ring': F.ring(x, y, e.a ? 40 : 330, e.a ? 330 : 40, WH, 18, 13); if (e.a) { this.shake(6); ORBIT.tangents(F, x, y, 70, 170, 8, P.l, 18, 9); F.shock(x, y, 330, 0.014, 20); } this.fm(e.a ? 'lam' : 'lap', x, y, 1, { a: 0 }); F.add(30, (g, t, k) => this.fm(e.a ? 'lam' : 'lap', x, this.top(y - 250, 96), 30, { a: cl((1 - k) * 3) })); break;

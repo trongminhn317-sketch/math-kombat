@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs'; import { dirname, join, n
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), seen = new Set(), order = [];
 const walk = (f) => { if (seen.has(f)) return; seen.add(f); const s = readFileSync(join(root, f), 'utf8'); for (const m of s.matchAll(/(?:^|[\s;])(?:import|export)\s[^'"();]*?from\s*['"](\.[^'"]+)['"]|(?:^|[\s;])import\s*['"](\.[^'"]+)['"]/g)) walk(normalize(join(dirname(f), m[1] || m[2])).replace(/\\/g, '/')); order.push(f); };
 // mỗi trang một danh sách: trang chính và trang chế độ Quỹ Tích
-for (const [page, entry] of [['index.html', 'js/main.js'], ['quytich.html', 'js/quytich/main.js']]) {
+for (const [page, entry] of [['index.html', 'js/main.js']]) {
   seen.clear(); order.length = 0; walk(entry); const list = order.filter((f) => f !== entry), p = join(root, page), block = '<!--preload-->\n' + list.map((f) => `<link rel="modulepreload" href="${f}">`).join('\n') + '\n<!--/preload-->';
   writeFileSync(p, readFileSync(p, 'utf8').replace(/<!--preload-->[\s\S]*?<!--\/preload-->/, block)); console.log(page, list.length + ' tệp');
 }

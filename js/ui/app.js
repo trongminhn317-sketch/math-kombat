@@ -7,6 +7,7 @@ import { Touch } from '../game/touch.js';
 import { Sound, IOS } from '../audio/sound.js';
 import { Sketch } from './sketch.js';
 import { Scene } from '../gfx/scene.js';
+import { GL } from '../gfx/gl.js';
 import { Match, Replay } from '../game/match.js';
 
 // các nấc chất lượng khi để tự động: máy đuối thì xuống dần
@@ -28,9 +29,12 @@ export class App {
     this.sketch.resize(this.w, this.h, devicePixelRatio || 1); this.sizeScene(); if (this.touch.on) this.touch.layout(); if (this.scr && this.scr.size) this.scr.size();
   }
   quality() { const q = this.set.q; if (q === 'auto') return STEPS[this.qi]; return [[0, 1], [1, 1.5], [2, 2]][+q] || [1, 1.5]; }
-  sizeScene() { if (!this.scene) return; const box = this.demoBox, r = box ? [box.clientWidth, box.clientHeight] : [this.w, this.h], [q, d] = this.quality(); let dpr = Math.min(d, devicePixelRatio || 1); if (d < 1) dpr = d * Math.min(1.5, devicePixelRatio || 1); dpr = Math.min(dpr, Math.sqrt(2.4e6 / Math.max(1, r[0] * r[1]))); if (r[0] < 2 || r[1] < 2) return; const k = 720 / r[1], ph = this.isTouch && !box ? 1 : 0; this.scene.setOptions({ q, shake: this.set.shake, flash: this.set.flash, phone: ph }); this.scene.safe = box ? { l: 0, r: 0, t: 0, b: 0 } : { l: this.safe.l * k, r: this.safe.r * k, t: this.safe.t * k, b: this.safe.b * k }; this.scene.resize(r[0], r[1], dpr); this.scene.fonts = {}; }
+  sizeScene() { const mt = this.match && this.match.size ? this.match : null; if (!mt && (!this.scene || this.own !== this.scene)) return; const box = this.demoBox, r = box ? [box.clientWidth, box.clientHeight] : [this.w, this.h], [q, d] = this.quality(); let dpr = Math.min(d, devicePixelRatio || 1); if (d < 1) dpr = d * Math.min(1.5, devicePixelRatio || 1); dpr = Math.min(dpr, Math.sqrt(2.4e6 / Math.max(1, r[0] * r[1]))); if (r[0] < 2 || r[1] < 2) return; const k = 720 / r[1], ph = this.isTouch && !box ? 1 : 0; if (mt) { mt.size(r[0], r[1], dpr, { q, phone: ph, safe: { l: this.safe.l * k, r: this.safe.r * k, t: this.safe.t * k, b: this.safe.b * k } }); return; } this.scene.setOptions({ q, shake: this.set.shake, flash: this.set.flash, phone: ph }); this.scene.safe = box ? { l: 0, r: 0, t: 0, b: 0 } : { l: this.safe.l * k, r: this.safe.r * k, t: this.safe.t * k, b: this.safe.b * k }; this.scene.resize(r[0], r[1], dpr); this.scene.fonts = {}; }
   degrade() { if (this.qi < STEPS.length - 1) { this.qi++; this.sizeScene(); } }
-  getScene() { if (!this.scene) { const [q] = this.quality(); this.scene = new Scene(this.cv, { q, shake: this.set.shake, flash: this.set.flash, phone: this.isTouch ? 1 : 0 }); this.sizeScene(); } return this.scene; }
+  // cả game chỉ có một bộ vẽ trên một khung; cảnh trận thường và cảnh Quỹ Tích thay nhau giữ, bên nhường thì bỏ hình của mình cho nhẹ máy
+  getGl() { return this.gl || (this.gl = new GL(this.cv, this.quality()[0])); }
+  take(sc) { if (this.own === sc) return; if (this.own) this.own.drop(); this.own = sc; this.gl.onrestore = () => (sc.reupload ? sc.reupload() : sc.up()); }
+  getScene() { this.getGl(); if (this.scene) this.take(this.scene); else { const [q] = this.quality(); this.scene = new Scene(this.gl, { q, shake: this.set.shake, flash: this.set.flash, phone: this.isTouch ? 1 : 0 }); this.take(this.scene); this.sizeScene(); } return this.scene; }
   unlock(ev) { this.snd.unlock(ev); }
 
   // ---------- sự kiện chung ----------
@@ -62,7 +66,7 @@ export class App {
     try { if (need) { const w = await navigator.wakeLock.request('screen'); this.wl = w; this.wlf = 0; w.addEventListener('release', () => { if (this.wl === w) this.wl = null; }); } else { const w = this.wl; this.wl = null; await w.release(); } } catch (e) { this.wlf = (this.wlf || 0) + 1; } this.wlb = 0;
   }
   // đang ở menu, không đấu, không nối mạng, không mở bảng nào: lúc này tải lại trang để lên bản mới thì không mất gì
-  ranh() { return !this.match && !this.net && !this.busy && !this.modals.length && !!this.scr && /^(title|pick|learn|book)$/.test(this.scr.name); }
+  ranh() { return !this.match && !this.net && !this.busy && !this.modals.length && !!this.scr && /^(title|pick|qpick|learn|book)$/.test(this.scr.name); }
   loop(t) { requestAnimationFrame(this.loop); const dt = Math.min(0.1, (t - (this.last || t)) / 1000); this.last = t; if ((this.wt = (this.wt || 0) + dt) > 1) { this.wt = 0; this.awake(); if (this.capNhat && !document.hidden && this.ranh()) this.capNhat(() => this.ranh()); } const inG = this.match && !this.match.paused && !this.modals.length, end = !!(this.match && (this.match.over || this.rep)); if (end !== this.wasEnd) { this.wasEnd = end; this.root.classList.toggle('ended', end); } if (!inG) this.padNav(); if (!this.match && !document.hidden) { this.sketch.draw(dt); if (this.scr && this.scr.tick) this.scr.tick(dt, t / 1000); } if (this.modals.length) { const m = this.modals[this.modals.length - 1]; if (m.tick) m.tick(dt, t / 1000); } }
 
   // ---------- chuyển trang ----------
@@ -85,10 +89,10 @@ export class App {
   async full(on = !this.isFull) { const d = document.documentElement; try { if (on && !this.isFull) { await (d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen()); if (this.isTouch && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => {}); } else if (!on && this.isFull) await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); } catch (e) { /* trình duyệt từ chối thì thôi */ } }
 
   // ---------- trận đấu ----------
-  showPad(on) { const m = this.match, i = m ? m.o.touchI : undefined; if (i === undefined) { this.touch.show(0); return; } const same = m.o.c[0] === m.o.c[1]; this.touch.show(on, m.o.c[i], same && i === 1); }
+  showPad(on) { const m = this.match; if (m && m.pads) { this.touch.show(0); m.pads(on); return; } const i = m ? m.o.touchI : undefined; if (i === undefined) { this.touch.show(0); return; } const same = m.o.c[0] === m.o.c[1]; this.touch.show(on, m.o.c[i], same && i === 1); }
   async startMatch(o) {
-    if (this.busy) return null; this.busy = 2; if (this.isTouch && !this.set.nofull) this.full(true); this.snd.ui('page'); this.root.classList.add('turn', 'loadm'); await wait(200); this.endMatch(); this.hideUi(); this.demoBox = null; this.root.insertBefore(this.cv, this.root.firstChild); try { this.getScene(); } catch (e) { this.busy = 0; this.root.classList.remove('turn', 'loadm'); console.error(e); this.go('nogl', {}, { root: 1 }); return null; }
-    this.sizeScene(); const m = (this.match = new Match(this, o)); this.last0 = o; const lo = reveal(this, o.c); m.start(); this.root.classList.add('ingame'); this.showPad(this.isTouch ? 1 : 0); await wait(60); this.root.classList.add('turned'); this.busy = 0; if (lo) { this.snd.ui('win'); this.toast('Nhân vật bí ẩn lộ diện: DUCK SIN, hoàng tử Sin số học!', 3600); } await wait(220); this.root.classList.remove('turn', 'turned', 'loadm'); return this.match === m ? m : null; // trận đã bị bỏ ngay lúc lật trang thì thôi
+    if (this.busy) return null; this.busy = 2; if (this.isTouch && !this.set.nofull) this.full(true); this.snd.ui('page'); this.root.classList.add('turn', 'loadm'); await wait(200); this.endMatch(); this.hideUi(); this.demoBox = null; this.root.insertBefore(this.cv, this.root.firstChild); try { if (o.make) this.getGl(); else this.getScene(); } catch (e) { this.busy = 0; this.root.classList.remove('turn', 'loadm'); console.error(e); this.go('nogl', {}, { root: 1 }); return null; }
+    if (!o.make) this.sizeScene(); const m = (this.match = o.make ? o.make(this, o) : new Match(this, o)); if (o.make) this.sizeScene(); else this.last0 = o; const lo = o.make ? null : reveal(this, o.c); m.start(); this.root.classList.add('ingame'); this.showPad(this.isTouch ? 1 : 0); await wait(60); this.root.classList.add('turned'); this.busy = 0; if (lo) { this.snd.ui('win'); this.toast('Nhân vật bí ẩn lộ diện: DUCK SIN, hoàng tử Sin số học!', 3600); } await wait(220); this.root.classList.remove('turn', 'turned', 'loadm'); return this.match === m ? m : null; // trận đã bị bỏ ngay lúc lật trang thì thôi
   }
   endMatch() { if (this.match) { this.match.stop(); this.match = null; } this.root.classList.remove('ingame', 'training'); this.touch.show(0); }
   async leaveMatch(name = 'title', params = {}, o = { root: 1 }) {

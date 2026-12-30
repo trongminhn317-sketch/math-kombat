@@ -22,13 +22,15 @@ export const F_BIG = 'Dela, "Be Vietnam Pro", sans-serif', F_UI = '"Be Vietnam P
 
 export class Scene {
   constructor(canvas, opt = {}) {
-    this.opt = { q: 2, shake: 1, flash: 1, phone: 0, ...opt }; this.g = new GL(canvas, this.opt.q); this.g.onrestore = () => this.reupload();
+    this.opt = { q: 2, shake: 1, flash: 1, phone: 0, ...opt }; this.g = canvas instanceof GL ? canvas : new GL(canvas, this.opt.q); this.g.onrestore = () => this.reupload();
     this.fx = new FX(this); this.cine = new Cine(this); this.hud = new Hud(this); this.t = 0; this.fonts = {};
     this.cam = { x: W / 2, y: -170, s: 1, tx: W / 2, ty: -170, ts: 1, lift: 0 }; this.sh = 0; this.shx = 0; this.shy = 0; this.pk = { m: 0, x: 0, y: 0, ox: 0, oy: 0, vx: 0, vy: 0 }; this.dim = 0; this.dimT = 0; this.dimC = 0x0b0d16; this.inv = 0; this.fl = { a: 0, c: 0xffffff, d: 0.12 }; this.safe = { l: 0, r: 0, t: 0, b: 0 }; this.pulse = 0;
     this.gy = 550; this.fig = [null, null]; this.key = ''; this.stageKey = -1; this.front = 0; this.mute = 0;
   }
   setOptions(o) { Object.assign(this.opt, o); if (o.q !== undefined && this.g.q !== o.q) this.g.setQuality(o.q); this.fx.max = [50, 90, 160][this.opt.q]; }
   resize(w, h, dpr) { this.g.resize(w, h, dpr); const ts = Math.max(1, Math.min(2.2, this.g.h / 720)); if (!this.text || Math.abs(ts - this.ts) > 0.12) { this.ts = ts; this.text = new TextStore(this.g, this.opt.q > 0 ? 2048 : 1024); } this.fx.max = [50, 90, 160][this.opt.q]; }
+  // nhường bộ vẽ cho cảnh Quỹ Tích: bỏ hết hình đã nạp, lần sau vào trận nạp lại
+  drop() { this.key = ''; this.stageKey = -1; this.atlas = this.satlas = this.text = null; this.fonts = {}; }
   // ---------- nạp hình ----------
   load(c0, c1, stage) {
     const res = [2, 3, 4][this.opt.q], key = c0 + ',' + c1 + ',' + res;

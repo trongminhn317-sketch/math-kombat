@@ -72,4 +72,4 @@ export function phim(app) {
 }
 export function keys(app) { const p = phim(app), el = h('section', null, h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, 'Phím bấm')), p.body); return { el, tick: p.tick, key: p.key, leave: p.leave, a: 0.1 }; }
 // mở ngay trong lúc tạm dừng trận
-export function phimBang(app) { const p = phim(app); app.modal(h('div.paper.sheet.kbang', null, h('h3', null, 'Phím bấm'), p.body), { dismiss: 1, cls: 'big', key: p.key, tick: p.tick, onClose: () => { p.leave(); if (app.match && app.match.sc) app.match.sc.hud.keys = app.match.labels(); } }); }
+export function phimBang(app) { const p = phim(app); app.modal(h('div.paper.sheet.kbang', null, h('h3', null, 'Phím bấm'), p.body), { dismiss: 1, cls: 'big', key: p.key, tick: p.tick, onClose: () => { p.leave(); if (app.match && app.match.sc) app.match.sc.hud.keys = app.match.labels(); else if (app.match && app.match.size) app.match.labels(); } }); }

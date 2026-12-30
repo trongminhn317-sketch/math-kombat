@@ -3,76 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Quỹ Tích, Math Kombat</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="Chế độ Quỹ Tích của Math Kombat: đánh nhau trên bệ nổi, người lắc lư, bị đánh thì văng, rơi khỏi sàn là thua hiệp.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1c2a3a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Math Kombat">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="css/quytich.css">
-<!--preload-->
-<link rel="modulepreload" href="js/gfx/gl.js">
-<link rel="modulepreload" href="js/gfx/paper.js">
-<link rel="modulepreload" href="js/gfx/art/ducksin-face.js">
-<link rel="modulepreload" href="js/gfx/art/pen.js">
-<link rel="modulepreload" href="js/gfx/art/chars.js">
-<link rel="modulepreload" href="js/core/state.js">
-<link rel="modulepreload" href="js/gfx/fx.js">
-<link rel="modulepreload" href="js/gfx/orbit.js">
-<link rel="modulepreload" href="js/core/const.js">
-<link rel="modulepreload" href="js/core/data.js">
-<link rel="modulepreload" href="js/core/sim.js">
-<link rel="modulepreload" href="js/gfx/poses.js">
-<link rel="modulepreload" href="js/gfx/rig.js">
-<link rel="modulepreload" href="js/gfx/fermat.js">
-<link rel="modulepreload" href="js/gfx/ducksin.js">
-<link rel="modulepreload" href="js/gfx/lagrange.js">
-<link rel="modulepreload" href="js/gfx/extra.js">
-<link rel="modulepreload" href="js/gfx/moves.js">
-<link rel="modulepreload" href="js/data/formulas.js">
-<link rel="modulepreload" href="js/gfx/math.js">
-<link rel="modulepreload" href="js/quytich/phys.js">
-<link rel="modulepreload" href="js/quytich/prig.js">
-<link rel="modulepreload" href="js/gfx/stages/base.js">
-<link rel="modulepreload" href="js/gfx/stages/croton.js">
-<link rel="modulepreload" href="js/gfx/stages/torino.js">
-<link rel="modulepreload" href="js/quytich/stage.js">
-<link rel="modulepreload" href="js/gfx/stages/gottingen.js">
-<link rel="modulepreload" href="js/gfx/stages/toulouse.js">
-<link rel="modulepreload" href="js/gfx/stages/konigsberg.js">
-<link rel="modulepreload" href="js/gfx/stages/berlin.js">
-<link rel="modulepreload" href="js/quytich/stage2.js">
-<link rel="modulepreload" href="js/quytich/maps.js">
-<link rel="modulepreload" href="js/quytich/sim.js">
-<link rel="modulepreload" href="js/quytich/scene.js">
-<link rel="modulepreload" href="js/quytich/bot.js">
-<link rel="modulepreload" href="js/game/input.js">
-<link rel="modulepreload" href="js/gfx/c2d.js">
-<link rel="modulepreload" href="js/quytich/icons.js">
-<link rel="modulepreload" href="js/quytich/touch.js">
-<link rel="modulepreload" href="js/audio/synth.js">
-<link rel="modulepreload" href="js/audio/sfx.js">
-<link rel="modulepreload" href="js/audio/music.js">
-<link rel="modulepreload" href="js/audio/sound.js">
-<link rel="modulepreload" href="js/quytich/snd.js">
-<link rel="modulepreload" href="js/ui/store.js">
-<link rel="modulepreload" href="js/ui/fonts.js">
-<link rel="modulepreload" href="js/ver.js">
-<link rel="modulepreload" href="js/capnhat.js">
-<!--/preload-->
+<!-- Quỹ Tích giờ nằm trong trang chính, địa chỉ cũ chỉ dẫn sang đó -->
+<meta http-equiv="refresh" content="0;url=./?quytich">
+<script>location.replace('./?quytich');</script>
 </head>
-<body>
-<div id="probe"></div>
-<div id="root"><canvas id="c"></canvas><div id="pad"></div><button id="pz" type="button" aria-label="Tạm dừng"></button>
-<div class="pg" id="menu"><button class="bk" id="out" type="button">‹ Trang đầu</button><div class="pn"><div class="l"><h1><small>Math Kombat</small> Quỹ Tích</h1><div class="row" id="cards"></div><div class="row sg" id="lv"><span>Máy</span></div><div class="row sg" id="wn"><span>Số hiệp</span></div><button class="go" id="go" type="button">Vào đấu</button></div>
-<div class="r"><div class="how" id="how"></div><div class="row sg mp"><span>Map</span><button id="mp0" type="button" aria-label="Map trước">‹</button><b id="mpn" aria-live="polite"></b><button id="mp1" type="button" aria-label="Map sau">›</button></div></div></div></div>
-<div class="pg" id="pause"><div class="pn"><h1>Tạm dừng</h1><p id="pp" hidden></p><button class="go" id="res" type="button">Chơi tiếp</button><div class="row"><button class="go s" id="again" type="button">Đấu lại</button><button class="go s" id="home" type="button">Đổi nhân vật</button><button class="go s" id="snd" type="button">Tắt tiếng</button></div><button class="go s" id="pst" type="button" hidden>Kết thúc, xem điểm</button></div></div>
-<div class="pg" id="end"><div class="pn"><h1 id="et"></h1><p id="ep"></p><div class="row"><button class="go" id="go2" type="button" hidden>Chơi tiếp</button><button class="go" id="re" type="button">Đấu lại</button><button class="go s" id="hm" type="button">Đổi nhân vật</button></div></div></div>
-<div id="ld">Đang vẽ sàn đấu…</div></div>
-<noscript>Game cần JavaScript để chạy.</noscript>
-<script type="module" src="js/quytich/main.js"></script>
-</body>
+<body style="background:#1c2a3a;color:#fffdf8;font-family:sans-serif"><p><a href="./?quytich" style="color:inherit">Vào Quỹ Tích</a></p></body>
 </html>

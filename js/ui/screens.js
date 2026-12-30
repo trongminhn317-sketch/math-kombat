@@ -18,17 +18,21 @@ import { learn, home } from './learn.js';
 import { rank, record, rankLabel, banned } from './rank.js';
 import { VOHAN } from '../core/const.js';
 export { book, arcade, online, learn, rank, keys };
+// Quỹ Tích chỉ tải khi cần: trang đầu hiện xong thì lặng lẽ tải trước, bấm vào là mở ngay
+let QT = null; const loadQT = () => (QT ? Promise.resolve(QT) : import('../quytich/ui.js').then((m) => (QT = m)));
+export const qpick = (app, q) => QT.qpick(app, q), qstage = (app, q) => QT.qstage(app, q);
+export async function openQT(app, o) { try { await loadQT(); } catch (e) { console.error(e); app.toast('Chưa tải được Quỹ Tích. Kiểm tra mạng rồi bấm lại nhé.'); return null; } return app.go('qpick', {}, o); }
 
-const top = (app, title, ...ex) => h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, title), h('div.sp'), ...ex);
+export const top = (app, title, ...ex) => h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, title), h('div.sp'), ...ex);
 
 // ---------- trang đầu ----------
 export function title(app) {
   const order = [0, 3, 1, 2, 4, 5, 7], cast = new Cast(app, order), row = h('div.cast', null, cast.cv, order.map((c, i) => h('button.who', { type: 'button', 'aria-label': INFO[c].name, 'data-snd': 'pick', style: vars(c), on: { click: () => cast.play(i) } }, h('span', null, INFO[c].name))));
   const L = (w, k) => h('span.lw', null, ...[...w].map((c, i) => h('span.ch', { 'data-t': c, style: { '--c': PAL[(i + k) % NCH].m, '--r': [-5, 3, -2, 4, -3, 5][(i * 2 + k) % 6] + 'deg', '--i': i + k * 4 } }, c)));
   const two = !app.isTouch || app.input.pads().length > 1; const it = (t, sub, fn, cls = '') => h('button.btn.item', { type: 'button', cls, on: { click: fn } }, h('b', null, t), h('small', null, sub));
-  const menu = h('nav.menu', null, it('Đấu với máy', 'Ba mức, chọn người và sàn', () => app.go('pick', { mode: 'ai' }), 'c0 def'), it('Chơi với bạn bè', 'Tạo phòng, gửi đường dẫn là vào', () => app.go('online'), 'c1'), two ? it('Hai người một máy', 'Chung bàn phím hoặc tay cầm', () => app.go('pick', { mode: 'two' }), 'c2') : null, it('Quỹ Tích', 'Bay nhảy trên bệ nổi, rơi là thua', () => { location.href = 'quytich.html'; }, 'c6'), it('Vượt ải', `Hạ lần lượt ${chu(roster().length + 1)} đối thủ`, () => app.go('arcade'), 'c3'), it('Luyện tập', 'Học từng chiêu, từng combo của mỗi người', () => app.go('learn'), 'c4'), it('Sổ định lý', 'Mỗi chiêu là một định lý, xem thử được', () => app.go('book', { ch: 0 }), 'c5'));
+  const menu = h('nav.menu', null, it('Đấu với máy', 'Ba mức, chọn người và sàn', () => app.go('pick', { mode: 'ai' }), 'c0 def'), it('Chơi với bạn bè', 'Tạo phòng, gửi đường dẫn là vào', () => app.go('online'), 'c1'), two ? it('Hai người một máy', 'Chung bàn phím hoặc tay cầm', () => app.go('pick', { mode: 'two' }), 'c2') : null, it('Quỹ Tích', 'Bay nhảy trên bệ nổi, rơi là thua', () => openQT(app), 'c6'), it('Vượt ải', `Hạ lần lượt ${chu(roster().length + 1)} đối thủ`, () => app.go('arcade'), 'c3'), it('Luyện tập', 'Học từng chiêu, từng combo của mỗi người', () => app.go('learn'), 'c4'), it('Sổ định lý', 'Mỗi chiêu là một định lý, xem thử được', () => app.go('book', { ch: 0 }), 'c5'));
   const el = h('section', { cls: two ? 'six sev' : 'six' }, h('div.left', null, h('h1.logo', { 'aria-label': 'Math Kombat' }, L('MATH', 0), L('KOMBAT', 1)), h('p.tag', null, `${Chu(NCH - 1)} nhà toán học, một kẻ bí ẩn. Mỗi chiêu là một định lý.`), row), h('div.right', null, menu, h('div.row.minis', null, btn(rankLabel(app), () => app.go('rank'), 'small rkbtn'), btn('Cách chơi', () => help(app), 'small'), btn('Cài đặt', () => app.go('settings'), 'small'), app.canFull && !app.isTouch ? btn('Toàn màn hình', () => app.full(), 'small') : null)));
-  return { el, at: [0.33, 0.36, 1.25], a: 0.2, tick: (dt) => cast.tick(dt), enter: () => { [...'MATHKOMBAT'].forEach((_, i) => setTimeout(() => app.snd.ui('drop'), 90 + i * 70)); } };
+  return { el, at: [0.33, 0.36, 1.25], a: 0.2, tick: (dt) => cast.tick(dt), enter: () => { setTimeout(() => loadQT().catch(() => {}), 2500); [...'MATHKOMBAT'].forEach((_, i) => setTimeout(() => app.snd.ui('drop'), 90 + i * 70)); } };
 }
 export function nogl(app) { return { el: h('section', null, h('div.paper.ask', null, h('h3', null, 'Trình duyệt chưa vẽ được cảnh đấu'), h('p', null, 'Game cần WebGL 2. Hãy cập nhật trình duyệt, bật tăng tốc phần cứng, hoặc mở bằng Chrome, Edge, Firefox hay Safari bản mới.'), btn('Về trang đầu', () => app.go('title', {}, { root: 1 }), 'main def'))) }; }
 
@@ -78,7 +82,7 @@ export function pause(app, m, resume) {
   M = app.modal(h('div.paper.pause', null, h('div.pcol', null, h('h3', null, 'Tạm dừng'), btn('Đấu tiếp', () => M.close(), 'main def', { 'data-snd': 'page' }), btn(T ? 'Đặt lại vị trí' : 'Đấu lại từ đầu', cl(() => { m.again({ seed: 0 }); resume(); }), ''), btn('Cách chơi', () => help(app), ''), app.isTouch ? null : btn('Phím bấm', () => phimBang(app), ''), btn('Cài đặt', () => { const s = settings(app); app.modal(h('div.paper.sheet', null, h('div.row.seth', null, h('h3', null, 'Cài đặt'), s.rs), s.body), { dismiss: 1, cls: 'big' }); }, ''), m.g.maxW === VOHAN && !T ? btn(`Kết thúc, xem điểm (${m.g.w0} : ${m.g.w1})`, cl(() => diemSo(app, m, resume)), '') : btn(m.o.mode === 'arcade' ? 'Bỏ cuộc' : 'Đổi nhân vật', cl(() => app.leaveMatch(m.o.mode === 'arcade' ? 'arcade' : 'pick', { mode: m.o.mode }, { root: 1 }).then(() => fixStack(app))), ''), btn('Về trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' })), h('div.pmv', null, who, list)), { pause: 1, cls: 'dim', onClose: () => { if (!M.closing) resume(); } });
 }
 // sau khi thoát trận, nút quay lại vẫn dẫn về trang đầu
-const fixStack = (app) => { if (app.stack[0] && app.stack[0].name !== 'title') app.stack.unshift({ name: 'title', params: {} }); };
+export const fixStack = (app) => { if (app.stack[0] && app.stack[0].name !== 'title') app.stack.unshift({ name: 'title', params: {} }); };
 
 // ---------- kết quả ----------
 const SRCN = { dW: 'Đòn W', dE: 'Đòn E', dD: 'Hất ↓E', dJ: 'Đòn nhảy', d1: 'Chiêu 1', d2: 'Chiêu 2', d3: 'Chiêu 3', dU: 'Chiêu cuối', dT: 'Vật', dX: 'Khác' };
