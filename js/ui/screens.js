@@ -127,7 +127,7 @@ export function welcome(app) {
 export function news(app) {
   if (!app.set.chao || app.set.moi >= MOI.so || app.modals.length || app.busy || app.net || app.match || !app.scr || app.scr.name !== 'title') return null; const T = app.isTouch;
   const el = h('div.paper.ask.chao.moi', null, h('h3', null, MOI.ten), h('p', null, MOI.mo), h('ul.help', null, ...MOI.dong.map(([t, x]) => h('li', null, h('b', null, t), h('p', null, typeof x === 'function' ? x(T) : x)))), h('div.row', null, btn('Đóng', () => M.close(), '', { 'data-snd': 'back' }), btn(MOI.nut, () => { M.close(); DI[MOI.di](app); }, 'main def')));
-  const M = app.modal(el, { cls: 'dim', dismiss: 1, onClose: () => { app.set.moi = MOI.so; app.save(); } }); return M;
+  const M = app.modal(el, { cls: 'dim', onClose: () => { app.set.moi = MOI.so; app.save(); } }); return M;
 }
 const DI = { openQT };
 
