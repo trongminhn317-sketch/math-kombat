@@ -10,7 +10,9 @@ export const TX = 0.24, TV = 11, TU = 0.035, TD = 0.17;   // cần đẩy ngang 
 const IW = [0.3, 0.42, 0.7, 1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5, 1.5, 2.6, 4];
 // thanh: đầu, cuối, tên góc, sức cơ
 const BONES = [[P, N, 'to', 0.22], [N, H, 'hd', 0.2], [P, KF, 't1', 0.2], [KF, FF, 's1', 0.2], [P, KB, 't2', 0.2], [KB, FB, 's2', 0.2], [N, EF, 'u1', 0.2], [EF, HF, 'r1', 0.2], [N, EB, 'u2', 0.13], [EB, HB, 'r2', 0.13], [HF, T, 'ca', 0.16], [P, C, 'cl', 0.012], [H, Q, 'qu', 0.02]];
-export const LENS = { L: [90, 42, 55, 51, 55, 51, 46, 42, 46, 42, 98, 78, 40], P: [82, 42, 47, 45, 47, 45, 44, 38, 44, 38, 66, 96, 30] };
+export const LENS = [   // Pythagoras, Euler, Gauss, Cauchy, Dirichlet, Fermat, Duck Sin, Lagrange
+  [82, 42, 47, 45, 47, 45, 44, 38, 44, 38, 66, 96, 30], [88, 42, 51, 48, 51, 48, 43, 40, 43, 40, 90, 78, 40], [94, 42, 63, 62, 63, 62, 49, 46, 49, 46, 104, 78, 40], [90, 42, 51, 48, 51, 48, 47, 40, 47, 40, 30, 78, 40],
+  [88, 42, 52, 49, 52, 49, 45, 42, 45, 42, 34, 78, 40], [90, 42, 53, 50, 53, 50, 45, 41, 45, 41, 52, 78, 40], [64, 40, 39, 38, 39, 38, 34, 32, 34, 32, 26, 78, 40], [90, 42, 55, 51, 55, 51, 46, 42, 46, 42, 98, 78, 40]];
 const IDLE = { to: PI, hd: PI, t1: 0.34, s1: -0.06, t2: -0.16, s2: -0.5, u1: 0.35, r1: 1.75, u2: -0.25, r2: 0.9, ca: 2.35, cl: -0.1, qu: -0.25 };
 // góc tay của một hướng: 0 là xuống, PI là lên, dương là phía trước
 export function angD(dx, dy) { const l = len(dx, dy) || 1, s = dx / l, c = dy / l; let a = 0, b = PI; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (cs(m) > c) a = m; else b = m; } return s < 0 ? -(a + b) / 2 : (a + b) / 2; }
@@ -40,7 +42,8 @@ export class Body {
         const z = a.an ?? 1.05; if (t < a.W) { w.u1 = z + 1.65; w.r1 = z + 2.6; w.ca = z + 3.4; w.to = PI + 0.2; w.kr = 0.32; w.u2 = 0.9; w.r2 = 1.4; if (!air && Math.abs(this.drive) < 1) { w.t1 = 0.5; w.s1 = 0.1; w.t2 = -0.05; w.s2 = -0.75; } }
         else if (t < a.W + 13) { w.u1 = z; w.r1 = z + 0.02; w.ca = z - 0.04; w.to = PI - 0.42 * Math.max(0.1, sn(z)); w.kr = 0.45; w.str = 2.3; w.u2 = -1.1; w.r2 = -0.6; if (!air) { w.t1 = 0.75; w.s1 = -0.02; w.t2 = -0.55; w.s2 = -0.8; } }
         else w.kr = 0.18;
-      } else if (a.n === 'cast' || a.n === 'dash') { const A = a.an ?? 1.7; w.u1 = A; w.r1 = A; w.ca = A; w.str = 1.7; w.kr = 0.4; w.to = PI - 0.12; w.u2 = -0.9; w.r2 = -0.2; if (a.n === 'dash') { w.t1 = -0.5; w.s1 = -0.7; w.t2 = -0.9; w.s2 = -1.2; w.to = PI - 0.55; } }
+      } else if (a.n === 'cast' || a.n === 'dash' || a.n === 'punch') { const A = a.an ?? 1.7; w.u1 = A; w.r1 = A; w.ca = A; w.str = 1.7; w.kr = 0.4; w.to = PI - 0.12; w.u2 = -0.9; w.r2 = -0.2; if (a.n === 'dash') { w.t1 = -0.5; w.s1 = -0.7; w.t2 = -0.9; w.s2 = -1.2; w.to = PI - 0.55; } }
+      else if (a.n === 'stance') { w.u1 = 1.15; w.r1 = 2.4; w.ca = 2.9; w.u2 = 0.95; w.r2 = 2.3; w.str = 1.5; if (!air) { w.t1 = 0.7; w.s1 = 0; w.t2 = -0.45; w.s2 = -0.7; } }
       else if (a.n === 'raise') { w.u1 = 2.75; w.r1 = 2.95; w.ca = 3.1; w.str = 1.6; w.to = PI + 0.05; w.u2 = -0.8; w.r2 = -0.2; }
       else if (a.n === 'win') { const s = sn(this.t * 0.2); w.u1 = 2.5; w.r1 = 2.8 + s * 0.25; w.ca = 3.1 + s * 0.3; w.u2 = -0.7; w.r2 = 0.7; }
     }

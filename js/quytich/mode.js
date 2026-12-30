@@ -1,5 +1,5 @@
 // Một trận Quỹ Tích chạy trong khung chung của game (app.match), dùng chung khung vẽ, tiếng, phím và cài đặt với các chế độ kia.
-// Mở trận:  const m = await startQT(app, { ch: [0, 1], map: -1, need: 3, wr: 1, lv: 1, onEnd, onPause })
+// Mở trận:  const m = await startQT(app, { ch: [0, 7], map: -1, need: 3, wr: 1, lv: 1, onEnd, onPause })
 // Rời trận: app.leaveMatch(...) hoặc app.endMatch(), cả hai gọi m.stop(). Không tải lại trang, không đụng tới AudioContext hay phiên âm thanh của mic.
 // Chơi qua mạng: truyền seed, first, you và inputs(m) trả về [nút bên trái, nút bên phải], hoặc null khi chưa có đủ nút (trận đứng chờ, không chạy bước nào).
 import { Scene } from './scene.js';
@@ -12,13 +12,14 @@ import { snd } from './snd.js';
 
 export const LV = ['Dễ', 'Vừa', 'Khó'], MUS = ['stage0', 'stage6', 'stage2', 'stage5', 'stage1', 'stage4'];
 // phần nhớ trong máy: nhân vật, mức máy, map, số hiệp
-export const mem = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem('mk-vl') || '{}') || {}; } catch (e) { /* không nhớ được thì thôi */ } return { ...v, ch: v.ch >= 0 && v.ch < CHARS.length ? v.ch | 0 : 0, lv: [0, 1, 2].includes(v.lv) ? v.lv : 0, mp: v.mp >= 0 && v.mp < MAPS.length ? v.mp | 0 : -1, wn: [1, 2, 3, VH].includes(v.wn) ? v.wn : 3, wr: v.wr === 0 ? 0 : 1 }; })();
+export const mem = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem('mk-vl') || '{}') || {}; } catch (e) { /* không nhớ được thì thôi */ } if (v.v !== 8) { if (v.ch === 1) v.ch = 7; v.v = 8; }   // bản cũ chỉ có hai người, số 1 là Lagrange
+  return { ...v, ch: v.ch >= 0 && v.ch < CHARS.length ? v.ch | 0 : 0, lv: [0, 1, 2].includes(v.lv) ? v.lv : 0, mp: v.mp >= 0 && v.mp < MAPS.length ? v.mp | 0 : -1, wn: [1, 2, 3, VH].includes(v.wn) ? v.wn : 3, wr: v.wr === 0 ? 0 : 1 }; })();
 export const keep = () => { try { localStorage.setItem('mk-vl', JSON.stringify(mem)); } catch (e) { /* như trên */ } };
 export const startQT = (app, o) => app.startMatch({ mode: 'qt', ...o, make: (a, q) => new QMatch(a, q) });
 
 export class QMatch {
   constructor(app, o) {
-    this.app = app; this.qt = 1; this.o = { ch: [0, 1], map: -1, need: 3, wr: 1, lv: 0, you: 0, seed: (Math.random() * 9973) | 0, names: null, ...o }; this.o.c = this.o.ch.map((c) => CHARS[c].g); this.net = o.net || null; this.over = this.paused = this.run = 0; this.raf = 0; this.loop = this.loop.bind(this);
+    this.app = app; this.qt = 1; this.o = { ch: [0, 7], map: -1, need: 3, wr: 1, lv: 0, you: 0, seed: (Math.random() * 9973) | 0, names: null, ...o }; this.o.c = this.o.ch.map((c) => CHARS[c].g); this.net = o.net || null; this.over = this.paused = this.run = 0; this.raf = 0; this.loop = this.loop.bind(this);
     if (!app.qsc) app.qsc = new Scene(app.gl, { q: app.isTouch ? 1 : 2, shake: app.set.shake, flash: app.set.flash, phone: app.isTouch ? 1 : 0 }); this.v = app.qsc; app.take(this.v); this.v.me = this.o.you; this.v.aim = null; this.pad = new Touch(app, (a) => { this.v.aim = a && { ...a, i: Math.max(0, this.o.you) }; });
     // lớp phủ để map cũ tan dần vào map mới
     this.x = document.createElement('canvas'); this.x.className = 'qx'; this.x.hidden = true; app.cv.after(this.x);
