@@ -40,7 +40,7 @@ export class Match {
   snapPrev() { for (let i = 0; i < 2; i++) { this.prev[i].x = this.g.p[i].x; this.prev[i].y = this.g.p[i].y; } }
 
   // ---------- nút bấm của từng bên ----------
-  me(c) { const I = this.app.input; let v = c.keys ? I.keys(c.keys) : 0; if (c.pad !== undefined && c.pad >= 0) v |= I.pad(c.pad); if (c.touch && this.app.touch.on) v |= this.app.touch.poll(); if ((v & 3) === 3) v &= ~3; return v; }
+  me(c) { const I = this.app.input; let v = c.keys ? I.keys(c.keys, this.o.c[this.ctl.indexOf(c)]) : 0; if (c.pad !== undefined && c.pad >= 0) v |= I.pad(c.pad); if (c.touch && this.app.touch.on) v |= this.app.touch.poll(); if ((v & 3) === 3) v &= ~3; return v; }
   read(i) {
     const c = this.ctl[i], ai = c.t === 'ai' ? c.level : c.t === 'dummy' && this.train.dummy === 'ai' ? this.train.level | 0 : -1; if (!this.net) this.g.p[i].gd = ai < 0 ? 0 : (LEVELS[ai] || LEVELS[1]).gd; switch (c.t) {
       case 'me': return this.me(c); case 'ai': return this.br[i].input(this.g); case 'dummy': return this.dummy(i); case 'script': return c.f(this.g.f - this.f0, this.g, i) | 0; default: return 0;
