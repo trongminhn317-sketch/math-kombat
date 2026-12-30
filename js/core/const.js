@@ -1,5 +1,5 @@
 // Hằng số chung của luật đấu. Mọi vị trí, tốc độ đều là SỐ NGUYÊN để hai máy không bao giờ tính lệch nhau.
-export const VER = '1.6';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
+export const VER = '1.7';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
 export const FPS = 60;
 export const CELL = 1200;          // 1 ô = 1200 đơn vị
 export const NC = 24;              // sàn 24 ô
@@ -68,6 +68,7 @@ export const K = {
 };
 
 // Giai đoạn trận
+export const VOHAN = 99;               // số hiệp cần thắng = 99 nghĩa là chơi vô hạn: chỉ đếm điểm, không ai thắng trận
 export const PH = { INTRO: 0, FIGHT: 1, KO: 2, OVER: 3, MATCH: 4 };
 
 // Loại sự kiện gửi cho phần hình và tiếng (không nằm trong trạng thái)

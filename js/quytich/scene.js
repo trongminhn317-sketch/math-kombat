@@ -11,7 +11,7 @@ import { PRig } from './prig.js';
 import { ART } from './stage2.js';
 import { P as HP, N, H, HF, T, C, NP } from './phys.js';
 import { MAPS, plats } from './maps.js';
-import { CD, UR } from './sim.js';
+import { CD, UR, VH } from './sim.js';
 
 const F_BIG = 'Dela, "Be Vietnam Pro", sans-serif', F_UI = '"Be Vietnam Pro", sans-serif', F_MATH = 'Stix, "STIX Two Text", "Times New Roman", serif';
 const num = (p) => ({ m: hx(p.m), l: hx(p.l), d: hx(p.d), w: hx(p.w), name: p.name });
@@ -160,6 +160,8 @@ export class Scene {
       const f = this.f[i], P = this.pal[i], d = i ? 1 : -1, X = mid + d * (x9 + W / 2), bar = (k, y, hh, c, r) => g.box(d < 0 ? X + W / 2 - W * k : X - W / 2, y, W * k, hh, c, r);
       // mũi tên ở mép màn khi người bị văng ra ngoài
       if (q.ko !== 2) { const x = f.hd[0] * cs + ox, y = f.hd[1] * cs + oy; if (x < -10 || x > g.vw + 10 || y < -10 || y > g.vh + 40) { const X1 = cla(x, 60, g.vw - 60), Y1 = cla(y, 96, g.vh - 60), a = Math.atan2(y - Y1, x - X1); g.circle(X1, Y1, 19, COL(WH)); g.circle(X1, Y1, 16, COL(P.m)); g.tri(X1 + Math.cos(a) * 42, Y1 + Math.sin(a) * 42, X1 + Math.cos(a + 0.6) * 24, Y1 + Math.sin(a + 0.6) * 24, X1 + Math.cos(a - 0.6) * 24, Y1 + Math.sin(a - 0.6) * 24, COL(WH)); } else if (i === this.me && S.ph < 2 && S.t < 210 && y > 150) { const k = cl(S.t / 10) * cl((210 - S.t) / 30), yy = y - 74 * cs - 30 - 4 * Math.sin(this.t * 0.16); this.txt('BẠN', this.st('u', 30, '#fff3b8', '#22252b', 5), x, yy - 14, 21, { a: k }); g.tri(x - 9, yy + 2, x + 9, yy + 2, x, yy + 14, COL(0xfff3b8, k)); } }
+      // chơi vô hạn: vào hiệp mới thì hiện số điểm to trên đầu mỗi người, bên vừa ghi điểm nảy lên một nhịp
+      if (S.need === VH && S.round > 1 && S.ph < 2 && S.t < 170 && q.ko !== 2) { const u = cl(S.t / 12), a = u * cl((170 - S.t) / 25), z = 1 + (1 - u) * (1 - u) * 0.9 + (S.last === i ? 0.25 * Math.max(0, 1 - Math.abs(S.t - 24) / 10) : 0); this.txt(String(S.w[i]), this.st('b', 90, '#ffffff', '#' + (P.d ?? 0x22252b).toString(16).padStart(6, '0'), 9), cla(f.hd[0] * cs + ox, 50, g.vw - 50), Math.max(130 + this.safe.t, f.hd[1] * cs + oy - 74 * cs - (i === this.me ? 92 : 40)), 62 * z, { a }); }
       // thanh nhảy trên đầu: 3 ô, giữ cần lên thì đầy dần, càng đầy nhảy càng cao
       if (q.ko !== 2 && S.ph < 2 && (q.jc > 0 || q.b.gr > 0)) { const x = f.hd[0] * cs + ox, y = Math.max(f.hd[1] * cs + oy - 66 * cs - 6, 92 + this.safe.t); if (x > -10 && x < g.vw + 10 && y < g.vh) { f.jf = q.jc > 0 ? 1 : Math.max(0, (f.jf || 0) - 0.06); const w = 30, H = 12, x0 = x - w * 1.5 - 2, on = Math.max(0.5, f.jf); g.box(x0 - 3, y - H / 2 - 3, w * 3 + 10, H + 6, COL(BK, 0.35 + 0.55 * on), 4); for (let k = 0; k < 3; k++) { const X0 = x0 + k * (w + 2), v = cl(q.jc * 3 - k); g.box(X0, y - H / 2, w, H, COL(0x4a4f5c, 0.4 + 0.5 * on), 2); if (v > 0.02) g.box(X0, y - H / 2, w * v, H, COL(q.jc > 0.93 ? 0xfff0a8 : WH), 2); } } }
       g.rect(X + 2, Y + 5, W + 12, h + 12, COL(SH, 0.3), 8); g.rect(X, Y, W + 11, h + 11, COL(WH), 8); g.rect(X, Y, W + 4, h + 4, COL(BK), 6); const k = f.hpS / 100, L = (f.hpL ?? 100) / 100; if (L > k) bar(L, Y - h / 2, h, COL(0xffffff, 0.85), 4); if (k > 0.004) { const c = k < 0.3 ? 0xe2503a : k < 0.55 ? 0xf0a92e : 0x6fb54a; bar(k, Y - h / 2, h, COL(c), 4); bar(k, Y - h / 2, 7, COL(WH, 0.35), 3); }
@@ -167,7 +169,7 @@ export class Scene {
       this.num(String(Math.ceil(q.hp)), X + d * -(W / 2 - 34), Y - 1, 27 + (f.pop > 0 ? f.pop * 1.2 : 0)); this.txt((i === this.me ? 'BẠN' : this.me >= 0 ? 'MÁY' : '') + (this.me >= 0 ? ' · ' : '') + NAME[q.ch], this.st('u', 30, i === this.me ? '#fff3b8' : '#ffffff', '#22252b', 5), X + d * (W / 2 - 8), Y - 1, 20, { al: d });
     });
     // điểm hiệp ở giữa trên
-    const cx = g.vw / 2, y = 34 + this.safe.t; for (let i = 0; i < 2; i++) { const P = this.pal[i], d = i ? 1 : -1; for (let k = 0; k < 3; k++) { const x = cx + d * (58 + k * 32), on = S.w[i] > k; g.circle(x + 1, y + 3, 14, COL(SH, 0.3)); g.circle(x, y, 13.5, COL(WH)); g.circle(x, y, 11, COL(BK)); if (on) { g.circle(x, y, 9.5, COL(P.m)); g.circle(x - 3, y - 3, 3, COL(WH, 0.8)); } } } g.rect(cx, y + 1, 68, 34, COL(WH), 8); g.rect(cx, y + 1, 62, 28, COL(BK), 6); this.txt('Hiệp ' + S.round, this.st('u', 30, '#ffffff', null, 0), cx, y, 17);
+    const cx = g.vw / 2, y = 34 + this.safe.t; for (let i = 0; i < 2; i++) { const P = this.pal[i], d = i ? 1 : -1; if (S.need === VH) this.txt(String(S.w[i]), this.st('b', 60, '#ffe08a', '#22252b', 7), cx + d * 50, y + 1, 38, { al: -d }); else for (let k = 0; k < S.need; k++) { const x = cx + d * (58 + k * 32), on = S.w[i] > k; g.circle(x + 1, y + 3, 14, COL(SH, 0.3)); g.circle(x, y, 13.5, COL(WH)); g.circle(x, y, 11, COL(BK)); if (on) { g.circle(x, y, 9.5, COL(P.m)); g.circle(x - 3, y - 3, 3, COL(WH, 0.8)); } } } g.rect(cx, y + 1, 68, 34, COL(WH), 8); g.rect(cx, y + 1, 62, 28, COL(BK), 6); this.txt('Hiệp ' + S.round, this.st('u', 30, '#ffffff', null, 0), cx, y, 17);
   }
   // chữ lớn giữa màn
   // dòng chữ lớn của game chính: từng chữ rơi xuống như giấy cắt, ĐPCM có thêm ô vuông đóng dấu

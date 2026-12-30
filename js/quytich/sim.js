@@ -5,13 +5,13 @@ export { P, N, H, HF, T, NP };
 export const KIND = ['P', 'L'];
 export const CD = [[190, 240, 270], [210, 230, 320]];
 export const JV = 27.6, JC = 32, JM = 0.16, WV = 21, WX = 8.5, KB = 0.6;   // WV, WX: đạp tường bật lên và ra; KB: hệ số lực văng   // JM: phần thanh ít nhất khi chỉ gạt nhẹ;   // lực bật, lực bật lần hai trên không, số khung để thanh nhảy đầy (dưới đất, trên không)
-export const SPD = [7.6, 7.1], WIN = 3, UR = 215;
+export const SPD = [7.6, 7.1], WIN = 3, VH = 99, UR = 215;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const blank = () => ({ x: 0, y: 0, hit: 0, s: 0, ax: 0, ay: 0 });   // s: 1..3 chiêu, 4 chiêu cuối (gửi một khung lúc thả nút)
 // góc tay cho một hướng, tính bằng tìm nhị phân trên sin tự viết: 0 là xuống, PI là lên, dương là phía trước
 function angTo(dx, dy) { const l = len(dx, dy) || 1, s = dx / l, c = dy / l; let a = 0, b = 3.14159265; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (cs(m) > c) a = m; else b = m; } return s < 0 ? -(a + b) / 2 : (a + b) / 2; }
 export class Sim {
-  constructor(ch = [0, 1], first = 0, lock = -1) { this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.next(); }
+  constructor(ch = [0, 1], first = 0, lock = -1, need = WIN) { this.need = need; this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.next(); }
   next() {
     this.round++; this.mi = this.lock >= 0 ? this.lock : (this.first + this.round - 1) % MAPS.length; this.map = MAPS[this.mi]; this.t = 0; this.ph = 0; this.pt = 0; this.fz = 0; this.o = []; this.ev = []; this.dips = this.map.P.map(() => ({ y: 0, v: 0 })); this.W = plats(this.map, 0, this.dips);
     this.p = [0, 1].map((i) => { const f = i ? -1 : 1, x = this.map.spawn[i], b = new Body(KIND[this.ch[i]], x, f, this.top(x)); b.edge = this.map.edge || 0; const en = this.p[i] ? this.p[i].en : 0; return { b, i, ch: this.ch[i], hp: 100, en, cd: [0, 0, 0], inv: 0, ghost: 0, hold: 0, wk: 0, wj: 3, jc: 0, jx: 0, dr: 0, jl: 0, combo: 0, comboT: 0, touch: 0, hitDone: 0, ko: 0, dash: null, guard: 0, last: 0, pwr: 0, wasGr: 0, vy0: 0, free: 0, tn: 0, up: 0, down: 0 }; });
@@ -37,7 +37,7 @@ export class Sim {
     for (const q of this.p) { q.vy0 = q.b.p[P].vy; q.wasGr = q.b.gr; q.b.step(W); if (q.b.wh > 8 && this.ph > 0) this.emit('wall', q.i, q.b.p[N].x, q.b.p[N].y, q.b.wh); if (q.wasGr <= 0 && q.b.gr > 0) { const v = q.vy0; if (v > 6) { this.emit('land', q.i, q.b.p[P].x, q.b.gy, v); const d = this.dips[q.b.on]; if (d) d.v += Math.min(7, v * 0.35); q.b.p[P].vy += v * 0.16; if (v > 20 && q.b.stun > 0) for (const z of q.b.p) z.vy = -Math.abs(z.vy) * 0.3 - v * 0.22; } } }
     this.sep(); this.weapons(); this.objs();
     if (this.ph === 1) for (const q of this.p) { if (!q.ko && (q.b.p[P].y > this.map.kill || Math.abs(q.b.p[P].x) > 2300)) { q.ko = 2; q.hp = 0; this.emit('fall', q.i, q.b.p[P].x, this.map.kill); this.emit('ko', q.i, q.b.p[P].x, this.map.kill, 1); } }
-    if (this.ph === 1 && (this.p[0].ko || this.p[1].ko)) { this.ph = 2; this.pt = 0; const a = this.p[0].ko, b = this.p[1].ko; this.res = a && b ? -1 : a ? 1 : 0; if (this.res >= 0) { this.w[this.res]++; } this.emit('end', this.res, 0, 0, a === 2 || b === 2 ? 1 : 0); if (this.w[0] >= WIN || this.w[1] >= WIN) { this.over = 1; this.emit('match', this.res, 0, 0); } }
+    if (this.ph === 1 && (this.p[0].ko || this.p[1].ko)) { this.ph = 2; this.pt = 0; const a = this.p[0].ko, b = this.p[1].ko; this.res = a && b ? -1 : a ? 1 : 0; this.last = this.res; if (this.res >= 0) { this.w[this.res]++; } this.emit('end', this.res, 0, 0, a === 2 || b === 2 ? 1 : 0); if (this.need !== VH && (this.w[0] >= this.need || this.w[1] >= this.need)) { this.over = 1; this.emit('match', this.res, 0, 0); } }
     if (this.ph === 2) { this.pt++; const w = this.p[this.res]; if (w && !w.ko && this.pt === 40 && w.b.gr > 0) w.b.act = { n: 'win', t: 0 }; if (!this.over && this.pt > 135) this.next(); }
   }
   control(q, e, I) {

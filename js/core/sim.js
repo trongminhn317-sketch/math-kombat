@@ -1,6 +1,6 @@
 // Luật đấu. Hàm step(g, nút người 1, nút người 2) đẩy trận đi đúng một khung hình (1/60 giây).
 // Không dùng Math.random, Math.sin hay số lẻ: cùng nút bấm thì lúc nào, máy nào cũng ra cùng kết quả.
-import { CELL, NC, SW, HB, HH, GRAV, JUMP_V, EU, EMAX, ROUND_T, B, S, M, C, K, PH, EV } from './const.js';
+import { CELL, NC, SW, HB, HH, GRAV, JUMP_V, EU, EMAX, ROUND_T, B, S, M, C, K, PH, EV, VOHAN } from './const.js';
 import { CH, UNI, MINES, PRIMES, EUREKA, scaleOf, stunLoss, STAGES, SV } from './data.js';
 import { newState, clearObj, NO } from './state.js';
 
@@ -1663,7 +1663,7 @@ export function step(g, i0, i1) {
     const need = g.maxW, T = 210;
     if (g.pt === 70) for (let i = 0; i < 2; i++) { const v = g.p[i]; if (g.winner === i + 1 && v.y === 0 && v.st !== S.AIRHIT && v.st !== S.DOWN) { toIdle(v); v.st = S.WIN; } else if (g.lastWin === 1 && g.winner !== i + 1 && v.y === 0) { toIdle(v); v.st = S.LOSE; } }
     if (g.pt >= T) {
-      if (g.w0 >= need || g.w1 >= need || g.round >= 5) { g.ph = PH.MATCH; g.pt = 0; g.winner = g.w0 > g.w1 ? 1 : g.w1 > g.w0 ? 2 : 0; ev(g, EV.MATCH, g.winner - 1); } else startRound(g, 0);
+      if (need !== VOHAN && (g.w0 >= need || g.w1 >= need || g.round >= 5)) { g.ph = PH.MATCH; g.pt = 0; g.winner = g.w0 > g.w1 ? 1 : g.w1 > g.w0 ? 2 : 0; ev(g, EV.MATCH, g.winner - 1); } else startRound(g, 0);
     }
   }
   return g;

@@ -2,7 +2,7 @@
 import { COL } from './gl.js';
 import { TAU, ez, cl, lerp, R, shade, tint, polyPts } from './fx.js';
 import { Rig, targetPose } from './rig.js';
-import { S, M, PH, EV, NC } from '../core/const.js';
+import { S, M, PH, EV, NC, VOHAN } from '../core/const.js';
 import { CH, UNI } from '../core/data.js';
 import { planet } from './lagrange.js';
 import { leaf } from './fermat.js';
@@ -41,7 +41,7 @@ export class Cine {
     if (this.ko) { const k = this.ko; k.t += dt; if (!k.why && k.t < 62) { const v = k.w >= 0 ? sc.fig[1 - k.w] : sc.fig[0]; this.focus = { x: v.x, s: 1.36, lift: -v.y * 0.35, k: 0.12 }; dim = Math.max(dim, 0.55 * cl(1 - k.t / 62)); if (k.t < 40) sc.dimC = 0x0b0d16; } else if (k.t >= 78 && k.w >= 0) { const v = sc.fig[k.w]; this.focus = { x: v.x, s: 1.5, k: 0.05, who: k.w }; } if (g.ph === PH.INTRO || g.ph === PH.FIGHT) this.ko = null; }
     if (g.ph === PH.INTRO && this.intro) { const t = g.pt; if (t < 46) this.focus = { x: sc.fig[0].x + 60, s: 1.55, k: 0.1, who: 0 }; else if (t < 92) this.focus = { x: sc.fig[1].x - 60, s: 1.55, k: 0.12, who: 1 }; }
     if (g.ph === PH.MATCH) { const w = Math.max(0, g.winner - 1); this.focus = { x: sc.fig[w].x + (sc.info.side || 0), s: 1.5, k: 0.05, who: w }; }
-    sc.dimT = dim; this.page = g.ph === PH.KO && g.pt > 192 && g.w0 < g.maxW && g.w1 < g.maxW && g.round < 5 ? (g.pt - 192) / 18 : g.ph === PH.INTRO && g.pt < 18 && g.round > 1 ? 1 + (g.pt / 18) : 0;
+    sc.dimT = dim; this.page = g.ph === PH.KO && g.pt > 192 && (g.maxW === VOHAN || (g.w0 < g.maxW && g.w1 < g.maxW && g.round < 5)) ? (g.pt - 192) / 18 : g.ph === PH.INTRO && g.pt < 18 && g.round > 1 ? 1 + (g.pt / 18) : 0;
   }
   // phía sau người chơi, trên nền tối
   behind(G, g) {

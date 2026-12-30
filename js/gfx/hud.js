@@ -2,7 +2,7 @@
 import { COL } from './gl.js';
 import { icon } from './icon.js';
 import { ez, cl, lerp, R, shade, tint } from './fx.js';
-import { S, M, PH, EV, EMAX, NC } from '../core/const.js';
+import { S, M, PH, EV, EMAX, NC, VOHAN } from '../core/const.js';
 import { CH, SV, FOUR } from '../core/data.js';
 import { INFO } from '../data/info.js';
 import { CAP } from './impact.js';
@@ -50,12 +50,18 @@ export class Hud {
   draw(G, g) {
     if (this.hide || !this.sc.pal) return; const Z = this.lay(), sc = this.sc; G.screen(); G.cs = Z.z;
     for (let i = 0; i < 2; i++) { this.bar(G, g, i, Z); this.energy(G, g, i, Z); this.caption(G, i, Z); this.count(G, g, i, Z); } this.clock(G, g, Z); this.pieces(G, Z); if (this.note) this.noteDraw(G, Z);
+    if (g.round === 1) { this.dr = 1; this.dw = [0, 0]; } if (g.maxW === VOHAN && !g.train && g.round > 1 && (g.ph === PH.INTRO || (g.ph === PH.FIGHT && g.pt < 90))) this.diem(G, g, Z);
     if (this.you >= 0 && (g.ph === PH.INTRO || (g.ph === PH.FIGHT && g.pt < 100))) this.mark(G, g, Z);
   }
   // mũi tên "BẠN" trên đầu mình lúc vào hiệp, đợi giới thiệu tên xong mới hiện. Có thẻ số nguyên tố trên đầu thì nhường chỗ, hết chỗ dưới bảng thông tin thì ẩn, ra tới mép màn hình cũng mờ đi
   mark(G, g, Z) {
-    const sc = this.sc, f = sc.fig[this.you], P = sc.pal[this.you]; sc.world(); const ch = g.p[this.you].ch, card = ch !== 2 && g.p[1 - this.you].ch === 2 ? 40 : 0, p = G.toScreen(f.x, -f.y - TOP[ch] - card), x = p[0], y0 = Math.max((Z.top + (Z.ph ? 92 : 66)) * Z.z, this.under) + 16; G.screen(); const a = cl((p[1] - y0 + 46) / 16) * cl(Math.min(x, G.vw - x) / 60) * (g.ph === PH.INTRO && g.round === 1 ? cl((g.pt - 92) / 14) : 1); if (a <= 0) return;
+    const sc = this.sc, f = sc.fig[this.you], P = sc.pal[this.you]; sc.world(); const ch = g.p[this.you].ch, card = ch !== 2 && g.p[1 - this.you].ch === 2 ? 40 : 0, p = G.toScreen(f.x, -f.y - TOP[ch] - card), x = p[0], y0 = Math.max((Z.top + (Z.ph ? 92 : 66)) * Z.z, this.under) + (g.maxW === VOHAN && g.round > 1 ? 92 : 16); G.screen(); const a = cl((p[1] - y0 + 46) / 16) * cl(Math.min(x, G.vw - x) / 60) * (g.ph === PH.INTRO && g.round === 1 ? cl((g.pt - 92) / 14) : 1); if (a <= 0) return;
     const y = Math.max(p[1], y0) + 5 * Math.sin(this.t * 0.16); G.tri(x - 13, y + 14, x + 13, y + 14, x, y + 32, COL(WH, a)); G.tri(x - 9, y + 15, x + 9, y + 15, x, y + 27, COL(P.m, a)); sc.txt('BẠN', sc.st('b', 50, '#ffffff', '#22252b', 6), x, y, 26, { a });
+  }
+  // chơi vô hạn: đầu mỗi hiệp hiện số điểm to trên đầu cả hai, bên vừa ghi điểm thì số nảy lên
+  diem(G, g, Z) {
+    const sc = this.sc, t = g.ph === PH.INTRO ? g.pt : 999, w = [g.w0, g.w1], out = g.ph === PH.FIGHT ? cl((90 - g.pt) / 20) : 1; if (this.dr !== g.round) { this.dr = g.round; this.dg = w.map((v, i) => v > this.dw[i]); this.dw = w; } if (t < 14 || out <= 0) return;
+    for (let i = 0; i < 2; i++) { const f = sc.fig[i], P = sc.pal[i], ch = g.p[i].ch; sc.world(); const card = ch !== 2 && g.p[1 - i].ch === 2 ? 40 : 0, p = G.toScreen(f.x, -f.y - TOP[ch] - card); G.screen(); const u = cl((t - 14) / 12), z = 1 + (1 - u) * (1 - u) * 0.9 + (this.dg[i] ? 0.22 * Math.max(0, 1 - Math.abs(t - 34) / 10) : 0), me = i === this.you, y = Math.max(p[1] - (me ? 52 : 4), Math.max((Z.top + (Z.ph ? 92 : 66)) * Z.z, this.under) + 36); sc.txt(String(i ? g.w1 : g.w0), sc.st('b', 90, '#ffffff', P.o || '#22252b', 9), Math.max(40, Math.min(G.vw - 40, p[0])), y, 62 * z, { a: u * out }); }
   }
   paper(G, x, y, w, h, c, a = 1, r = 5) { G.box(x + 3, y + 5, w, h, COL(0x12141c, 0.28 * a), r); G.box(x - 2.5, y - 2.5, w + 5, h + 5, COL(WH, a), r + 2); G.box(x, y, w, h, COL(c, a), r); }
   bar(G, g, i, Z) {
@@ -70,7 +76,7 @@ export class Hud {
     // tên và dấu nội tại
     const ny = y + H + 18, nm = (this.names && this.names[i]) || P.name, w = sc.txt(nm, sc.st('b', 40, '#ffffff', '#22252b', 6), x0, ny, 20, { al: i ? 1 : -1 }); this.passive(G, g, i, x0 + d * (w + 16), ny + 1, d);
     // vòng thắng hiệp
-    const n = g.maxW, wn = i ? g.w1 : g.w0; if (!g.train) for (let k = 0; k < n; k++) { const x = x1 - d * (10 + k * 26), yy = y + H + 19; G.circle(x + 1.5, yy + 3, 9, COL(0x12141c, 0.25)); G.circle(x, yy, 10, COL(WH)); G.circle(x, yy, 7.5, COL(k < wn ? GOLD : 0xcfc9bb)); if (k < wn) sc.txt('✓', sc.st('u', 40, '#ffffff', '#7d5306', 3), x, yy + 1, 14); }
+    const n = g.maxW, wn = i ? g.w1 : g.w0; if (n === VOHAN && !g.train) sc.txt(String(wn), sc.st('b', 60, '#ffe08a', '#22252b', 7), x1 - d * 4, y + H + 20, 34, { al: i ? -1 : 1 }); else if (!g.train) for (let k = 0; k < n; k++) { const x = x1 - d * (10 + k * 26), yy = y + H + 19; G.circle(x + 1.5, yy + 3, 9, COL(0x12141c, 0.25)); G.circle(x, yy, 10, COL(WH)); G.circle(x, yy, 7.5, COL(k < wn ? GOLD : 0xcfc9bb)); if (k < wn) sc.txt('✓', sc.st('u', 40, '#ffffff', '#7d5306', 3), x, yy + 1, 14); }
   }
   passive(G, g, i, x, y, d) {
     const sc = this.sc, p = g.p[i], v = g.p[1 - i], P = sc.pal[i], hot = this.passF[i] > 0 ? 1 + this.passF[i] * 0.03 : 1; const chip = (X, s, on, z = 1, c = P.m) => { G.circle(X + 1, y + 2.5, 11 * z, COL(0x12141c, 0.22)); G.circle(X, y, 11.5 * z, COL(WH)); G.circle(X, y, 9.6 * z, COL(on ? c : 0xd9d3c6)); sc.txt(s, sc.st('m', 44, on ? '#ffffff' : '#8b877e', '#22252b', 0, 'n'), X, y + 0.5, 16 * z); };
