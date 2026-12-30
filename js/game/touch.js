@@ -1,4 +1,4 @@
-// Nút chạm cho điện thoại: cần di chuyển nổi bên trái, cụm nút xếp vòng cung bên phải.
+// Nút chạm cho điện thoại: cần di chuyển đứng yên một chỗ bên trái (cùng chỗ, cùng cỡ với js/quytich/touch.js), cụm nút xếp vòng cung bên phải.
 // Chạm nút chiêu ra bản W, vuốt lên ra bản E. Giữ nút Chiêu 2 của Duck Sin thì hét tiếp. Nút chiêu cuối chỉ hiện khi dùng được, lúc bị đánh thì đổi thành Bung ra.
 import { B, S, EMAX, M } from '../core/const.js';
 import { CH } from '../core/data.js';
@@ -46,10 +46,10 @@ export class Touch {
   layout() {
     const a = this.app, W = a.w, H = a.h, s = a.safe, set = a.set.pad, u = (this.u = Math.min(1.5, Math.min(H / 375, W / 640)) * (set.size || 1)); this.W = W; this.H = H; this.root.style.setProperty('--u', u + 'px'); this.root.style.setProperty('--op', set.op);
     const sw = set.swap ? 1 : 0; this.sw = sw; for (const k in SPOT) { const [x, y, r] = SPOT[k], e = this.btn[k], X = sw ? s.l + x * u : W - s.r - x * u, Y = H - Math.max(0, s.b - 8) - y * u; this.pos = this.pos || {}; this.pos[k] = [X, Y, r * u]; e.style.width = e.style.height = 2 * r * u + 'px'; e.style.left = X - r * u + 'px'; e.style.top = Y - r * u + 'px'; }
-    this.home = [sw ? W - s.r - 102 * u : s.l + 102 * u, H - Math.max(0, s.b - 8) - 86 * u]; this.R = 54 * u;
+    this.home = [sw ? W - s.r - 104 * u : s.l + 104 * u, H - Math.max(0, s.b - 8) - 92 * u]; this.R = 54 * u;
     // dải nút ở đáy cao bấy nhiêu (khung cao 720), mặt đất nằm trên dải này. --pl, --pr: khoảng trống giữa cần và cụm nút
     this.strip = ((131 * u + Math.max(0, s.b - 8)) * 720) / H; if (a.root) { a.root.style.setProperty('--pl', s.l + (sw ? 308 : 162) * u + 'px'); a.root.style.setProperty('--pr', s.r + (sw ? 162 : 308) * u + 'px'); }
-    const r = this.ptr.get(this.own); if (r) this.steer(r, r.x, r.y); else this.place(this.home[0], this.home[1], 0, 0); for (const [, q] of this.ptr) q.re = 1;
+    const r = this.ptr.get(this.own); this.place(this.home[0], this.home[1], r ? r.dx : 0, r ? r.dy : 0); // khung hình đổi cỡ thì giữ nguyên hướng đang đẩy tới lần nhúc nhích sau
   }
   // chế độ Học chơi: sáng nút cần bấm. 'S1W' chạm, 'S1E' vuốt lên, 'L' 'R' 'U' 'D' là hướng đẩy cần
   hint(list) {
@@ -61,8 +61,8 @@ export class Touch {
   // only: ngón đang trượt mà chưa có chủ, chỉ cho làm cần
   down(id, x, y, only) {
     this.end(id, 1); const u = this.u, k = only ? null : this.hitBtn(x, y); if (k) { this.press(id, k, x, y); return; }
-    if ((this.sw ? x > this.W * 0.54 : x < this.W * 0.46) && y > this.H * 0.22) {
-      const m = this.R * 0.9, r = { t: 'stick', ox: Math.max(m, Math.min(this.W - m, x)), oy: Math.max(m, Math.min(this.H - m * 0.7, y)), x, y, sx: x, sy: y, at: performance.now(), dx: 0, dy: 0 }; this.ptr.set(id, r);
+    if (Math.hypot(x - this.home[0], y - this.home[1]) < this.R * 2.5) { // chạm lệch ra ngoài vòng một đoạn vẫn cầm được cần
+      const r = { t: 'stick', x, y, sx: x, sy: y, at: performance.now(), dx: 0, dy: 0 }; this.ptr.set(id, r);
       if ((this.sw ? this.W - x : x) > 15 * u) this.take(id, r); return; // sát mép thường là lòng bàn tay, chờ nó nhúc nhích mới tính
     }
     const n = only ? null : this.hitBtn(x, y, 1.6); if (n) this.press(id, n, x, y); // chạm hơi lệch vẫn tính
@@ -93,10 +93,9 @@ export class Touch {
     this.btn[r.k].classList.remove('dn', 'up'); if (lost) return; if (r.k[0] === 'S' && !r.done) this.fire((r.y - y > 15 * this.u ? { S1: B.S1E, S2: B.S2E, S3: B.S3E } : { S1: B.S1W, S2: B.S2W, S3: B.S3W })[r.k]); if (r.k === 'ULT' && !r.done) this.fire(B.ULT); if (BIT[r.k] && r.f === this.f) this.fire(BIT[r.k]);
   }
   steer(r, x, y) {
-    if (r.re) { r.re = 0; r.ox = x - r.dx; r.oy = y - r.dy; } // khung hình vừa đổi cỡ thì giữ nguyên hướng đang đẩy
-    let dx = x - r.ox, dy = y - r.oy; const d = Math.hypot(dx, dy), R = this.R, u = this.u; if (d > R * 1.25) { const k = (d - R * 1.25) / d; r.ox += dx * k; r.oy += dy * k; dx = x - r.ox; dy = y - r.oy; } // tâm cần đi theo ngón tay để đổi hướng nhanh
-    r.dx = dx; r.dy = dy; const a = Math.atan2(-dy, Math.abs(dx)) * 57.3; let v = 0; if (d > 11 * u) { if (a > 34 && d > 25 * u) v |= B.U; if (a < -34 && d > 20 * u) v |= B.D; if (Math.abs(a) < 67) v |= dx > 0 ? B.R : B.L; }
-    this.dir = v; const m = Math.min(1, R / Math.max(1, Math.hypot(dx, dy))); this.place(r.ox, r.oy, dx * m, dy * m);
+    const [hx, hy] = this.home, dx = x - hx, dy = y - hy, d = Math.hypot(dx, dy), R = this.R, u = this.u, m = Math.min(1, R / Math.max(1, d)); // cần không chạy theo tay, hướng luôn tính từ tâm cần
+    r.dx = dx * m; r.dy = dy * m; const a = Math.atan2(-dy, Math.abs(dx)) * 57.3; let v = 0; if (d > 11 * u) { if (a > 34 && d > 25 * u) v |= B.U; if (a < -34 && d > 20 * u) v |= B.D; if (Math.abs(a) < 67) v |= dx > 0 ? B.R : B.L; }
+    this.dir = v; this.place(hx, hy, r.dx, r.dy);
   }
   // gọi đúng một lần mỗi khung luật
   poll() {

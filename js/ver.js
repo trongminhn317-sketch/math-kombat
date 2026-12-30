@@ -1,2 +1,2 @@
 // Tự sinh bởi tools/preload.mjs
-export const VER = '99e2d2f8d413';
+export const VER = '8c5a07a28c8a';
