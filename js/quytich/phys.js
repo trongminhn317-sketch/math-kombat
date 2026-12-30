@@ -103,4 +103,20 @@ export class Body {
 }
 const RAD = [16, 16, 27, 6, 0, 6, 0, 6, 6, 6, 6, 8, 6, 6];
 const seg = (ax, ay, bx, by, px, py) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); return len(ax + dx * t - px, ay + dy * t - py); };
-export function caneHit(a, b, w = 34) { const h = a.p[HF], t = a.p[T]; let best = -1, bd = w; for (const i of [H, N, P, EF, KF]) { const q = b.p[i], d = seg(h.x, h.y, t.x, t.y, q.x, q.y) - (i === H ? 8 : 0); if (d < bd) { bd = d; best = i; } } return best; }
+// Thân người để tính trúng đòn: từng khúc xương có bề dày bằng nét vẽ. [đầu, cuối, nửa bề dày]
+export const FLESH = [[N, H, 14], [P, N, 26], [N, EF, 11], [EF, HF, 10], [N, EB, 11], [EB, HB, 10], [P, KF, 13], [KF, FF, 12], [P, KB, 13], [KB, FB, 12]], HEAD = 34;
+// khoảng cách giữa hai đoạn thẳng, cắt nhau thì bằng 0
+const seg2 = (a, b, c, d) => {
+  const ux = b.x - a.x, uy = b.y - a.y, vx = d.x - c.x, vy = d.y - c.y, s1 = ux * (c.y - a.y) - uy * (c.x - a.x), s2 = ux * (d.y - a.y) - uy * (d.x - a.x), s3 = vx * (a.y - c.y) - vy * (a.x - c.x), s4 = vx * (b.y - c.y) - vy * (b.x - c.x);
+  if (s1 * s2 < 0 && s3 * s4 < 0) return 0;
+  return Math.min(seg(a.x, a.y, b.x, b.y, c.x, c.y), seg(a.x, a.y, b.x, b.y, d.x, d.y), seg(c.x, c.y, d.x, d.y, a.x, a.y), seg(c.x, c.y, d.x, d.y, b.x, b.y));
+};
+// đoạn u-v có chạm người b không (w: cho phép cách nét vẽ bao xa). Trả về chấm gần chỗ chạm nhất, hoặc -1
+export function segHit(u, v, b, w = 0) {
+  const p = b.p, m = p[P]; if (Math.min(u.x, v.x) > m.x + 260 || Math.max(u.x, v.x) < m.x - 260) return -1;
+  let bd = seg(u.x, u.y, v.x, v.y, p[H].x, p[H].y) - HEAD, at = bd < w ? H : -1; if (at < 0) bd = w;
+  for (const [i, j, r] of FLESH) { const d = seg2(u, v, p[i], p[j]) - r; if (d < bd) { bd = d; at = seg(u.x, u.y, v.x, v.y, p[i].x, p[i].y) < seg(u.x, u.y, v.x, v.y, p[j].x, p[j].y) ? i : j; } }
+  return at;
+}
+// vũ khí của a: cả thân gậy, thêm vệt đầu gậy vừa quét qua khung này nên vung nhanh không bị lọt
+export function caneHit(a, b, w = 0, sweep = 0) { const t = a.p[T], h = segHit(a.p[HF], t, b, w); return h < 0 && sweep ? segHit({ x: t.ox, y: t.oy }, t, b, w) : h; }
