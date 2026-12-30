@@ -3,7 +3,7 @@
 import { B, S, EMAX, M } from '../core/const.js';
 import { CH } from '../core/data.js';
 import { C2, PAL, ALT } from '../gfx/c2d.js';
-import { icon } from '../gfx/hud.js';
+import { icon } from '../gfx/icon.js';
 // tâm nút tính từ góc dưới bên phải, đơn vị là điểm ảnh của màn hình cao 375
 const SPOT = { W: [60, 54, 38], E: [141, 43, 33], S1: [209, 58, 27], S2: [151, 111, 27], S3: [86, 123, 27], ULT: [274, 66, 30], DASH: [214, 118, 23] };
 const BIT = { W: B.W, E: B.E, DASH: B.DASH };
@@ -40,7 +40,7 @@ export class Touch {
   release() { this.ptr.clear(); this.held = {}; this.pulse = 0; this.gap = 0; this.dirT = 0; if (this.home) this.rest(); for (const k in this.btn) this.btn[k].classList.remove('dn', 'up'); }
   setChar(ch, alt) {
     this.ch = ch; const P = alt ? ALT[ch] : PAL[ch]; this.root.style.setProperty('--m', P.m); this.root.style.setProperty('--d', P.d); this.root.style.setProperty('--l', P.l);
-    ['S1', 'S2', 'S3'].forEach((k, i) => { const c = this.btn[k].querySelector('canvas'), z = 96; c.width = c.height = z; const g = new C2(c.getContext('2d')); g.cam(1, 0, 0); icon(g, ch, i, z / 2, z / 2, z * 0.27, 0xffffff); this.btn[k].querySelector('em').textContent = i + 1; });
+    ['S1', 'S2', 'S3'].forEach((k, i) => { const c = this.btn[k].querySelector('canvas'), z = 96; c.width = c.height = z; const g = new C2(c.getContext('2d')); g.cam(1, 0, 0); icon(g, ch, i, z / 2, z / 2, z * 0.29, 0xffffff); this.btn[k].querySelector('em').textContent = i + 1; });
     this.btn.W.querySelector('span').textContent = 'W'; this.btn.E.querySelector('span').textContent = 'E'; this.btn.DASH.querySelector('span').textContent = 'LƯỚT'; this.vis = {};
   }
   layout() {

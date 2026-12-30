@@ -1,6 +1,7 @@
 // Bảng thông tin trong trận: thanh máu, đồng hồ, năng lượng, hồi chiêu, dấu nội tại, đếm combo, tên chiêu kèm công thức.
 import { COL } from './gl.js';
-import { ez, cl, lerp, R, shade, tint, polyPts } from './fx.js';
+import { icon } from './icon.js';
+import { ez, cl, lerp, R, shade, tint } from './fx.js';
 import { S, M, PH, EV, EMAX, NC } from '../core/const.js';
 import { CH, SV, FOUR } from '../core/data.js';
 import { INFO } from '../data/info.js';
@@ -89,7 +90,7 @@ export class Hud {
     const lb = this.study && ph ? '' : inC ? 'BUNG RA!' : full ? 'CHIÊU CUỐI' : ''; if (!ph) { const ty = y - 15; if (lb) sc.txt(lb, sc.st('b', 40, inC ? '#ffffff' : '#ffe27a', '#5a2f06', 6), i ? x0 : x0, ty, 21 + (inC ? 2 * Math.sin(this.t * 0.6) : 0), { al: i ? 1 : -1 }); this.cds(G, g, i, i ? X - 24 : X + w + 24, y + h - 20, d, 38, P); } else { if (lb) sc.txt(lb, sc.st('b', 40, inC ? '#ffffff' : '#ffe27a', '#5a2f06', 6), x0, y + 27, 17, { al: i ? 1 : -1 }); this.cds(G, g, i, x0 + d * (w + 18), y + 5, d, 21, P); }
   }
   cds(G, g, i, x, y, d, z, P) {
-    const sc = this.sc, p = g.p[i], C = CH[p.ch], cd = [p.cd1, p.cd2, p.cd3], mx = [C.s1.cd, C.s2.cd, C.s3.cd]; for (let k = 0; k < 3; k++) { const X = x + d * k * (z + 7), f = cl(cd[k] / mx[k]), nx = this.nope[i] > 0 && this.nopeK[i] === 0 ? Math.sin(this.t * 2.2) * 3 : 0, fl = this.cdF[i][k] > 0 ? this.cdF[i][k] / 14 : 0; G.rect(X + 2 + nx, y + 3, z, z, COL(0x12141c, 0.25), z * 0.16); G.rect(X + nx, y, z + 4, z + 4, COL(WH), z * 0.2); G.rect(X + nx, y, z, z, COL(f > 0 ? shade(P.m, 0.55) : P.m), z * 0.14); if (f > 0) G.box(X + nx - z / 2, y - z / 2 + z * f, z, z * (1 - f), COL(P.m, 0.85), 2); if (z > 30) { icon(G, p.ch, k, X + nx, y, z * 0.34, f > 0 ? tint(P.l, 0, 0) : 0xffffff, f > 0 ? 0.5 : 1); if (f > 0) sc.txt((cd[k] / 60).toFixed(cd[k] < 60 ? 1 : 0).replace('.', ','), sc.st('b', 40, '#ffffff', '#22252b', 6), X + nx, y + 1, cd[k] < 60 ? 15 : 19); if (this.keys && this.keys[i]) sc.txt(this.keys[i][k], sc.st('u', 40, '#22252b', '#ffffff', 6), X - z * 0.42, y - z * 0.46, 14); } else icon(G, p.ch, k, X + nx, y, z * 0.32, 0xffffff, f > 0 ? 0.45 : 1); if (fl) G.rect(X, y, z + 14 * (1 - fl) + 6, z + 14 * (1 - fl) + 6, COL(0xffe27a, fl), z * 0.24, 4); }
+    const sc = this.sc, p = g.p[i], C = CH[p.ch], cd = [p.cd1, p.cd2, p.cd3], mx = [C.s1.cd, C.s2.cd, C.s3.cd]; for (let k = 0; k < 3; k++) { const X = x + d * k * (z + 7), f = cl(cd[k] / mx[k]), nx = this.nope[i] > 0 && this.nopeK[i] === 0 ? Math.sin(this.t * 2.2) * 3 : 0, fl = this.cdF[i][k] > 0 ? this.cdF[i][k] / 14 : 0; G.rect(X + 2 + nx, y + 3, z, z, COL(0x12141c, 0.25), z * 0.16); G.rect(X + nx, y, z + 4, z + 4, COL(WH), z * 0.2); G.rect(X + nx, y, z, z, COL(f > 0 ? shade(P.m, 0.55) : P.m), z * 0.14); if (f > 0) G.box(X + nx - z / 2, y - z / 2 + z * f, z, z * (1 - f), COL(P.m, 0.85), 2); if (z > 30) { icon(G, p.ch, k, X + nx, y, z * 0.35, f > 0 ? tint(P.l, 0, 0) : 0xffffff, f > 0 ? 0.5 : 1); if (f > 0) sc.txt((cd[k] / 60).toFixed(cd[k] < 60 ? 1 : 0).replace('.', ','), sc.st('b', 40, '#ffffff', '#22252b', 6), X + nx, y + 1, cd[k] < 60 ? 15 : 19); if (this.keys && this.keys[i]) sc.txt(this.keys[i][k], sc.st('u', 40, '#22252b', '#ffffff', 6), X - z * 0.42, y - z * 0.46, 14); } else icon(G, p.ch, k, X + nx, y, z * 0.36, 0xffffff, f > 0 ? 0.45 : 1); if (fl) G.rect(X, y, z + 14 * (1 - fl) + 6, z + 14 * (1 - fl) + 6, COL(0xffe27a, fl), z * 0.24, 4); }
   }
   caption(G, i, Z) {
     const c = this.cap[i]; if (!c || this.study) return; const sc = this.sc, P = sc.pal[i], t = c.t, a = t < 7 ? ez.out3(t / 7) : t > 68 ? 1 - ez.in((t - 68) / 14) : 1, d = i ? -1 : 1, y = Z.top + (Z.ph ? 122 : 108) + (this.capY || 0), W = 268, H = c.k === 3 ? 0 : 66; if (H === 0) return; const x0 = Z.X(i, 0) - d * (1 - a) * 340, X = i ? x0 - W : x0; G.poly([X + 4, y + 6, X + W + 4, y + 6, X + W + 4 - (i ? 0 : 18), y + H + 6, X + 4 + (i ? 18 : 0), y + H + 6], COL(0x12141c, 0.25 * a)); G.poly([X, y, X + W, y, X + W - (i ? 0 : 18), y + H, X + (i ? 18 : 0), y + H], COL(0xfbf7ec, a)); G.box(i ? X + W - 7 : X, y, 7, H, COL(P.m, a));
@@ -104,36 +105,5 @@ export class Hud {
   }
   pieces(G, Z) { const sc = this.sc; for (const f of this.fall) { if (f.t < 0) f.t += 0; const d = f.i ? -1 : 1, P = sc.pal[f.i], x1 = Z.X(f.i, 74) + d * Z.hw, at = (q) => x1 - d * q * (Z.hw - 6) - d * 3, a = at(f.a), b = at(f.b), t = Math.max(0, f.t), k = t / 42, y = Z.top + 22 + t * t * 0.16 - t * 0.4; G.rect((a + b) / 2 + f.vx * t, y, Math.abs(a - b), 21, COL(tint(P.l, 0.35), 1 - k), 2, 0, f.vr * t); } }
   noteDraw(G, Z) { const sc = this.sc, n = this.note, a = n.t < 10 ? ez.out3(n.t / 10) : n.t > n.life - 14 ? cl((n.life - n.t) / 14) : 1, x = Z.w / 2, y = Z.top + 126 - (1 - a) * 30, st = sc.st('b', 44, '#22252b', '#ffffff', 0), s2 = sc.st('u', 36, '#5b564d', '#ffffff', 0), A = sc.text.get(n.s, st), B2 = n.sub ? sc.text.get(n.sub, s2) : null; const w = Math.max((A ? A.adv / st.s : 0) * 22, (B2 ? B2.adv / s2.s : 0) * 15) + 40, h = n.sub ? 58 : 38; G.box(x - w / 2 + 4, y - h / 2 + 6, w, h, COL(0x12141c, 0.25 * a), 5); G.box(x - w / 2, y - h / 2, w, h, COL(0xfbf7ec, a), 5); G.rect(x, y, w - 8, h - 8, COL(GOLD, a), 4, 2); sc.txt(n.s, st, x, y - (n.sub ? 10 : 0), 22, { a }); if (n.sub) sc.txt(n.sub, s2, x, y + 15, 15, { a }); }
-}
-// biểu tượng nhỏ của từng chiêu, dùng chung cho màn hình máy tính
-export function icon(G, ch, k, x, y, r, hex, a = 1) {
-  const c = COL(hex, a), L = (x0, y0, x1, y1, w = 0.17) => G.line(x + x0 * r, y + y0 * r, x + x1 * r, y + y1 * r, w * r, c), O = (u, v, q, w = 0.17) => G.circle(x + u * r, y + v * r, q * r, c, w ? w * r : 0);
-  const id = ch * 3 + k; switch (id) {
-    case 0: G.path([x - 0.95 * r, y + 0.8 * r, x + 0.75 * r, y + 0.8 * r, x + 0.75 * r, y - 1.0 * r], 0.2 * r, c, 1, 0, 0, true); break;
-    case 1: L(-0.7, -0.9, -0.7, 0.9); L(0.7, -0.9, 0.7, 0.9); L(-0.7, 0.9, 0.7, 0.9, 0.24); for (const u of [-0.25, 0.2]) L(u, -0.6, u, 0.9, 0.1); L(-0.9, -0.6, 0.9, -0.6); break;
-    case 2: G.rect(x, y, 1.6 * r, 1.6 * r, c, 0, 0.18 * r); L(-0.8, 0.8, 0.8, -0.8, 0.22); break;
-    case 3: O(0, 0, 0.92); L(0, 0, 0.92, 0, 0.13); L(0, 0, 0, -0.92, 0.22); break;
-    case 4: L(-1, 0.5, 1, -0.4, 0.13); O(-0.9, 0.45, 0.17, 0); O(-0.3, 0.18, 0.2, 0); O(0.85, -0.33, 0.36); break;
-    case 5: G.path(polyPts(x, y, r, 6, -Math.PI / 2), 0.16 * r, c, 1, 0, 0, true); L(0, 0, 0, 1, 0.13); L(0, 0, 0.86, -0.5, 0.13); L(0, 0, -0.86, -0.5, 0.13); break;
-    case 6: for (const u of [-0.8, 0, 0.8]) L(u, 0.95, u, u === 0 ? -0.95 : -0.35, 0.36); break;
-    case 7: G.path(polyPts(x, y, r, 5, -Math.PI / 2), 0.2 * r, c, 1, 0, 0, true); break;
-    case 8: O(-0.55, 0, 0.42); O(0.55, 0, 0.42); L(-0.16, 0, 0.16, 0, 0.16); break;
-    case 9: for (let q = 0; q < 3; q++) G.box(x + (-0.95 + q * 0.62) * r, y + (0.9 - (q + 1) * 0.58) * r, 0.5 * r, (q + 1) * 0.58 * r, c, 1); break;
-    case 10: L(-0.8, 0.8, 0.8, 0.5, 0.16); L(-0.8, 0.8, 0.4, -0.7, 0.2); G.arc(x - 0.8 * r, y + 0.8 * r, 0.9 * r, 0.12 * r, -0.95, 0.75, c); break;
-    case 18: G.box(x - r, y - 0.1 * r, 2 * r, 0.55 * r, c, 0.16 * r); G.path([x - 0.62 * r, y - 0.05 * r, x - 0.36 * r, y - 0.6 * r, x + 0.32 * r, y - 0.6 * r, x + 0.64 * r, y - 0.05 * r], 0.2 * r, c); O(-0.52, 0.5, 0.27, 0); O(0.54, 0.5, 0.27, 0); break;
-    case 19: O(-0.72, 0, 0.26, 0); for (const q of [0.5, 0.95, 1.4]) G.arc(x - 0.6 * r, y, q * r, 0.19 * r, -0.75, 1.5, c); break;
-    case 20: G.rect(x, y, 1.05 * r, 1.8 * r, c, 0.2 * r, 0.18 * r); G.path([x - 0.3 * r, y - 0.1 * r, x, y + 0.4 * r, x + 0.3 * r, y - 0.1 * r], 0.17 * r, c); O(-0.16, -0.2, 0.17, 0); O(0.16, -0.2, 0.17, 0); break;
-    case 21: { const q = []; for (let i = 0; i <= 12; i++) { const u = i / 6 - 1; q.push(x + u * 0.95 * r, y + (-0.42 + u * u * 1.2) * r); } G.path(q, 0.17 * r, c); L(-0.8, -0.5, 0.8, -0.5, 0.16); L(-0.92, 0.72, 0.92, 0.72, 0.13); O(0, -0.5, 0.22, 0); break; }
-    case 22: { const q = []; for (let i = 0; i <= 14; i++) { const u = i / 7 - 1; q.push(x + u * 0.9 * r, y + (u * u * u * -1.3 + u * 0.62 + 0.05) * r); } G.path(q, 0.16 * r, c); O(-0.86, 0.72, 0.23, 0); O(0, 0.05, 0.23, 0); O(0.86, -0.64, 0.23, 0); break; }
-    case 23: O(0, 0, 0.92, 0.15); L(-0.38, 0.52, 0.02, -0.18, 0.18); L(-0.28, -0.5, 0.36, 0.52, 0.18); break;
-    case 11: O(0, 0, 0.9); L(0, -0.9, 0, 0.9, 0.14); L(-0.45, -0.25, -0.45, 0.25, 0.14); L(0.45, -0.25, 0.45, 0.25, 0.14); break;
-    case 12: for (const u of [-1, 0, 1]) G.rect(x + u * 0.64 * r, y + 0.45 * r, 0.56 * r, 0.8 * r, c, 0, 0.13 * r); O(-0.18, -0.5, 0.24, 0); O(0.22, -0.62, 0.24, 0); break;
-    case 13: L(-0.95, 0.55, -0.2, 0.55, 0.22); L(-0.2, -0.55, 0.45, -0.55, 0.22); L(0.45, 0.55, 0.95, 0.55, 0.22); break;
-    case 14: G.rect(x, y + 0.35 * r, 1.7 * r, 0.8 * r, c, 0, 0.15 * r); G.tri(x - 0.3 * r, y - 0.05 * r, x + 0.3 * r, y - 0.05 * r, x, y - 0.95 * r, c); break;
-    case 15: L(-0.85, 0.95, 0.1, -0.05, 0.16); G.tri(x - 0.42 * r, y + 0.42 * r, x + 0.95 * r, y - 0.95 * r, x - 0.35 * r, y - 0.42 * r, c); G.tri(x - 0.42 * r, y + 0.42 * r, x + 0.95 * r, y - 0.95 * r, x + 0.42 * r, y + 0.3 * r, c); break;
-    case 16: L(-0.75, -0.8, 0.75, -0.8, 0.22); L(-0.85, 0.85, 0, -0.68, 0.17); L(0, -0.68, 0.8, 0.75, 0.17); G.tri(x + 0.95 * r, y + 1.0 * r, x + 0.42 * r, y + 0.62 * r, x + 0.95 * r, y + 0.36 * r, c); break;
-    case 17: G.rect(x, y, 1.75 * r, 1.75 * r, c, 0, 0.16 * r); G.rect(x + 0.3 * r, y + 0.3 * r, 0.98 * r, 0.98 * r, c, 0, 0.15 * r); G.rect(x + 0.47 * r, y + 0.47 * r, 0.42 * r, 0.42 * r, c); break;
-    default: break;
-  }
 }
 export { NC };

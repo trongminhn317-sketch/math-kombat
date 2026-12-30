@@ -1,4 +1,4 @@
-e25f18c9b842
+713a4a2d2062
 index.html
 js/ai/bot.js
 js/ai/brain.js
@@ -34,6 +34,7 @@ js/gfx/fermat.js
 js/gfx/fx.js
 js/gfx/gl.js
 js/gfx/hud.js
+js/gfx/icon.js
 js/gfx/impact.js
 js/gfx/lagrange.js
 js/gfx/math.js
