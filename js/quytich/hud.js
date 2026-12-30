@@ -1,5 +1,5 @@
 // Bảng thông tin trong trận Quỹ Tích, cùng kiểu với js/gfx/hud.js của game chính: chân dung, thanh máu giấy, năng lượng, ô hồi chiêu, số hiệp.
-// Nét riêng để nhận ra chế độ: vòng số hiệp là một điểm chạy trên đường đứt đoạn, màu nhấn hồng tím (QT).
+// Nét riêng để nhận ra chế độ: vòng số hiệp là một điểm chạy trên đường đứt đoạn, màu nhấn xanh lam ngọc (QT, bản sáng của màu ô Quỹ Tích ở trang đầu).
 // Riêng chế độ này có thanh nhảy trên đầu và mũi tên chỉ người bị văng ra ngoài màn hình.
 import { COL } from '../gfx/gl.js';
 import { icon } from '../gfx/icon.js';
@@ -7,7 +7,7 @@ import { cl, shade, tint } from '../gfx/fx.js';
 import { CD, VH } from './sim.js';
 import { CHARS } from './chars.js';
 
-const WH = 0xffffff, INK = 0x22252b, SH = 0x12141c, GOLD = 0xe8a92a, QT = 0xc2387c, cla = (v, a, b) => (v < a ? a : v > b ? b : v);
+const WH = 0xffffff, INK = 0x22252b, SH = 0x12141c, GOLD = 0xe8a92a, QT = 0x37b4c5, cla = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export class QHud {
   constructor(sc) { this.sc = sc; this.names = null; this.keys = null; this.hide = 0; this.reset(); }
