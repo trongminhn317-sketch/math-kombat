@@ -5,23 +5,25 @@ export { P, N, H, HF, T, NP };
 export const KIND = ['P', 'L'];
 export const CD = [[190, 240, 270], [210, 230, 320]];
 export const JV = 27.6, JC = 32, JM = 0.16, WV = 21, WX = 8.5, KB = 0.6, AJ = [1, 0.8, 0.6, 0.4];   // WV, WX: đạp tường bật lên và ra; KB: hệ số lực văng   // JM: phần thanh ít nhất khi chỉ gạt nhẹ;   // lực bật và số khung để thanh nhảy đầy, dưới đất hay trên không đều như nhau
+export const EN = [0.7, 0.45, 0.025];   // năng lượng chiêu cuối: đánh trúng, bị trúng (mỗi điểm sát thương), và mỗi khung
 export const SPD = [7.6, 7.1], WIN = 3, VH = 99, UR = 215;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const blank = () => ({ x: 0, y: 0, hit: 0, s: 0, ax: 0, ay: 0 });   // s: 1..3 chiêu, 4 chiêu cuối (gửi một khung lúc thả nút)
 // góc tay cho một hướng, tính bằng tìm nhị phân trên sin tự viết: 0 là xuống, PI là lên, dương là phía trước
 function angTo(dx, dy) { const l = len(dx, dy) || 1, s = dx / l, c = dy / l; let a = 0, b = 3.14159265; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (cs(m) > c) a = m; else b = m; } return s < 0 ? -(a + b) / 2 : (a + b) / 2; }
 export class Sim {
-  constructor(ch = [0, 1], first = 0, lock = -1, need = WIN) { this.need = need; this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.next(); }
+  // wr: rơi xuống nước mất bao nhiêu máu rồi được bật lên; 0 là luật cũ, rơi là thua hiệp. Chơi qua mạng thì theo máy chủ phòng
+  constructor(ch = [0, 1], first = 0, lock = -1, need = WIN, wr = 0) { this.need = need; this.wr = wr; this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.next(); }
   next() {
     this.round++; this.mi = this.lock >= 0 ? this.lock : (this.first + this.round - 1) % MAPS.length; this.map = MAPS[this.mi]; this.t = 0; this.ph = 0; this.pt = 0; this.fz = 0; this.o = []; this.ev = []; this.dips = this.map.P.map(() => ({ y: 0, v: 0 })); this.W = plats(this.map, 0, this.dips);
-    this.p = [0, 1].map((i) => { const f = i ? -1 : 1, x = this.map.spawn[i], b = new Body(KIND[this.ch[i]], x, f, this.top(x)); b.edge = this.map.edge || 0; const en = this.p[i] ? this.p[i].en : 0; return { b, i, ch: this.ch[i], hp: 100, en, cd: [0, 0, 0], inv: 0, ghost: 0, hold: 0, wk: 0, wj: 3, jc: 0, jx: 0, dr: 0, jl: 0, combo: 0, comboT: 0, touch: 0, hitDone: 0, ko: 0, dash: null, guard: 0, last: 0, pwr: 0, wasGr: 0, vy0: 0, free: 0, tn: 0, up: 0, down: 0, aj: 0, hu: 0 }; });
+    this.p = [0, 1].map((i) => { const f = i ? -1 : 1, x = this.map.spawn[i], b = new Body(KIND[this.ch[i]], x, f, this.top(x)); b.edge = this.map.edge || 0; const en = this.p[i] ? this.p[i].en : 0; return { b, i, ch: this.ch[i], hp: 100, en, cd: [0, 0, 0], inv: 0, ghost: 0, hold: 0, wk: 0, wj: 3, jc: 0, jx: 0, dr: 0, jl: 0, combo: 0, comboT: 0, touch: 0, hitDone: 0, ko: 0, dash: null, guard: 0, last: 0, pwr: 0, wasGr: 0, vy0: 0, free: 0, tn: 0, up: 0, down: 0, aj: 0, hu: 0, dip: 0, dn: 0, dx: 0, ds: 0, wet: 0, lx: 0, ly: 0 }; });
     this.emit('round', -1, 0, 0, this.round);
   }
   top(x) { let y = 1e9; for (const q of this.W) if (!q.slab && Math.abs(x - q.x) < q.w / 2) y = Math.min(y, q.y); return y; }
   emit(k, i, x, y, a = 0, b = 0, c = 0) { this.ev.push({ k, i, x, y, a, b, c }); }
   hurt(v, dmg, dx, dy, kn, x, y, o = {}) {   // v: người bị đánh; (dx, dy) hướng; kn lực
     if (v.inv > 0 || v.ko || this.ph !== 1) return 0; const a = this.p[1 - v.i], b = v.b, gd = v.guard && !o.pierce ? 0.35 : 1, l = len(dx, dy) || 1; dx /= l; dy /= l;
-    v.hp = Math.max(0, v.hp - dmg * gd); const low = 1 - v.hp / 100, K = KB * kn * (0.9 + 0.8 * low) * gd; a.en = Math.min(100, a.en + dmg * gd * 1.25); v.en = Math.min(100, v.en + dmg * gd * 0.8);
+    v.hp = Math.max(0, v.hp - dmg * gd); const low = 1 - v.hp / 100, K = KB * kn * (0.9 + 0.8 * low) * gd; a.en = Math.min(100, a.en + dmg * gd * EN[0]); v.en = Math.min(100, v.en + dmg * gd * EN[1]);
     if (!o.keep) { b.act = null; b.path = 0; v.dash = null; b.float = 0; v.hold = 0; }
     b.slow(o.keep ? 0.9 : 0.35); b.push(dx * K, dy * K, o.at ?? H, 0.35); const st = Math.round((o.stun ?? 16) * gd * (0.8 + 0.7 * low)); if (st > b.stun) b.stun = st; v.guard = 0; if (b.gr > 0 && dy < 0) b.gr = 0; if (gd === 1 && (K > 9 || v.hp <= 0)) b.spin((dx < 0 ? -1 : 1) * Math.min(0.16, 0.05 + K * 0.0038));
     if (o.fz) this.fz = Math.max(this.fz, o.fz); v.comboT = 80; v.combo++; this.emit(gd < 1 ? 'block' : 'hit', v.i, x, y, o.pw ?? 1, angTo(dx, dy), Math.round(dmg * gd * 10) / 10);
@@ -36,20 +38,33 @@ export class Sim {
     for (let i = 0; i < 2; i++) this.control(this.p[i], this.p[1 - i], this.ph === 1 ? I[i] : blank());
     for (const q of this.p) { q.vy0 = q.b.p[P].vy; q.wasGr = q.b.gr; q.b.step(W); if (q.b.wh > 8 && this.ph > 0) this.emit('wall', q.i, q.b.p[N].x, q.b.p[N].y, q.b.wh); if (q.wasGr <= 0 && q.b.gr > 0) { const v = q.vy0; if (v > 6) { this.emit('land', q.i, q.b.p[P].x, q.b.gy, v); const d = this.dips[q.b.on]; if (d) d.v += Math.min(7, v * 0.35); q.b.p[P].vy += v * 0.16; if (v > 20 && q.b.stun > 0) for (const z of q.b.p) z.vy = -Math.abs(z.vy) * 0.3 - v * 0.22; } } }
     this.solid(); this.weapons(); this.objs();
-    if (this.ph === 1) for (const q of this.p) { if (!q.ko && (q.b.p[P].y > this.map.kill || Math.abs(q.b.p[P].x) > 2300)) { q.ko = 2; q.hp = 0; this.emit('fall', q.i, q.b.p[P].x, this.map.kill); this.emit('ko', q.i, q.b.p[P].x, this.map.kill, 1); } }
+    if (this.ph === 1) for (const q of this.p) { if (this.wr && !q.ko && !q.dip && this.map.up && q.b.p[P].vy > 0 && q.b.p[P].y > this.map.sea + 90) this.sink(q); if (!q.ko && !q.dip && (q.b.p[P].y > this.map.kill || !this.wr && Math.abs(q.b.p[P].x) > this.map.wall + 500)) { q.ko = 2; q.hp = 0; this.emit('fall', q.i, q.b.p[P].x, this.map.kill); this.emit('ko', q.i, q.b.p[P].x, this.map.kill, 1); } }
     if (this.ph === 1 && (this.p[0].ko || this.p[1].ko)) { this.ph = 2; this.pt = 0; const a = this.p[0].ko, b = this.p[1].ko; this.res = a && b ? -1 : a ? 1 : 0; this.last = this.res; if (this.res >= 0) { this.w[this.res]++; } this.emit('end', this.res, 0, 0, a === 2 || b === 2 ? 1 : 0); if (this.need !== VH && (this.w[0] >= this.need || this.w[1] >= this.need)) { this.over = 1; this.emit('match', this.res, 0, 0); } }
     if (this.ph === 2) { this.pt++; const w = this.p[this.res]; if (w && !w.ko && this.pt === 40 && w.b.gr > 0) w.b.act = { n: 'win', t: 0 }; if (!this.over && this.pt > 135) this.next(); }
   }
+  // rơi xuống nước: mất wr máu, chìm và trôi tới khe trống gần nhất, rồi được bật lên phía bệ với đủ lượt nhảy. Vừa bật lên mà rơi lại ngay thì không mất thêm
+  sink(q) {
+    const b = q.b, h = b.p[P]; let L = null, bd = 1e9; for (const [x, s] of this.map.up) for (const k of [1, -1]) { const d = Math.abs(x * k - h.x); if (d < bd) { bd = d; L = [x * k, s * k]; } }
+    const lo = q.wet > 0 ? 0 : Math.min(this.wr, q.hp); q.hp -= lo; if (q.hp <= 0) { q.hp = 0; q.ko = 2; this.emit('fall', q.i, h.x, this.map.kill); this.emit('ko', q.i, h.x, this.map.kill, 1); return; }
+    this.emit('dip', q.i, h.x, this.map.sea, lo); q.dip = 1; q.dn = 18 + (bd / 24 | 0); q.dx = L[0]; q.ds = L[1]; q.dash = null; q.hold = 0; q.jc = 0; q.guard = 0; b.guard = 0; b.act = null; b.float = 0; b.stun = 0; b.ix = b.iy = 0; b.drive = 0; q.inv = Math.max(q.inv, q.dn + 45); q.ghost = Math.max(q.ghost, q.dn + 30);
+  }
+  dipping(q) {
+    const b = q.b, h = b.p[P], n = q.dn - q.dip + 1; b.tone = 1; b.stun = 0; b.drive = 0; b.ix = b.iy = 0;
+    if (q.dip++ < q.dn) { b.path = [(q.dx - h.x) / Math.max(1, Math.min(n, 8)) * (n > 8 ? Math.min(1, 10 / n) : 1), clamp((this.map.sea + 150 - h.y) * 0.12, -12, 14)]; return; }
+    let y = -40, tx = q.dx + q.ds * 200, bd = 1e9; for (const w of this.W) if (!w.slab) { const x = clamp(q.dx, w.x - w.w / 2 + 110, w.x + w.w / 2 - 110), d = Math.abs(x - q.dx) + ((x - q.dx) * q.ds < 0 ? 400 : 0); if (d < bd) { bd = d; tx = x; y = w.y; } } q.lx = tx || 1; q.ly = y; const v = Math.sqrt(0.75 * (h.y - y + 330)) * 1.1; b.path = 0; for (const z of b.p) { z.vx = q.ds * 2 + (z.vx - h.vx) * 0.2; z.vy = -v + (z.vy - h.vy) * 0.2; }
+    q.dip = 0; q.wet = 110; q.aj = 0; q.hu = 1; q.wj = 3; q.jl = 9; q.dr = 0; b.gr = 0; b.fly = 0; this.emit('rise', q.i, q.dx, this.map.sea);
+  }
   control(q, e, I) {
-    const b = q.b, pe = b.p[P]; for (let k = 0; k < 3; k++) if (q.cd[k] > 0) q.cd[k]--; if (q.inv > 0) q.inv--; if (q.ghost > 0) q.ghost--; if (q.touch > 0) q.touch--; if (q.comboT > 0 && --q.comboT === 0) q.combo = 0; if (this.ph === 1) q.en = Math.min(100, q.en + 0.045);
+    if (q.wet > 0) q.wet--; if (q.dip) { this.dipping(q); q.last = I.hit; q.up = 0; for (let k = 0; k < 3; k++) if (q.cd[k] > 0) q.cd[k]--; if (q.inv > 0) q.inv--; if (q.ghost > 0) q.ghost--; return; }
+    const b = q.b, pe = b.p[P]; for (let k = 0; k < 3; k++) if (q.cd[k] > 0) q.cd[k]--; if (q.inv > 0) q.inv--; if (q.ghost > 0) q.ghost--; if (q.touch > 0) q.touch--; if (q.comboT > 0 && --q.comboT === 0) q.combo = 0; if (this.ph === 1) q.en = Math.min(100, q.en + EN[2]);
     b.guard = 0; q.guard = 0; const act0 = b.act; if (q.ko || b.stun > 0 || b.tone < 0.5) { b.drive = 0; b.crouch *= 0.8; q.jc = 0; q.hold = 0; if (act0 && act0.W === 999) b.act = null; q.last = I.hit; q.up = 0; b.ix = b.iy = 0; if (q.dash) { q.dash = null; b.path = 0; } return; }
     let ax = clamp(I.x, -127, 127) / 100; if (q.dr) { if (Math.abs(ax) > 0.15 || b.gr > 0 && q.jl <= 0) q.dr = 0; else ax = q.dr; } const up = I.y < -60 && -I.y > 0.9 * Math.abs(I.x), dn = I.y > 70 && I.y > Math.abs(I.x), act = b.act, busy = act && act.n !== 'win' && (act.n !== 'tap' && act.n !== 'strong');
     if (q.dash) { q.jc = 0; this.dashing(q, e); b.drive = 0; q.last = I.hit; q.up = up ? 1 : 0; return; }
-    b.ix = Math.abs(I.x) > 18 ? clamp(I.x / 115, -1, 1) : 0; b.iy = Math.abs(I.y) > 18 ? clamp(I.y / 115, -1, 1) : 0; if (busy) b.ix *= 0.4;
+    b.ix = Math.abs(I.x) > 18 ? clamp(I.x / 115, -1, 1) : 0; b.iy = Math.abs(I.y) > 18 ? clamp(I.y / 115, -1, 1) : 0; if (busy) b.ix *= 0.6; if (q.lx) { if (b.gr > 0 || q.wet <= 0) q.lx = 0; else { const lo = pe.y > q.ly - 70 && pe.vy < 2; if (!lo && Math.abs(I.x) > 18) q.lx = 0; else { b.ix = clamp(((lo ? q.dx : q.lx) - pe.x) / 90 - pe.vx * 0.14, -1, 1); if (lo) { b.iy = 0; b.drop = Math.max(b.drop, 2); } } } }   // vừa được nước bật lên: đi thẳng qua khe tới khi cao hơn mặt bệ rồi mới lái; không chạm cần thì tự đáp xuống bệ gần nhất
     // chạm tường mà cần không kéo xuống thì đạp tường bật lên, càng đạp liền càng yếu
     if (q.wk > 0) q.wk--; if (b.gr > 0) q.wj = 3; else if (b.wt > 0 && q.wk <= 0 && q.wj > 0 && I.y < -20 && !busy && pe.vy > -9) { const v = WV * (0.55 + 0.15 * q.wj); for (const z of b.p) { z.vy = -v + (z.vy - pe.vy) * 0.3; z.vx = b.wn * WX + (z.vx - pe.vx) * 0.3; } q.wj--; q.wk = 22; b.wt = 0; b.leg ^= 1; this.emit('kick', q.i, pe.x - b.wn * 24, pe.y + 30, b.wn); }
     // đi, quay mặt
-    const sp = SPD[q.ch] * (q.hold > 0 ? 0.55 : q.jc > 0 && b.gr > 0 ? 0.65 : 1); b.drive = Math.abs(ax) > 0.18 && !busy && !(act && act.n === 'win') ? clamp(ax * 1.15, -1, 1) * sp : 0;
+    const sp = SPD[q.ch] * (q.hold > 0 ? 0.75 : q.jc > 0 && b.gr > 0 ? 0.88 : 1); b.drive = Math.abs(ax) > 0.18 && !busy && !(act && act.n === 'win') ? clamp(ax * 1.15, -1, 1) * sp : 0;
     const dx = e.b.p[P].x - pe.x; if (!act || act.n === 'win') { const want = Math.abs(ax) > 0.25 && Math.abs(dx) > (q.free ? 210 : 300) ? (ax > 0 ? 1 : -1) : dx > 14 ? 1 : dx < -14 ? -1 : b.f; q.free = Math.abs(dx) > (q.free ? 210 : 300) ? 1 : 0; if (q.tn > 0) q.tn--; else if (want !== b.f) { b.f = want; q.tn = 9; } }
     // thủ
     if (dn && b.gr > 0) { if (!act) { q.guard = 1; b.guard = 1; b.drive = 0; } } q.down = dn ? 1 : 0;
@@ -62,7 +77,7 @@ export class Sim {
     if (q.jl > 0) q.jl--; q.up = up ? 1 : 0; b.crouch += (cr - b.crouch) * (cr ? 0.5 : 0.3);
     // đánh: chạm là vung, giữ rồi thả là vung mạnh
     if (I.hit && !q.last && !act && !q.guard) { b.act = { n: 'tap', t: 0, W: 999, end: 0 }; q.hold = 1; q.hitDone = 0; this.emit('wind', q.i, pe.x, pe.y); }
-    else if (q.hold > 0) { if (I.hit && q.hold < 70) { q.hold++; if (q.hold === 30) this.emit('charge', q.i, pe.x, pe.y); } else { const a = b.act; if (a) { const pw = q.hold < 14 ? 0 : Math.min(1, (q.hold - 8) / 42); a.n = pw > 0 ? 'strong' : 'tap'; a.W = Math.max(a.t + 1, 7); a.end = a.W + (pw > 0 ? 34 : 24); a.pw = pw; q.pwr = pw; // đánh theo hướng cần; địch ở gần đúng phía đó, hoặc không đẩy cần, thì tự nhắm vào địch
+    else if (q.hold > 0) { if (I.hit && q.hold < 70) { q.hold++; if (q.hold === 30) this.emit('charge', q.i, pe.x, pe.y); } else { const a = b.act; if (a) { const pw = q.hold < 14 ? 0 : Math.min(1, (q.hold - 8) / 42); a.n = pw > 0 ? 'strong' : 'tap'; a.W = Math.max(a.t + 1, 7); a.end = a.W + (pw > 0 ? 27 : 18); a.pw = pw; q.pwr = pw; // đánh theo hướng cần; địch ở gần đúng phía đó, hoặc không đẩy cần, thì tự nhắm vào địch
           { let X = I.x / 127, Y = I.y / 127; const t = e.b.p[N], o = b.p[N], ex = t.x - o.x, ey = t.y + 20 - o.y, ed = len(ex, ey) || 1, m = len(X, Y); if (m < 0.3 || ed < 330 && (X * ex + Y * ey) / (m * ed) > 0.1) { X = ex / ed; Y = ey / ed; if (m < 0.3 && ed > 420) { X = b.f; Y = 0.25; } } else { X /= m; Y /= m; } if (Math.abs(X) > 0.2) b.f = X > 0 ? 1 : -1; a.dx = X; a.dy = Y; a.an = angTo(Math.max(0.05, X * b.f), Y); }
           const l = (pw > 0 ? 9 + 6 * pw : 5.5) * (b.gr > 0 ? 1 : 0.5); b.push(a.dx * l, b.gr > 0 ? -1 : a.dy * l * 0.8); this.emit('swing', q.i, pe.x, pe.y, pw); } q.hold = 0; } }
     q.last = I.hit;

@@ -42,12 +42,12 @@ export class CrotonAir extends Stage {
     this.waves(G, 26, 6, 280, -w * 1.8, COL(sea), 1200, -1200, 2640, 2.4); this.layer(0.7); this.waves(G, 120, 8, 320, w * 2 + 2, COL(shade(sea, 0.93)), 1400, -1700, 3140, 3);
   }
   plat(G, q) {
-    const X = q.x, Y = q.y; if (q.k === 'main') { this.s('main', X, Y, { dy: 16, sa: 0.2, bl: 9 }); return; } if (q.k === 'side') { this.s('side', X, Y, { sx: X > 0 ? 1 : -1, dy: 16, sa: 0.2, bl: 9 }); return; } if (q.k === 'step') { this.s('step', X, Y, { sa: 0.24 }); return; }
+    const X = q.x, Y = q.y; if (q.k === 'main') { this.s('main', X, Y, { sx: q.w / 1500, dy: 16, sa: 0.2, bl: 9 }); return; } if (q.k === 'side') { this.s('side', X, Y, { sx: (X > 0 ? 1 : -1) * q.w / 420, dy: 16, sa: 0.2, bl: 9 }); return; } if (q.k === 'step') { this.s('step', X, Y, { sx: q.w / 380, sa: 0.24 }); return; }
     const up = -2200, dx = q.w / 2 - (q.k === 'lift' ? 14 : 20), sw = Math.sin(this.t * 0.025 + X) * 5; for (const s of [-1, 1]) { G.line(X + s * dx + 3, Y + 4, X + s * dx * 0.96 + sw + 3, up, 3, COL(SH, 0.12)); G.line(X + s * dx, Y, X + s * dx * 0.96 + sw, up, q.k === 'lift' ? 5 : 3.4, COL(this.c(q.k === 'lift' ? 0x8a5a24 : 0xb08e5c))); }
-    this.s(q.k === 'lift' ? 'lift' : 'slab', X, Y, { sa: 0.24 });
+    this.s(q.k === 'lift' ? 'lift' : 'slab', X, Y, { sx: q.w / (q.k === 'lift' ? 330 : 270), sa: 0.24 });
   }
   // cây cột gãy đứng trên hai mỏm đá, sau lưng người
-  mid(G, W) { for (const q of W) if (q.k === 'side') { const s = q.x > 0 ? 1 : -1; this.s('brok', q.x + s * 130, q.y, { z: 0.95, sx: s }); this.s('cyp', q.x + s * 40, q.y, { z: 1.05, r: Math.sin(this.t * 0.02 + q.x) * 0.02 }); } else if (q.k === 'main') { this.s('brok', q.x - 640, q.y, { z: 0.8 }); this.s('olive', q.x + 610, q.y, { z: 0.72, sx: -1, r: Math.sin(this.t * 0.018) * 0.014 }); } }
+  mid(G, W) { for (const q of W) if (q.k === 'side') { const s = q.x > 0 ? 1 : -1; this.s('brok', q.x + s * 130, q.y, { z: 0.95, sx: s }); this.s('cyp', q.x + s * 40, q.y, { z: 1.05, r: Math.sin(this.t * 0.02 + q.x) * 0.02 }); } else if (q.k === 'main') { this.s('brok', q.x - q.w * 0.427, q.y, { z: 0.8 }); this.s('olive', q.x + q.w * 0.407, q.y, { z: 0.72, sx: -1, r: Math.sin(this.t * 0.018) * 0.014 }); } }
   front(G) { const w = this.t * 0.03, sea = [0x7fbccb, 0xe0a07c, 0x46568f][this.tod]; this.waves(G, this.sea, 9, 300, w, COL(shade(sea, 0.86), 0.9), 260, -2600, 2600, 4); this.waves(G, this.sea + 44, 10, 360, -w * 1.2, COL(shade(sea, 0.77), 0.96), 900, -2600, 2600, 3); }
 }
 
@@ -72,12 +72,12 @@ export class OrbitAir extends Stage {
   }
   mid(G, W, map) {
     // mô hình hệ hành tinh bằng đồng: trụ, vành quỹ đạo, mặt trời ở giữa
-    const cx = 0, cy = -20, o = W.filter((q) => q.k === 'orbit'), rx = 380, ry = 280, w = this.t * 0.012, br = this.c(0xc99a3c), dk = this.c(0x7a5a20), lt = this.c(0xf6dc94); G.line(cx + 6, cy + 8, cx + 6, 900, 34, COL(SH, 0.15)); G.line(cx, cy, cx, 900, 30, COL(dk)); G.line(cx - 4, cy, cx - 4, 900, 12, COL(br)); for (let y = 90; y < 700; y += 130) { G.rect(cx, y, 58, 22, COL(dk), 6); G.rect(cx, y - 2, 50, 12, COL(lt), 4); }
+    const cx = 0, cy = -20, o = W.filter((q) => q.k === 'orbit'), { rx, ry } = map.P.find((p) => p.k === 'orbit'), w = this.t * 0.012, br = this.c(0xc99a3c), dk = this.c(0x7a5a20), lt = this.c(0xf6dc94); G.line(cx + 6, cy + 8, cx + 6, 900, 34, COL(SH, 0.15)); G.line(cx, cy, cx, 900, 30, COL(dk)); G.line(cx - 4, cy, cx - 4, 900, 12, COL(br)); for (let y = 90; y < 700; y += 130) { G.rect(cx, y, 58, 22, COL(dk), 6); G.rect(cx, y - 2, 50, 12, COL(lt), 4); }
     { const V = [], U = []; for (let i = 0; i < 72; i++) { const h = i / 72 * TAU; V.push(cx + Math.cos(h) * rx, cy + Math.sin(h) * ry); U.push(cx + 6 + Math.cos(h) * rx, cy + 9 + Math.sin(h) * ry); } G.path(U, 16, COL(SH, 0.14), 1, 0, 0, true); G.path(V, 16, COL(dk), 1, 0, 0, true); G.path(V, 10, COL(br), 1, 0, 0, true); G.path(V, 2.6, COL(lt), 1, 0, 0, true); } for (let i = 0; i < 48; i++) { const a = i * TAU / 48; G.circle(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, i % 4 ? 2 : 4, COL(dk)); }
     for (const q of o) { const x = q.x, y = q.y + 46; G.line(cx, cy, x, y, 7, COL(dk, 0.95)); G.line(cx, cy, x, y, 3.4, COL(br)); }
     for (let i = 0; i < 3; i++) this.s('vong', cx, cy, { r: i * 1.05 + w, sx: 1.5 * (0.24 + 0.76 * Math.abs(Math.cos(w * 1.3 + i * TAU / 6))), sy: 1.5, sh: i ? 0 : 1 }); G.circle(cx, cy, 34, COL(dk)); G.circle(cx, cy, 30, COL(this.c(0xf2c14a))); G.circle(cx - 8, cy - 9, 12, COL(this.c(0xfdf0bf), 0.8)); G.blob(cx, cy, 120, COL(0xffe08a, 0.45), 1.6, true);
     for (const q of W) if (q.k === 'side') { const s = q.x > 0 ? 1 : -1; this.s('den', q.x + s * 60, q.y, { z: 1.15 }); G.blob(q.x + s * 60, q.y - 176, this.tod ? 130 : 50, COL(0xffd88a, this.tod ? 0.5 : 0.16), 1.6, true); this.s('chau', q.x + s * 215, q.y, { z: 1 }); this.s('chau', q.x - s * 90, q.y, { z: 0.92 }); }
   }
-  plat(G, q) { this.s(q.k === 'orbit' ? 'orb' : 'side', q.x, q.y, { sx: q.x > 0 || q.k === 'orbit' ? 1 : -1, sa: 0.22, dy: q.k === 'orbit' ? 9 : 16 }); }
+  plat(G, q) { this.s(q.k === 'orbit' ? 'orb' : 'side', q.x, q.y, { sx: q.k === 'orbit' ? q.w / 300 : (q.x > 0 ? 1 : -1) * q.w / 600, sa: 0.22, dy: q.k === 'orbit' ? 9 : 16 }); }
   front(G) { const c = [WH, 0xffdcbc, 0x7783ba][this.tod], w = this.t * 0.012; this.waves(G, this.sea, 20, 420, w, COL(c, 0.62), 300, -2600, 2600, 0); this.waves(G, this.sea + 62, 22, 340, -w * 1.5 + 2, COL(tint(c, 0.4), 0.9), 900, -2600, 2600, 0); }
 }
