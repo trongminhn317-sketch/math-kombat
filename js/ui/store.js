@@ -5,3 +5,5 @@ const DEF = { sfx: 0.9, mus: 0.55, q: 'auto', shake: 1, flash: 1, vib: 1, bang: 
 const merge = (a, b) => { const o = Array.isArray(a) ? a.slice() : { ...a }; for (const k in b) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a && typeof a[k] === 'object' ? merge(a[k], b[k]) : b[k]; return o; };
 export function load() { let s = {}; try { s = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { /* trình duyệt chặn lưu */ } return merge(JSON.parse(JSON.stringify(DEF)), s); }
 export function save(s) { try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) { /* bỏ qua */ } }
+// đưa riêng phần cài đặt về mặc định, giữ nguyên tên, hạng, thành tích và bài đã học
+export const resetSet = (s) => { for (const k of ['sfx', 'mus', 'bang', 'q', 'shake', 'flash', 'vib', 'keys', 'giu', 'pad']) s[k] = JSON.parse(JSON.stringify(DEF[k])); };

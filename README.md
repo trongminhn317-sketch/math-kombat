@@ -12,7 +12,7 @@ Mở `index.html` qua một địa chỉ web (GitHub Pages là đủ). Muốn ch
 | Chơi với bạn bè | Tạo phòng, gửi đường dẫn, mã 5 ký tự hoặc mã QR |
 | Hai người một máy | Chung bàn phím hoặc tay cầm |
 | Vượt ải | 8 trận liên tiếp, khó dần |
-| Luyện tập | Học chơi từng người: 7 bài điều khiển, 8 bài chiêu, 4 combo rồi một trận thử. Mỗi bài có mẫu chạy bên cạnh, nút cần bấm sáng lên, bấm sai thì được nhắc sai ở đâu. Xong bài thì game hỏi qua bài tiếp theo hay tập tiếp, không tự chuyển. Mục Tập tự do hiện số khung, sát thương, vùng trúng |
+| Luyện tập | Học chơi từng người: 7 bài điều khiển, 8 bài chiêu, 4 combo rồi một trận thử. Mỗi bài có mẫu chạy bên cạnh, nút cần bấm sáng lên, bấm sai thì được nhắc sai ở đâu. Xong bài thì game hỏi qua bài tiếp theo hay tập tiếp, không tự chuyển; dấu × là về danh sách bài. Mục Tập tự do hiện số khung, sát thương, vùng trúng |
 | Sổ định lý | Xem thử từng chiêu cùng công thức và lời giải thích |
 
 ## Phím mặc định (đổi được trong Cài đặt)
