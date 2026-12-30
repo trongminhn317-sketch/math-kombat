@@ -18,7 +18,7 @@ const guess = (n) => { const I = openI(n); I.s = 0; I.ax = 0; I.ay = 0; return p
 export class RollbackQT {
   // o: { params: { ch, first, lock, need }, me, bin(buf), json(obj), delay, rtt, pre(S) } pre: gọi ngay trước khung sẽ được vẽ
   constructor(o) {
-    const p = o.params; this.o = o; this.g = new Sim(p.ch, p.first, p.lock, p.need); this.me = o.me; this.delay = o.delay ?? 3; this.f = 0; this.li = []; this.ri = []; this.used = []; this.rc = -1; this.ack = -1; this.bad = -1; this.rate = 1; this.log = []; for (let i = 0; i < this.delay; i++) this.li[i] = NONE;
+    const p = o.params; this.o = o; this.g = new Sim(p.ch, p.first, p.lock, p.need, p.wr ? 20 : 0); this.me = o.me; this.delay = o.delay ?? 3; this.f = 0; this.li = []; this.ri = []; this.used = []; this.rc = -1; this.ack = -1; this.bad = -1; this.rate = 1; this.log = []; for (let i = 0; i < this.delay; i++) this.li[i] = NONE;
     this.sn = Array.from({ length: KEEP }, () => new Snap()); this.adv = 0; this.radv = 0; this.rts = 0; this.rtsAt = 0; this.rtt = o.rtt || 0; this.last = now(); this.hs = new Map(); this.hr = new Map(); this.hk = 0; this.okF = 0; this.owe = []; this.st = { rb: 0, deep: 0, stall: 0, desync: 0, late: 0 };
   }
   get silent() { return now() - this.last; } // số mili giây chưa nghe gì từ bạn
@@ -64,5 +64,5 @@ export class RollbackQT {
 }
 // dấu vân tay của bộ luật: chạy sẵn vài trận ngắn rồi lấy mã băm, hai máy khác bản sẽ ra số khác
 export function rulesQT(nch = 2) {
-  let h = 7; const s = new Snap(); for (let c = 0; c < nch; c++) { const S = new Sim([c, (c + 1) % nch], c, -1, 2); let r = 12345 + c; const pad = () => { r = (Math.imul(r, 1103515245) + 12345) >>> 0; return { x: ((r >>> 8) & 255) - 127, y: ((r >>> 16) & 255) - 127, hit: (r >>> 25) & 1, s: ((r >>> 26) & 7) < 5 ? (r >>> 26) & 7 : 0, ax: ((r >>> 12) & 255) - 127, ay: ((r >>> 20) & 255) - 127 }; }; let A = [pad(), pad()]; for (let f = 0; f < 500; f++) { if (f % 9 === 0) A = [pad(), pad()]; if (f % 200 === 90) S.p[0].en = S.p[1].en = 100; S.step(A); } h = (Math.imul(h, 31) + s.take(S, 0).hash()) >>> 0; } return h;
+  let h = 7; const s = new Snap(); for (let c = 0; c < nch; c++) { const S = new Sim([c, (c + 1) % nch], c, -1, 2, c & 1 ? 20 : 0); let r = 12345 + c; const pad = () => { r = (Math.imul(r, 1103515245) + 12345) >>> 0; return { x: ((r >>> 8) & 255) - 127, y: ((r >>> 16) & 255) - 127, hit: (r >>> 25) & 1, s: ((r >>> 26) & 7) < 5 ? (r >>> 26) & 7 : 0, ax: ((r >>> 12) & 255) - 127, ay: ((r >>> 20) & 255) - 127 }; }; let A = [pad(), pad()]; for (let f = 0; f < 500; f++) { if (f % 9 === 0) A = [pad(), pad()]; if (f % 200 === 90) S.p[0].en = S.p[1].en = 100; S.step(A); } h = (Math.imul(h, 31) + s.take(S, 0).hash()) >>> 0; } return h;
 }

@@ -6,11 +6,13 @@ export const cs = (a) => sn(a + PI / 2);
 export const len = (x, y) => Math.sqrt(x * x + y * y);
 // đo từ video người chơi quay (thân người cao 52 đơn vị ở đó, khoảng 250 ở đây): rơi chậm, cần đẩy hướng nào thì trôi dần hướng ấy
 export const G = 0.62, GR = 0.25, GF = 0.29, GL = 0.2;   // G: đồ vật; GR: lúc đang lên; GF: lúc đang xuống; GL: người mềm oặt vì trúng đòn
-export const TX = 0.1, TU = 0.035, TD = 0.17;   // cần đẩy ngang, giữ lên (rơi chậm lại), kéo xuống (rơi nhanh)
+export const TX = 0.24, TV = 11, TU = 0.035, TD = 0.17;   // cần đẩy ngang (tới TV thì thôi đẩy, để lái gắt mà không trôi vèo), giữ lên (rơi chậm lại), kéo xuống (rơi nhanh)
 const IW = [0.3, 0.42, 0.7, 1, 1, 1, 1, 1.5, 1.5, 1.5, 1.5, 1.5, 2.6, 4];
 // thanh: đầu, cuối, tên góc, sức cơ
 const BONES = [[P, N, 'to', 0.22], [N, H, 'hd', 0.2], [P, KF, 't1', 0.2], [KF, FF, 's1', 0.2], [P, KB, 't2', 0.2], [KB, FB, 's2', 0.2], [N, EF, 'u1', 0.2], [EF, HF, 'r1', 0.2], [N, EB, 'u2', 0.13], [EB, HB, 'r2', 0.13], [HF, T, 'ca', 0.16], [P, C, 'cl', 0.012], [H, Q, 'qu', 0.02]];
-export const LENS = { L: [90, 42, 55, 51, 55, 51, 46, 42, 46, 42, 98, 78, 40], P: [82, 42, 47, 45, 47, 45, 44, 38, 44, 38, 66, 96, 30] };
+export const LENS = [   // Pythagoras, Euler, Gauss, Cauchy, Dirichlet, Fermat, Duck Sin, Lagrange
+  [82, 42, 47, 45, 47, 45, 44, 38, 44, 38, 66, 96, 30], [88, 42, 51, 48, 51, 48, 43, 40, 43, 40, 90, 78, 40], [94, 42, 63, 62, 63, 62, 49, 46, 49, 46, 104, 78, 40], [90, 42, 51, 48, 51, 48, 47, 40, 47, 40, 30, 78, 40],
+  [88, 42, 52, 49, 52, 49, 45, 42, 45, 42, 34, 78, 40], [90, 42, 53, 50, 53, 50, 45, 41, 45, 41, 52, 78, 40], [64, 40, 39, 38, 39, 38, 34, 32, 34, 32, 26, 78, 40], [90, 42, 55, 51, 55, 51, 46, 42, 46, 42, 98, 78, 40]];
 const IDLE = { to: PI, hd: PI, t1: 0.34, s1: -0.06, t2: -0.16, s2: -0.5, u1: 0.35, r1: 1.75, u2: -0.25, r2: 0.9, ca: 2.35, cl: -0.1, qu: -0.25 };
 // góc tay của một hướng: 0 là xuống, PI là lên, dương là phía trước
 export function angD(dx, dy) { const l = len(dx, dy) || 1, s = dx / l, c = dy / l; let a = 0, b = PI; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (cs(m) > c) a = m; else b = m; } return s < 0 ? -(a + b) / 2 : (a + b) / 2; }
@@ -40,18 +42,28 @@ export class Body {
         const z = a.an ?? 1.05; if (t < a.W) { w.u1 = z + 1.65; w.r1 = z + 2.6; w.ca = z + 3.4; w.to = PI + 0.2; w.kr = 0.32; w.u2 = 0.9; w.r2 = 1.4; if (!air && Math.abs(this.drive) < 1) { w.t1 = 0.5; w.s1 = 0.1; w.t2 = -0.05; w.s2 = -0.75; } }
         else if (t < a.W + 13) { w.u1 = z; w.r1 = z + 0.02; w.ca = z - 0.04; w.to = PI - 0.42 * Math.max(0.1, sn(z)); w.kr = 0.45; w.str = 2.3; w.u2 = -1.1; w.r2 = -0.6; if (!air) { w.t1 = 0.75; w.s1 = -0.02; w.t2 = -0.55; w.s2 = -0.8; } }
         else w.kr = 0.18;
-      } else if (a.n === 'cast' || a.n === 'dash') { const A = a.an ?? 1.7; w.u1 = A; w.r1 = A; w.ca = A; w.str = 1.7; w.kr = 0.4; w.to = PI - 0.12; w.u2 = -0.9; w.r2 = -0.2; if (a.n === 'dash') { w.t1 = -0.5; w.s1 = -0.7; w.t2 = -0.9; w.s2 = -1.2; w.to = PI - 0.55; } }
+      } else if (a.n === 'cast' || a.n === 'dash' || a.n === 'punch') { const A = a.an ?? 1.7; w.u1 = A; w.r1 = A; w.ca = A; w.str = 1.7; w.kr = 0.4; w.to = PI - 0.12; w.u2 = -0.9; w.r2 = -0.2; if (a.n === 'dash') { w.t1 = -0.5; w.s1 = -0.7; w.t2 = -0.9; w.s2 = -1.2; w.to = PI - 0.55; } }
+      else if (a.n === 'stance') { w.u1 = 1.15; w.r1 = 2.4; w.ca = 2.9; w.u2 = 0.95; w.r2 = 2.3; w.str = 1.5; if (!air) { w.t1 = 0.7; w.s1 = 0; w.t2 = -0.45; w.s2 = -0.7; } }
       else if (a.n === 'raise') { w.u1 = 2.75; w.r1 = 2.95; w.ca = 3.1; w.str = 1.6; w.to = PI + 0.05; w.u2 = -0.8; w.r2 = -0.2; }
       else if (a.n === 'win') { const s = sn(this.t * 0.2); w.u1 = 2.5; w.r1 = 2.8 + s * 0.25; w.ca = 3.1 + s * 0.3; w.u2 = -0.7; w.r2 = 0.7; }
     }
     if (this.float) { w.t1 = 0.5 + b * 3; w.s1 = -0.4; w.t2 = -0.4; w.s2 = -0.9 - b * 4; w.u1 = 1.9; w.r1 = 2.3; w.u2 = -1.9; w.r2 = -2.4; w.ca = 1.2; }
     return w;
   }
+  // bám mép và lách mép (như trong video): người kề hông bệ mà cần đẩy vào thì trườn lên mặt bệ; đội đầu gần mép dưới thì trượt ra ngoài mép
+  climb(W) {
+    const o = this.p, pe = o[P], h = o[H]; if (this.iy > 0.35 || this.stun > 0) return;
+    for (const q of W) {
+      const hw = q.w / 2, ax = pe.x - q.x, s = ax < 0 ? -1 : 1, d = Math.abs(ax) - hw; if (d > 70 || d < -130) continue;
+      if (d > -12 && this.ix * s < -0.25 && pe.y > q.y - 74 && pe.y < q.y + 165) { const a = pe.vy - q.vy > -10 ? (-10 - pe.vy + q.vy) * 0.3 : 0, b = pe.y < q.y - 20 ? -s * 0.5 : 0; for (const z of o) { z.vy += a; z.vx += b; } return; }
+      const bot = q.y + q.h; if (d < 30 && this.ix * s > -0.3 && h.y > bot && h.y < bot + 44 && (this.iy < -0.3 || this.ix * s > 0)) { for (const z of o) z.vx += s * (Math.abs(pe.vx) < 9 ? 0.8 : 0); return; }
+    }
+  }
   // W: danh sách bệ {x, y, w, h, vx, vy, thin}
   step(W) {
     const o = this.p, f = this.f, pe = o[P], ne = o[N]; this.t++; if (this.wt > 0) this.wt--; if (this.act) this.act.t++; if (this.drop > 0) this.drop--;
-    if (this.stun > 0) { this.stun--; this.tone += (0.04 - this.tone) * 0.5; } else this.tone = Math.min(1, this.tone + (this.gr > 0 ? 0.045 : 0.022));
-    { const d = this.drive - this.dv, m = this.drive * this.dv < 0 ? 2.1 : this.drive ? 1.25 : 1.0; this.dv += d > m ? m : d < -m ? -m : d; }
+    if (this.stun > 0) { this.stun--; this.tone += (0.04 - this.tone) * 0.5; } else this.tone = Math.min(1, this.tone + (this.gr > 0 ? 0.075 : 0.05));
+    { const d = this.drive - this.dv, m = this.drive * this.dv < 0 ? 3.4 : this.drive ? 2.0 : 1.7; this.dv += d > m ? m : d < -m ? -m : d; }
     { const m = this.stun > 0 ? 0 : Math.min(1, len(this.ix, this.iy) * 1.3); this.aim += ((m > 0.35 ? 1 : 0) - this.aim) * 0.14; if (m > 0.35) { let z = angD(this.ix * f, this.iy); if (z < -1.2) z += 2 * PI; this.aimA += (z - this.aimA) * 0.2; } }
     const S = this.tone, w = this.poseNow(), ps = this.pose; for (const k in IDLE) ps[k] += (w[k] - ps[k]) * (k === 'cl' || k === 'qu' ? 1 : w.kr);
     if (this.gr > 0) { this.ph += f * (pe.vx - this.gvx) * 0.029; this.fly = 0; } else this.fly++;
@@ -70,7 +82,7 @@ export class Body {
       const bob = Math.abs(this.drive) > 0.5 ? sn(this.ph * 2) * 5 : sn(this.t * 0.09) * 1.6, sy = (this.sy = Math.abs(gy - this.sy) > 90 || this.gr0 <= 0 ? gy : this.sy + Math.max(-8, Math.min(8, gy - this.sy))), Y = sy - this.stand + this.crouch * 40 + bob, k = S * S; pe.vy += ((Y - pe.y - 1.8) * 0.12 - (pe.vy - pl.vy) * 0.24) * k; ne.vy += ((Y - this.L[0] - ne.y) * 0.05 - (ne.vy - pl.vy) * 0.12) * k; pe.vy = Math.max(pe.vy, pl.vy - 9 * k - 1);
       ne.vx += ((pe.x + sn(ps.to) * f * this.L[0] - ne.x) * 0.045 - (ne.vx - pe.vx) * 0.1) * k; o[H].vx += (ne.x - o[H].x) * 0.02 * k;
       const dv = (this.dv + pl.vx - pe.vx) * 0.5 * k; for (let i = 0; i < C; i++) o[i].vx += dv; ctl = k;
-    } else if (S > 0.5 && this.gr <= 0 && !this.path && !this.float) { const dv = this.ix * TX * (this.ix * pe.vx < 0 ? 1.7 : 1) - (this.ix ? 0 : pe.vx * 0.006); for (const q of o) q.vx += dv; }
+    } else if (S > 0.5 && this.gr <= 0 && !this.path && !this.float) { const dv = this.ix ? (this.ix * pe.vx > TV * Math.abs(this.ix) ? 0 : this.ix * TX * (this.ix * pe.vx < 0 ? 1.8 : 1)) : -pe.vx * 0.022; for (const q of o) q.vx += dv; this.climb(W); }
     this.gr0 = this.gr;
     if (this.path) for (const q of o) { q.vx += (this.path[0] - q.vx) * 0.55; q.vy += (this.path[1] - q.vy) * 0.55; }
     if (this.float) { const cx = (pe.x + ne.x) / 2, cy = (pe.y + ne.y) / 2, k = this.float[2] ?? 0.02; for (const q of o) { q.vx += (this.float[0] - cx) * k - q.vx * 0.12; q.vy += (this.float[1] - cy) * k - q.vy * 0.12; } }
@@ -87,9 +99,12 @@ export class Body {
             if (dp > 30 + r && !fall) continue; if (dp > 160) continue; const deep = dp > 2 + r && q.thin && S > 0.5 && this.gr > 0, lim = deep ? 1.1 : dp > 34 + r ? 12 : 99; a.y -= Math.min(dp, lim); if (q.thin && dp > 34 + r) pul = 1; if (deep || S > 0.5 && i !== FF && i !== FB && i !== P) continue;
             const k = i === FF || i === FB ? (Math.abs(this.drive) > 0.5 || Math.abs(this.dv) > 0.5 ? 0 : S < 0.3 ? 0.1 : 0.3) : 0.08; a.x -= (a.x - a.ox - q.vx) * k;
           } else if (!q.thin && a.y < q.y + q.h + r) {   // đâm vào hông hoặc đáy bệ dày
-            const side = hw + r - Math.abs(ax), bot = q.y + q.h + r - a.y; if (i === T || i >= C) continue; if (side < bot) { a.x += (ax < 0 ? -1 : 1) * Math.min(side, 14); if (q.h > 70 && i !== HF && i !== EF && i !== HB) { this.wn = ax < 0 ? -1 : 1; this.wt = 7; } } else a.y += Math.min(bot, 14);
+            const side = hw + r - Math.abs(ax), bot = q.y + q.h + r - a.y; if (i === T || i >= C) continue; const cx = Math.abs(ax) - hw, cy = a.y - q.y - q.h; if (cx > 0 && (cy > 0 || a.y < q.y)) { const vy = cy > 0 ? cy : a.y - q.y, d = len(cx, vy); if (d < r) { const e = (r - d) / (d || 1); a.x += (ax < 0 ? -1 : 1) * cx * e; a.y += vy * e; } continue; }   // góc bệ tròn nên trượt vòng qua, không vướng
+            if (side < bot) { a.x += (ax < 0 ? -1 : 1) * Math.min(side, 14); if (q.h > 70 && i !== HF && i !== EF && i !== HB) { this.wn = ax < 0 ? -1 : 1; this.wt = 7; } } else a.y += Math.min(bot, 14);
           }
         }
+        // khúc xương thân và cổ cũng đặc: bệ mỏng không lọt vào giữa hông và đầu được
+        if (!above[j] && !q.thin) for (let c = 0; c < 2; c++) { const A = o[c ? N : P], B = o[c ? H : N]; for (let k = 1; k < 4; k++) { const u = k / 4, x = A.x + (B.x - A.x) * u - q.x, y = A.y + (B.y - A.y) * u, sd = hw + 14 - Math.abs(x), bt = q.y + q.h + 14 - y; if (sd <= 0 || bt <= 0 || y < q.y - 14) continue; if (sd < 90 || pe.y < q.y + q.h) { const e = (x < 0 ? -1 : 1) * Math.min(sd, 12); A.x += e; B.x += e; } else { const e = Math.min(bt, 12); A.y += e; B.y += e; } } }
       }
       if (this.edge) for (let i = 0; i < NP; i++) { const a = o[i], m = this.edge - RAD[i]; if (a.x > m) { a.x = m; if (i < T) { this.wn = -1; this.wt = 7; } } else if (a.x < -m) { a.x = -m; if (i < T) { this.wn = 1; this.wt = 7; } } }
     }

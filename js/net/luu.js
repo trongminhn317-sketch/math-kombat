@@ -4,6 +4,7 @@
 import * as SIM from '../quytich/sim.js';
 import * as PHYS from '../quytich/phys.js';
 import * as MAPS from '../quytich/maps.js';
+import * as KIT from '../quytich/kit.js';
 
 const consts = new Map(), byPath = new Map(), classes = new Map();
 // mọi thứ các tệp luật xuất ra: lớp thì ghi tên, bảng số liệu thì ghi đường dẫn
@@ -11,7 +12,7 @@ export function know(name, mod) {
   const go = (v, path) => { if (typeof v === 'function') { if (v.prototype && /^class\b/.test(Function.prototype.toString.call(v))) classes.set(v.name, v.prototype); return; } if (!v || typeof v !== 'object' || consts.has(v)) return; consts.set(v, path); byPath.set(path, v); for (const k of Object.keys(v)) go(v[k], path + '.' + k); };
   for (const k of Object.keys(mod)) go(mod[k], name + '.' + k);
 }
-know('sim', SIM); know('phys', PHYS); know('maps', MAPS);
+know('sim', SIM); know('phys', PHYS); know('maps', MAPS); know('kit', KIT);
 
 const SKIP = 'ev'; // danh sách sự kiện của khung vừa chạy, không thuộc trạng thái
 export class Snap {

@@ -12,7 +12,7 @@ for (let i = 0; i < 2000; i++) { const r = (n) => Math.floor(Math.random() * n),
 // ---------- chụp rồi trả lại, gửi đi rồi dựng lại: chạy tiếp phải y như chưa từng chụp ----------
 {
   let bytes = 0, ms = 0, cnt = 0, ms2 = 0; for (let c = 0; c < NCH * NCH; c++) for (let m = 0; m < MAPS.length; m++) {
-    const mk = () => new Sim([c % NCH, Math.floor(c / NCH)], m, -1, 2), A = mk(), B = mk(), bo = [new Bot(0, 2, 5 + m), new Bot(1, 2, 8 + c)], buf = [], s = new Snap(), h = new Snap();
+    const mk = () => new Sim([c % NCH, Math.floor(c / NCH)], m, -1, 2, (c + m) & 1 ? 20 : 0), A = mk(), B = mk(), bo = [new Bot(0, 2, 5 + m), new Bot(1, 2, 8 + c)], buf = [], s = new Snap(), h = new Snap();
     for (let f = 0; f < 2400; f++) {
       const I = bo.map((b) => ({ ...b.input(A) })); buf.push(I); A.step(I);
       if (f % 12 === 11) { const t = real(); for (let k = 0; k < 10; k++) s.take(B, f); ms += real() - t; cnt += 10; for (let q = 0; q < 8; q++) B.step([{ ...I[1], s: 1 + (q % 4) }, { ...I[0], hit: q & 1 }]); s.put(); for (const J of buf) { const t2 = real(); B.step(J); ms2 += real() - t2; } buf.length = 0; ok(h.take(A, f).hash() === s.take(B, f).hash(), `trả lại nguyên trạng ${c} ${m} ${f}`); }
@@ -28,7 +28,7 @@ console.log('Mã luật', rulesQT(NCH)); ok(rulesQT(NCH) === rulesQT(NCH), 'mã 
 const N = +(process.argv[2] || 3), NETS = [['LAN', 4, 1, 0], ['Cùng nước', 25, 6, 0.01], ['4G', 55, 25, 0.03], ['Xa', 110, 20, 0.03], ['Rất xấu', 150, 70, 0.12]];
 for (const [name, lag, jit, loss] of NETS) {
   const tot = { rb: 0, deep: 0, stall: 0, desync: 0, plant: 0, fixed: 0, ko: 0, late: 0, frames: 0, ms: 0, cut: 0 }; for (let n = 0; n < N; n++) {
-    let seed = 77 + n * 13 + lag; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }; const Q = [[], []], end = n % 3 === 2, par = { ch: [n % NCH, Math.floor(n / 2 + 1) % NCH], first: n % MAPS.length, lock: n % 4 === 3 ? 1 : -1, need: end ? VH : 2 }; T = n * 1e7 + 5; const S = []; let cut = 0;
+    let seed = 77 + n * 13 + lag; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }; const Q = [[], []], end = n % 3 === 2, par = { wr: n & 1, ch: [n % NCH, Math.floor(n / 2 + 1) % NCH], first: n % MAPS.length, lock: n % 4 === 3 ? 1 : -1, need: end ? VH : 2 }; T = n * 1e7 + 5; const S = []; let cut = 0;
     for (let i = 0; i < 2; i++) S[i] = new RollbackQT({ params: par, me: i, delay: lag < 20 ? 2 : lag < 60 ? 3 : 4, bin: (b) => { if (rnd() >= loss && !cut) Q[1 - i].push([T + lag + rnd() * jit, 0, b]); }, json: (o) => Q[1 - i].push([T + lag + rnd() * jit + (rnd() < loss ? lag * 2 : 0) + cut, 1, JSON.stringify(o)]) });
     const bots = [new Bot(0, 1, 5 + n), new Bot(1, 1, 9 + n)], acc = [0, 0], start = [0, 90 + rnd() * 120], seen = [{}, {}], t0 = T, drift = [1, 1.004], done = () => (end ? S[0].f > 5000 && S[1].f > 5000 : S[0].g.over && S[1].g.over && S[0].g.pt > 60 && S[1].g.pt > 60); let guard = 0;
     const deliver = (i, all) => { const q = Q[i], due = q.filter((m) => all || m[0] <= T).sort((a, b) => a[0] - b[0]); Q[i] = all ? [] : q.filter((m) => m[0] > T); for (const m of due) if (m[1]) { const o = JSON.parse(m[2]); if (o.t === 'h') S[i].onHash(o); else if (o.t === 's') S[i].onState(o); } else S[i].recv(m[2]); };

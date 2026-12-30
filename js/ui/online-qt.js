@@ -14,11 +14,11 @@ export const qok = (c) => c === -2 || QCH.includes(c), qwin = (w) => (w === VOHA
 const any = (n) => Math.floor(Math.random() * n);
 // chủ phòng rút thăm phần ngẫu nhiên rồi gửi kết quả cho máy kia
 export const qpick = (a, b, map) => ({ c: [a, b].map((v) => (v >= 0 ? v : QCH[any(QCH.length)])), first: any(MAPS.length), lock: map });
-export const qnet = (m, o) => new RollbackQT({ ...o, params: { ch: m.c.map((v) => Math.max(0, QCH.indexOf(v))), first: m.first, lock: m.lock, need: m.wins } });
+export const qnet = (m, o) => new RollbackQT({ ...o, params: { ch: m.c.map((v) => Math.max(0, QCH.indexOf(v))), first: m.first, lock: m.lock, need: m.wins, wr: m.wr } });
 const at = (g) => Math.max(0, QCH.indexOf(g));
 export const qhow = (g) => CHARS[at(g)].how, qstyle = (g) => CHARS[at(g)].style;
 export const qimg = (v) => [IMG[v], plan(v)];   // ảnh nền và hình các bệ của map, như ở màn chọn sàn
-export const qstart = (app, m, o) => startQT(app, { ...o, ch: m.c.map(at), first: m.first, map: m.lock, need: m.wins });
+export const qstart = (app, m, o) => startQT(app, { ...o, ch: m.c.map(at), first: m.first, map: m.lock, need: m.wins, wr: m.wr });
 export const qbang = (app, M) => { const c = M.o.ch[M.o.you]; return [basics(app, c), cards(app, c)]; };
 // đầu bảng kết quả, cùng câu chữ với trận thường
 export function qsum(M) {

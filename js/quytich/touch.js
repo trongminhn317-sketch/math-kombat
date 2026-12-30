@@ -2,8 +2,8 @@
 // Trên máy tính thì chỉ đọc phím, không vẽ nút. Gọi destroy() khi rời trận.
 import { blank, CD } from './sim.js';
 import { keyName } from '../game/input.js';
-import { C2, PAL } from '../gfx/c2d.js';
-import { icon } from '../gfx/icon.js';
+import { PAL } from '../gfx/c2d.js';
+import { drawIcon } from './icons.js';
 import { CHARS } from './chars.js';
 const SPOT = { hit: [64, 62, 40], s1: [150, 46, 30], s2: [139, 122, 30], s3: [64, 150, 30], ult: [219, 94, 31] };   // tâm nút tính từ góc dưới phải, màn cao 375
 const NUM = { s1: 1, s2: 2, s3: 3, ult: 4 };
@@ -29,7 +29,7 @@ export class Touch {
   // live: trận đang nhận nút; on: có vẽ nút chạm hay không
   show(on) { on = on ? 1 : 0; if (on === this.on) return; this.on = on; this.root.classList.toggle('on', !!on); this.release(); if (on) this.layout(); }
   play(v) { this.live = v ? 1 : 0; this.release(); }
-  setChar(ch) { const g = CHARS[ch].g, P = PAL[g]; for (const [k, v] of [['--m', P.m], ['--l', P.l], ['--d', P.d]]) this.root.style.setProperty(k, v); ['s1', 's2', 's3'].forEach((n, k) => { const c = this.btn[n].querySelector('canvas'), z = 96; c.width = c.height = z; const G = new C2(c.getContext('2d')); G.cam(1, 0, 0); icon(G, g, k, z / 2, z / 2, z * 0.29, 0xffffff); }); }
+  setChar(ch) { const g = CHARS[ch].g, P = PAL[g]; for (const [k, v] of [['--m', P.m], ['--l', P.l], ['--d', P.d]]) this.root.style.setProperty(k, v); ['s1', 's2', 's3'].forEach((n, k) => { const c = this.btn[n].querySelector('canvas'), z = 128; c.width = c.height = z; drawIcon(c, ch, k, P, z); }); }
   layout() {
     const a = this.app, w = a.w, h = a.h, s = a.safe, set = a.set.pad, u = (this.u = Math.min(1.5, Math.min(h / 375, w / 640)) * (set.size || 1)), by = h - Math.max(0, s.b - 8), sw = (this.sw = set.swap ? 1 : 0); this.root.style.setProperty('--u', u + 'px'); this.root.style.setProperty('--op', set.op); this.pos = {};
     for (const k in SPOT) { const [x, y, r] = SPOT[k], e = this.btn[k], X = sw ? s.l + x * u : w - s.r - x * u, Y = by - y * u; this.pos[k] = [X, Y, r * u]; e.style.width = e.style.height = 2 * r * u + 'px'; e.style.left = X - r * u + 'px'; e.style.top = Y - r * u + 'px'; }
