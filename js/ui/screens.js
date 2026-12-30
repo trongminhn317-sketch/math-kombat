@@ -106,6 +106,13 @@ export function help(app) {
     h('p.note', null, 'Mẹo: vào ', h('b', null, 'Luyện tập'), ' để học từng chiêu, từng combo của mỗi người, có mẫu chạy bên cạnh. Vào ', h('b', null, 'Sổ định lý'), ' để xem lý do toán học của từng chiêu. Máy mức Vừa và Khó nhớ thói quen của bạn, nên lặp mãi một chiêu sẽ bị phạt.', T ? '' : ' Nếu đang bật bộ gõ tiếng Việt thì nên tắt đi trong lúc đấu, vì phím W, A, S, D có thể bị nó giữ lại.'), h('div.row', null, btn('Hiểu rồi', () => M.close(), 'main def'), app.match ? null : btn('Vừa học vừa bấm thử ›', () => { M.close(); app.go('learn', {}); }))); const M = app.modal(el, { dismiss: 1, cls: 'big' }); return M;
 }
 
+// lần đầu mở game trên máy này: mời xem hướng dẫn. Chọn xong (học hay bỏ qua) thì nhớ lại, lần sau không hiện nữa
+export function welcome(app) {
+  if (app.set.chao || app.modals.length || !app.scr || app.scr.name !== 'title') return null; const K = (k) => keycap(app, k), T = app.isTouch, it = (k, t, x) => h('li', null, h('div.hk', null, k), h('div', null, h('b', null, t), h('p', null, x)));
+  const el = h('div.paper.ask.chao', null, h('h3', null, 'Lần đầu chơi Math Kombat?'), h('p', null, 'Vào phần Luyện tập để học từng nút một: có mẫu chạy bên cạnh, bạn làm theo là được.'), h('ul.help', null, it([K('L'), K('R')], 'Đi và chặn', T ? 'Kéo cần để đi. Giữ hướng lùi là chặn.' : 'Giữ phím lùi là chặn.'), it([K('W'), K('E')], 'Đánh', 'W nhanh, E chậm mà đau.'), it(T ? ['① ② ③'] : [K('S1'), K('S2'), K('S3')], 'Ba chiêu', 'Mỗi chiêu là một định lý.')), h('p.note', null, 'Bỏ qua cũng được, lúc nào muốn học thì bấm Luyện tập ở trang đầu.'), h('div.row', null, btn('Bỏ qua', () => M.close(), '', { 'data-snd': 'back' }), btn('Học cách chơi ›', () => { M.close(); app.go('learn'); }, 'main def')));
+  const M = app.modal(el, { cls: 'dim', onClose: () => { app.set.chao = 1; app.save(); } }); return M;
+}
+
 // ---------- cài đặt ----------
 // nút cứu khi mất tiếng, kèm một dòng tình trạng để quay màn hình gửi lại là biết kẹt ở đâu
 function loi(app) { const o = h('small.tinh', null, app.snd.tinh()), tm = setInterval(() => { if (o.isConnected) o.textContent = app.snd.tinh(); else if (o.moc) clearInterval(tm); if (o.isConnected) o.moc = 1; }, 400); return h('div.loi', null, btn('Mất tiếng? Bật lại', () => { app.snd.cuu(); app.save(); }, 'small'), o); }
