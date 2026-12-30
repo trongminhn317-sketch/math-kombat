@@ -1,9 +1,16 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><title>Hai máy trong một trang</title>
-<!-- Trang cho người làm game: mở game hai lần cạnh nhau để thử phòng chơi với bạn bè. ?w=844&h=390 là cỡ mỗi khung, ?t=1 giả màn cảm ứng. ?p=1 tự tạo phòng ở khung một rồi cho khung hai vào. -->
+<!-- Trang cho người làm game: mở game hai lần cạnh nhau để thử phòng chơi với bạn bè. ?w=844&h=390 là cỡ mỗi khung, ?t=1 giả màn cảm ứng. ?p=1 cho hai khung vào chung một phòng. -->
 <style>body{margin:0;background:#888;display:flex;flex-wrap:wrap;gap:6px}iframe{border:0;background:#fff}</style>
 <body><script>
 const q = new URLSearchParams(location.search), w = +(q.get('w') || 844), h = +(q.get('h') || 390);
 for (const i of [0, 1]) { const f = document.createElement('iframe'); f.width = w; f.height = h; f.allow = 'microphone'; f.src = '../index.html'; f.title = i ? 'khách' : 'chủ phòng'; document.body.append(f); if (q.get('t')) f.onload = () => { const k = setInterval(() => { const a = f.contentWindow.app; if (a) { clearInterval(k); a.isTouch = true; a.layout(); } }, 100); }; }
-// tạo phòng thật, nối thật, chỉ bấm hộ mấy nút đầu
-if (q.get('p')) { const F = document.querySelectorAll('iframe'), A = (i) => F[i].contentWindow.app; const k = setInterval(async () => { if (!A(0) || !A(1) || !A(0).scr || !A(1).scr) return; clearInterval(k); for (const i of [0, 1]) A(i).modals.slice().forEach((m) => m.close()); await A(0).go('online'); setTimeout(() => [...F[0].contentDocument.querySelectorAll('button')].find((b) => b.textContent === 'Tạo phòng').click(), 600); const j = setInterval(() => { const n = A(0).net; if (n && n.room.state === 'waiting') { clearInterval(j); A(1).go('online', { code: n.room.code }); } }, 300); }, 300); }
+// ?p=1: hai khung nối nhau ngay trong trang (không cần mạng), có trễ ?d= và tỉ lệ mất gói ?x=. Đổi window.cut = 1 là rớt mạng.
+if (q.get('p')) {
+  const F = document.querySelectorAll('iframe'), A = (i) => F[i].contentWindow.app, lag = +(q.get('d') || 25), los = +(q.get('x') || 0); window.cut = 0;
+  const wire = (i, room) => { let at = 0; clearInterval(room.iv); room.sig.forEach((s) => s.close()); room.sig = []; room.rtt = lag * 2; room.wake = () => {}; room.dial = () => {}; const to = () => A(1 - i).net && A(1 - i).net.room;
+    room.json = (o) => { if (room.state !== 'open' || window.cut) return false; const d = JSON.stringify(o); at = Math.max(at + 0.05, performance.now() + lag); setTimeout(() => { const r = to(); if (r) r.on('msg', JSON.parse(d)); }, at - performance.now()); return true; };
+    room.bin = (b) => { if (window.cut || Math.random() < los) return true; const c = b.slice(0); setTimeout(() => { const r = to(); if (r) r.on('bin', c); }, lag * (1 + Math.random() * 0.3)); return true; }; };
+  const k = setInterval(async () => { if (!A(0) || !A(1) || !A(0).scr || !A(1).scr) return; clearInterval(k); for (const i of [0, 1]) { A(i).modals.slice().forEach((m) => m.close()); await A(i).go('online'); } const B = (i, t) => [...F[i].contentDocument.querySelectorAll('button')].find((b) => b.textContent === t);
+    setTimeout(() => { B(0, 'Tạo phòng').click(); wire(0, A(0).net.room); for (const c of 'ABCDE') B(1, c).click(); B(1, 'Vào phòng').click(); wire(1, A(1).net.room); setTimeout(() => { for (const i of [0, 1]) { const r = A(i).net.room; r.peerSid = 'x' + i; r.state = ''; r.set('open'); } for (const i of [0, 1]) A(i).net.room.on('link'); }, 400); }, 900); }, 300);
+}
 </script></body></html>
