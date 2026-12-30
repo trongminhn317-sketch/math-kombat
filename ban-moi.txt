@@ -1,4 +1,4 @@
-713a4a2d2062
+1c03aa46e37a
 index.html
 js/ai/bot.js
 js/ai/brain.js
@@ -58,9 +58,11 @@ js/net/qr.js
 js/net/rollback.js
 js/net/room.js
 js/net/signal.js
+js/net/voice.js
 js/ui/app.js
 js/ui/arcade.js
 js/ui/book.js
+js/ui/chat.js
 js/ui/demo.js
 js/ui/dom.js
 js/ui/fonts.js
