@@ -4,7 +4,7 @@ import { MAPS, plats } from './maps.js';
 export { P, N, H, HF, T, NP };
 export const KIND = ['P', 'L'];
 export const CD = [[190, 240, 270], [210, 230, 320]];
-export const JV = 27.6, JC = 32, JM = 0.16, WV = 21, WX = 8.5, KB = 0.6;   // WV, WX: đạp tường bật lên và ra; KB: hệ số lực văng   // JM: phần thanh ít nhất khi chỉ gạt nhẹ;   // lực bật, lực bật lần hai trên không, số khung để thanh nhảy đầy (dưới đất, trên không)
+export const JV = 27.6, JC = 32, JM = 0.16, WV = 21, WX = 8.5, KB = 0.6, AJ = [1, 0.8, 0.6, 0.4];   // WV, WX: đạp tường bật lên và ra; KB: hệ số lực văng   // JM: phần thanh ít nhất khi chỉ gạt nhẹ;   // lực bật và số khung để thanh nhảy đầy, dưới đất hay trên không đều như nhau
 export const SPD = [7.6, 7.1], WIN = 3, VH = 99, UR = 215;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const blank = () => ({ x: 0, y: 0, hit: 0, s: 0, ax: 0, ay: 0 });   // s: 1..3 chiêu, 4 chiêu cuối (gửi một khung lúc thả nút)
@@ -14,7 +14,7 @@ export class Sim {
   constructor(ch = [0, 1], first = 0, lock = -1, need = WIN) { this.need = need; this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.next(); }
   next() {
     this.round++; this.mi = this.lock >= 0 ? this.lock : (this.first + this.round - 1) % MAPS.length; this.map = MAPS[this.mi]; this.t = 0; this.ph = 0; this.pt = 0; this.fz = 0; this.o = []; this.ev = []; this.dips = this.map.P.map(() => ({ y: 0, v: 0 })); this.W = plats(this.map, 0, this.dips);
-    this.p = [0, 1].map((i) => { const f = i ? -1 : 1, x = this.map.spawn[i], b = new Body(KIND[this.ch[i]], x, f, this.top(x)); b.edge = this.map.edge || 0; const en = this.p[i] ? this.p[i].en : 0; return { b, i, ch: this.ch[i], hp: 100, en, cd: [0, 0, 0], inv: 0, ghost: 0, hold: 0, wk: 0, wj: 3, jc: 0, jx: 0, dr: 0, jl: 0, combo: 0, comboT: 0, touch: 0, hitDone: 0, ko: 0, dash: null, guard: 0, last: 0, pwr: 0, wasGr: 0, vy0: 0, free: 0, tn: 0, up: 0, down: 0 }; });
+    this.p = [0, 1].map((i) => { const f = i ? -1 : 1, x = this.map.spawn[i], b = new Body(KIND[this.ch[i]], x, f, this.top(x)); b.edge = this.map.edge || 0; const en = this.p[i] ? this.p[i].en : 0; return { b, i, ch: this.ch[i], hp: 100, en, cd: [0, 0, 0], inv: 0, ghost: 0, hold: 0, wk: 0, wj: 3, jc: 0, jx: 0, dr: 0, jl: 0, combo: 0, comboT: 0, touch: 0, hitDone: 0, ko: 0, dash: null, guard: 0, last: 0, pwr: 0, wasGr: 0, vy0: 0, free: 0, tn: 0, up: 0, down: 0, aj: 0, hu: 0 }; });
     this.emit('round', -1, 0, 0, this.round);
   }
   top(x) { let y = 1e9; for (const q of this.W) if (!q.slab && Math.abs(x - q.x) < q.w / 2) y = Math.min(y, q.y); return y; }
@@ -53,11 +53,12 @@ export class Sim {
     const dx = e.b.p[P].x - pe.x; if (!act || act.n === 'win') { const want = Math.abs(ax) > 0.25 && Math.abs(dx) > (q.free ? 210 : 300) ? (ax > 0 ? 1 : -1) : dx > 14 ? 1 : dx < -14 ? -1 : b.f; q.free = Math.abs(dx) > (q.free ? 210 : 300) ? 1 : 0; if (q.tn > 0) q.tn--; else if (want !== b.f) { b.f = want; q.tn = 9; } }
     // thủ
     if (dn && b.gr > 0) { if (!act) { q.guard = 1; b.guard = 1; b.drive = 0; } } q.down = dn ? 1 : 0;
+    // trên không cũng nạp và bật được, bốn lần liền, lần sau yếu hơn lần trước (AJ; aj: số lần đã bật, chạm đất thì về 0); vừa bật xong phải nhả cần rồi gạt lên mới nạp tiếp (hu)
     // giữ cần lên: thanh nhảy đầy dần, thả ra là bật, càng đầy càng cao; đầy hẳn thì tự bật; giữ tiếp thì chạm đất lại nạp từ đầu
-    let cr = q.guard ? 0.8 : 0; const gd = b.gr > 0;
-    const leap = () => { const u = Math.max(JM, Math.min(1, q.jc)), k = Math.sqrt(u), x = Math.abs(ax) > 0.15 ? ax : q.jx; q.dr = Math.abs(ax) > 0.15 ? 0 : q.jx * 0.6; q.jc = 0; this.jump(q, JV * k, x); };
-    if (up && !busy && !q.guard && q.jl <= 0 && gd) { if (!q.jc) q.jx = 0; if (Math.abs(ax) > 0.15) q.jx = ax; q.jc += 1 / JC; cr = 0.12 + 0.3 * q.jc; if (q.jc >= 0.999) leap(); }
-    else if (q.jc > 0) { if (!up && !dn && !busy && q.jl <= 0 && q.jc > 0.08 && q.up && gd) leap(); else q.jc = Math.max(0, q.jc - 0.17); }
+    let cr = q.guard ? 0.8 : 0; const gd = b.gr > 0; if (gd && q.jl <= 0) q.aj = 0; if (!up) q.hu = 0; const can = gd || !q.hu && q.aj < AJ.length;
+    const leap = () => { const u = Math.max(JM, Math.min(1, q.jc)), k = Math.sqrt(u), x = Math.abs(ax) > 0.15 ? ax : q.jx; q.dr = Math.abs(ax) > 0.15 ? 0 : q.jx * 0.6; q.jc = 0; q.hu = 1; const w = gd ? 1 : AJ[q.aj]; if (!gd) q.aj++; this.jump(q, JV * k * w, x, gd ? 0 : 1); };
+    if (up && !busy && !q.guard && q.jl <= 0 && can) { if (!q.jc) q.jx = 0; if (Math.abs(ax) > 0.15) q.jx = ax; q.jc += 1 / JC; cr = 0.12 + 0.3 * q.jc; if (q.jc >= 0.999) leap(); }
+    else if (q.jc > 0) { if (!up && !dn && !busy && q.jl <= 0 && q.jc > 0.08 && q.up && can) leap(); else q.jc = Math.max(0, q.jc - 0.17); }
     if (q.jl > 0) q.jl--; q.up = up ? 1 : 0; b.crouch += (cr - b.crouch) * (cr ? 0.5 : 0.3);
     // đánh: chạm là vung, giữ rồi thả là vung mạnh
     if (I.hit && !q.last && !act && !q.guard) { b.act = { n: 'tap', t: 0, W: 999, end: 0 }; q.hold = 1; q.hitDone = 0; this.emit('wind', q.i, pe.x, pe.y); }
@@ -98,12 +99,12 @@ export class Sim {
   }
   // thân đặc: chạm là dừng, muốn sang bên kia thì nhảy qua đầu; chỉ chiêu dịch chuyển (ghost) mới xuyên. Cả người cùng dời một khối nên không rung
   solid() {
-    const [p, q] = this.p, A = p.b, B = q.b, a = A.p, b = B.p; if (this.ph === 2 || p.ko || q.ko || p.ghost || q.ghost || p.dash && p.dash.k === 3 || q.dash && q.dash.k === 3) return;
+    const [p, q] = this.p, A = p.b, B = q.b, a = A.p, b = B.p; if (this.ph === 2 || p.ko || q.ko || p.ghost || q.ghost || p.dash && p.dash.k === 3 || q.dash && q.dash.k === 3) { this.sd = q.b.p[P].x > p.b.p[P].x ? 1 : -1; return; }
     // quãng dời tương đối trong khung này; đi nhanh thì dò từng chặng ngắn để không lọt qua nhau
     const mx = b[P].x - b[P].ox - a[P].x + a[P].ox, my = b[P].y - b[P].oy - a[P].y + a[P].oy, l = len(mx, my), n = l > 20 ? Math.ceil(l / 20) : 1; let g = null, bx = 0, by = 0;
-    for (let k = 1; k <= n; k++) { const z = k / n - 1; g = bodyGap(a, b, mx * z, my * z); if (g[0] < GAP) { bx = mx * z; by = my * z; break; } g = null; } if (!g) return;
-    const d = g[0]; let nx = d > 0.01 ? g[1] / d : g[1], ny = d > 0.01 ? g[2] / d : 0; const e = Math.min(GAP - d, 9); const top = Math.abs(ny) > 0.6;   // top: một người ở trên đầu người kia
-    if (!top) { ny *= 0.3; const m = len(nx, ny) || 1; nx /= m; ny /= m; }
+    for (let k = 1; k <= n; k++) { const z = k / n - 1; g = bodyGap(a, b, mx * z, my * z); if (g[0] < GAP) { bx = mx * z; by = my * z; break; } g = null; } if (!g) { this.sd = b[P].x > a[P].x ? 1 : -1; return; }   // sd: bên nào đứng bên nào lúc còn rời nhau, chạm rồi thì chỉ đẩy về đúng bên ấy
+    const d = g[0]; let nx = d > 0.01 ? g[1] / d : g[1], ny = d > 0.01 ? g[2] / d : 0; const top = Math.abs(ny) > 0.6 && Math.abs(b[P].y - a[P].y) > 110; const e = Math.min(GAP - d, top ? 9 : 24);   // top: một người ở trên đầu người kia
+    if (!top) { ny *= 0.3; if (nx * this.sd < 0.2) nx = this.sd * Math.max(0.5, Math.abs(nx)); const m = len(nx, ny) || 1; nx /= m; ny /= m; }
     const X = bx + nx * e, Y = by + ny * e, gA = A.gr > 0, gB = B.gr > 0;
     // chia phần dời: đang đứng thì không bị ép xuống sàn, không bị đẩy khỏi mép bệ hay vào tường
     const stuck = (z, dx) => { const h = z.p[P]; if (z.edge && Math.abs(h.x + dx) > z.edge - 34 && h.x * dx > 0) return 1; const w = z.gr > 0 && this.W[z.on]; return w && Math.abs(h.x + dx - w.x) > w.w / 2 - 24 && (h.x - w.x) * dx > 0 && this.gy(h.x + dx + (dx > 0 ? 30 : -30), z.gy - 40) > z.gy + 60 ? 1 : 0; };

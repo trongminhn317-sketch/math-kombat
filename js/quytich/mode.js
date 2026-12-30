@@ -18,7 +18,7 @@ export const startQT = (app, o) => app.startMatch({ mode: 'qt', ...o, make: (a, 
 
 export class QMatch {
   constructor(app, o) {
-    this.app = app; this.o = { ch: [0, 1], map: -1, need: 3, lv: 0, you: 0, seed: (Math.random() * 9973) | 0, names: null, ...o }; this.o.c = this.o.ch.map((c) => CHARS[c].g); this.net = o.net || null; this.over = this.paused = this.run = 0; this.raf = 0; this.loop = this.loop.bind(this);
+    this.app = app; this.qt = 1; this.o = { ch: [0, 1], map: -1, need: 3, lv: 0, you: 0, seed: (Math.random() * 9973) | 0, names: null, ...o }; this.o.c = this.o.ch.map((c) => CHARS[c].g); this.net = o.net || null; this.over = this.paused = this.run = 0; this.raf = 0; this.loop = this.loop.bind(this);
     if (!app.qsc) app.qsc = new Scene(app.gl, { q: app.isTouch ? 1 : 2, shake: app.set.shake, flash: app.set.flash, phone: app.isTouch ? 1 : 0 }); this.v = app.qsc; app.take(this.v); this.v.me = this.o.you; this.v.aim = null; this.pad = new Touch(app, (a) => { this.v.aim = a && { ...a, i: Math.max(0, this.o.you) }; });
     // lớp phủ để map cũ tan dần vào map mới
     this.x = document.createElement('canvas'); this.x.className = 'qx'; this.x.hidden = true; app.cv.after(this.x);
@@ -31,7 +31,6 @@ export class QMatch {
     this.v.hudk.names = o.names; this.v.hudk.hide = 0; this.v.hudk.reset(); this.v.load(o.ch); this.round();
   }
   round() { const S = this.S; this.rd = S.round; this.v.setMap(S.mi, (S.round - 1) % 3); this.v.reset(S); }
-  get qt() { return 1; }
   start() { const a = this.app; this.build(); if (this.net) this.bg(); this.pad.setChar(Math.max(0, this.o.ch[Math.max(0, this.o.you)])); if (mem.done) this.pad.used = { up: 1, aim: 1 }; this.run = 1; a.input.on = 1; a.input.clear(); this.pad.play(1); this.mus(); this.v.update(this.S, 0, 1, false); this.v.draw(this.S, 1, 1); this.last = 0; this.raf = requestAnimationFrame(this.loop); }
   mus() { this.app.snd.music(MUS[this.S.mi]); }   // một bài nhạc cho cả trận, đổi map giữa chừng thì nhạc vẫn chạy liền
   stop() { this.run = 0; if (this.offBg) this.offBg(); if (this.net) this.net.close(); cancelAnimationFrame(this.raf); clearTimeout(this.xt); this.pad.destroy(); this.x.remove(); this.x.width = this.x.height = 0; this.app.input.on = 0; this.app.snd.duck(1); this.v.fx.clear(); if (this.o.onStop) this.o.onStop(this); }

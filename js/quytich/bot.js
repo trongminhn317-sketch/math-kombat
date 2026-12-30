@@ -10,7 +10,7 @@ export class Bot {
     if (gr) { this.rec = 0; this.tg = -1; } else {
       const fut = (n) => S.gy(b.x + vx * n, b.y - 40) < 900; if (this.rec || !fut(6) || !fut(26)) { this.rec = 1;
         let B = null, bd = 1e9; for (const w of S.W) { const x = Math.max(w.x + w.vx * 20 - w.w / 2 + 70, Math.min(w.x + w.vx * 20 + w.w / 2 - 70, b.x)), up = b.y - w.y + 70, d = Math.abs(x - b.x - (this.tg < 0 ? vx * (b.vy < -4 ? 40 : 20) : 0)) + (up > 0 ? up * 1.8 : 0) + (up > (w.h > 70 ? 330 : 10) ? 1500 : 0) - (this.tg === w.i ? 420 : 0); if (d < bd) { bd = d; B = [x, w.y]; this.tn = w.i; } }
-        this.tg = this.tn; const X = B[0] - b.x; I.x = X > 12 ? 127 : X < -12 ? -127 : vx > 2 ? -90 : vx < -2 ? 90 : 0; I.y = -100; I.hit = 0; this.hold = 0;
+        this.tg = this.tn; const X = B[0] - b.x; I.x = X > 12 ? 127 : X < -12 ? -127 : vx > 2 ? -90 : vx < -2 ? 90 : 0; I.y = -100; I.hit = 0; this.hold = 0; const hi = b.y < B[1] - 260 && Math.abs(X) < 200; if (q.hu || hi) I.y = hi ? 0 : -50; else if (q.aj < 3 && (b.vy > 3 && b.y > B[1] - 200 || q.jc > 0)) { I.y = -127; I.x = Math.round(I.x * 0.85); return I; }
         if (b.vy > 3 && Math.abs(X) > 40 && b.y > B[1] - 110) { const k = q.cd[0] === 0 ? 1 : q.cd[2] === 0 && q.ch === 0 ? 3 : 0; if (k) { I.s = k; const Y = B[1] - 230 - b.y, l = Math.sqrt(X * X + Y * Y) + 1; I.ax = Math.round(X / l * 127); I.ay = Math.round(Y / l * 127); } } return I;
       }
     }
@@ -21,6 +21,6 @@ export class Bot {
     if (this.hold > 0) { this.hold--; I.hit = this.hold > 0 ? 1 : 0; } else I.hit = 0;
     let mx = this.mx; if (gr && mx && !safe(b.x + Math.sign(mx) * 90 + vx * 8)) { let ok = 0; for (let k = 2; k < 6; k++) if (safe(b.x + Math.sign(mx) * 90 * k)) { ok = 1; break; } if (ok && this.up <= 0 && this.r() < 0.12) this.up = 40; if (ok && this.up > 0) this.lvl = 0.6; if (ok && (this.up <= 0 || q.jc < 0.8)) mx = safe(look) ? 0 : -Math.sign(vx); else if (!ok || this.up <= 0) mx = safe(look) ? 0 : -Math.sign(vx) * 1; }
     if (q.jc > 0 && this.dn <= 0) this.up = q.jc >= this.lvl && gr ? 0 : Math.max(this.up, 2);
-    I.x = Math.round(mx * 110); I.y = this.up > 0 ? -127 : this.dn > 0 ? 100 : 0; if (!gr) I.y = dy > 130 ? 70 : dy < -60 || q.b.wt > 0 ? -100 : 0; else if (this.off) { I.x = this.off * 110; I.y = 0; } if (this.up > 0) this.up--; if (this.dn > 0) { this.dn--; if (this.dn > 4) I.x = 0; } return I;
+    I.x = Math.round(mx * 110); I.y = this.up > 0 ? -127 : this.dn > 0 ? 100 : 0; if (!gr) I.y = dy > 130 ? 70 : dy < -230 && lv > 0 && q.aj < 1 && !q.hu && b.vy > 0 && safe(look) || q.jc > 0 ? -127 : dy < -60 || q.b.wt > 0 ? -58 : 0; else if (this.off) { I.x = this.off * 110; I.y = 0; } if (this.up > 0) this.up--; if (this.dn > 0) { this.dn--; if (this.dn > 4) I.x = 0; } return I;
   }
 }
