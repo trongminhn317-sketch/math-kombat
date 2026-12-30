@@ -6,3 +6,5 @@ const merge = (a, b) => { const o = Array.isArray(a) ? a.slice() : { ...a }; for
 export function load() { let s = {}; try { s = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { /* trình duyệt chặn lưu */ } return merge(JSON.parse(JSON.stringify(DEF)), s); }
 export function save(s) { try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) { /* bỏ qua */ } }
 export const resetKeys = (s) => { s.keys = JSON.parse(JSON.stringify(DEF_KEYS)); };
+// đưa riêng phần cài đặt về mặc định, giữ nguyên tên, hạng, thành tích và bài đã học
+export const resetSet = (s) => { for (const k of ['sfx', 'mus', 'bang', 'q', 'shake', 'flash', 'vib', 'keys', 'pad']) s[k] = JSON.parse(JSON.stringify(DEF[k])); };
