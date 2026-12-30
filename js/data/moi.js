@@ -5,7 +5,7 @@ export const MOI = {
   dong: [
     ['Nhảy trên không', (T) => (T ? 'Đang bay kéo cần lên lần nữa là bật tiếp, tối đa bốn lần.' : 'Đang bay bấm nhảy lần nữa là bật tiếp, tối đa bốn lần.')],
     ['Rơi nước không thua', 'Mất 20% máu rồi được bật lên. Muốn rơi là thua thì tắt ở màn chọn sàn.'],
-    ['6 sàn rộng hơn', 'Bệ to hơn, đi lại nhanh hơn, ít bị kẹt hơn.'],
+    ['Đi lại thoáng hơn', 'Ba sàn chật được nới rộng, đi và lái trên không nhanh hơn, ít bị kẹt hơn.'],
     ['Vô hạn', 'Đánh bao nhiêu hiệp cũng được, dừng lúc nào thì xem điểm lúc đó.'],
   ],
 };
