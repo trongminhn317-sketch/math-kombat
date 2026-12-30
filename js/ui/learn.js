@@ -20,16 +20,17 @@ const side = (g) => (g && g.p[1].x < g.p[0].x ? 1 : 0);   // 1: đối thủ đa
 const DIR = { F: ['R', 'L'], B: ['L', 'R'], U: ['U', 'U'], D: ['D', 'D'] };
 // Trên điện thoại, phím vẽ giống hệt nút tròn trên màn hình để nhìn là biết bấm nút nào. Trên máy tính là phím thật.
 function cap(app, c, x) {
-  if (!app.isTouch) return keycap(app, /^S\dW$/.test(x) ? x.slice(0, 2) : x);
+  if (!app.isTouch) return keycap(app, /^S\dW$/.test(x) ? x.slice(0, 2) : x, 'solo', c);
   if (/^[LRUD]$/.test(x)) return h('span.pb.js', { cls: 'j' + x }, h('b')); if (/^S\d/.test(x)) return h('span.pb.sk', { cls: x[2] === 'E' ? 'up' : '' }, moveIcon(c, x[1] - 1, 34), h('em', null, x[1]));
   return h('span.pb', { cls: { W: 'k', E: 'k', DASH: 'da', ULT: 'ul', BURST: 'ul' }[x] || '' }, { DASH: 'LƯỚT', ULT: 'CHIÊU CUỐI', BURST: 'BUNG RA' }[x] || x);
 }
 function keyEl(app, c, k, sw) { const q = k.split('+'); return h('span.lk', null, q.flatMap((x, i) => [i ? h('i', null, '+') : null, cap(app, c, DIR[x] ? DIR[x][sw] : x)])); }
 const raw = (k, sw) => k.split('+').map((x) => (DIR[x] ? DIR[x][sw] : x));
 // một câu ngắn nói cách bấm của phím này trên máy đang dùng
-function how(app, L) {
+function how(app, L, c) {
   const K = L.keys || (L.steps ? L.steps.flatMap((q) => q.keys) : []), has = (r) => K.some((k) => r.test(k)), m = app.set.keys.solo; if (L.combo || L.grp === 0) return null; if (L.how) return L.how;
   if (app.isTouch) return has(/S\dE/) ? 'Bản E: quẹt nhanh từ nút lên trên.' : has(/S\dW/) ? 'Bản W: chạm nhẹ vào nút, đừng quẹt.' : has(/ULT/) ? 'Nút chiêu cuối hiện ra khi đầy năng lượng.' : null;
+  const e = K.find((k) => /S\dE/.test(k)); if (e && app.input.giu(e.match(/S\d/)[0], c)) return 'Bản E: giữ phím chiêu lâu hơn một chút. Chạm rồi nhả ngay là bản W.';
   return has(/S\dE/) ? `Bản E: giữ ${keyName(m.MOD)} rồi bấm phím chiêu.` : null;
 }
 const say = (v) => (v && v.touch !== undefined ? v : null);
@@ -70,7 +71,7 @@ function room(app, m, c, i0) {
   // ----- thẻ bài, mẫu chạy bên cạnh -----
   function card() {
     mode = 'card'; root2.classList.add('lcon'); L = LS[i]; if (L.spar) { last(); return; } app.touch.show(0); app.touch.hint(null); m.sc.hud.hide = 1; m.pad = { l: app.w / app.h > 1.5 ? 0.46 : 0.5, r: 0 }; strip.hidden = true; m.ctl = [0, 1].map((p) => ({ t: 'script', f: (_, g) => play(L.demo, g, p, t) })); app.input.on = 0; put(1); m.paused = 0; speed();
-    keys = L.steps ? L.steps.flatMap((q) => q.keys) : L.keys; const K = h('div.lck', null, keys.map((k) => keyEl(app, c, k, 0))), n = LS.filter((q) => q.grp === L.grp).length, at = LS.filter((q) => q.grp === L.grp).indexOf(L) + 1, sl = h('button.tog', { type: 'button', 'data-snd': 'tick', cls: slow ? 'on' : '', on: { click: () => { slow = slow ? 0 : 1; sl.classList.toggle('on', !!slow); speed(); } } }, h('i'), h('span', null, 'Chậm')), hw = how(app, L);
+    keys = L.steps ? L.steps.flatMap((q) => q.keys) : L.keys; const K = h('div.lck', null, keys.map((k) => keyEl(app, c, k, 0))), n = LS.filter((q) => q.grp === L.grp).length, at = LS.filter((q) => q.grp === L.grp).indexOf(L) + 1, sl = h('button.tog', { type: 'button', 'data-snd': 'tick', cls: slow ? 'on' : '', on: { click: () => { slow = slow ? 0 : 1; sl.classList.toggle('on', !!slow); speed(); } } }, h('i'), h('span', null, 'Chậm')), hw = how(app, L, c);
     const el = h('article.lcard', { style: vars(c) }, h('header', null, badge(c, L, 44), h('div', null, h('small', null, `${GROUPS[L.grp]} ${at}/${n} · ${L.s[0].toLowerCase() + L.s.slice(1)}`), h('h3', null, L.t)), h('button.lx', { type: 'button', 'aria-label': 'Về danh sách bài', 'data-snd': 'back', on: { click: () => leave() } }, '×')),
       h('div.lcb', null, L.fk ? h('div.mvf', null, fm(L.fk)) : null, h('p', null, h('b', null, 'Tác dụng. '), text(app, L.what)), h('p', null, h('b', null, L.combo ? 'Kết quả. ' : 'Dùng khi nào. '), L.use), keys.length ? h('div.lcw', null, h('b', null, 'Cách bấm'), K, hw ? h('small', null, hw) : null) : null),
       h('footer', null, sl, h('div.sp'), L.grp === 0 ? btn('Bỏ qua phần này', () => { app.set.learn['b.skip'] = 1; app.save(); jump(nextOf(app, c)); }, 'small') : btn('Để sau', () => jump(i + 1), 'small'), btn('Tập ngay ›', () => { M.go = 1; M.close(); practice(); }, 'main def')));
@@ -105,7 +106,7 @@ function room(app, m, c, i0) {
   const hint = (s, bad) => { msg.replaceChildren(...[].concat(s)); strip.classList.toggle('bad', !!bad); hintT = bad ? 200 : 0; };
   // vì sao hỏng, nói bằng phím của máy đang dùng
   function reason(w) {
-    const K = (n) => keyEl(app, c, L.keys[n], sw), q = W.cur; if (w.k === 'text') return text(app, q.miss || L.miss); if (w.k === 'ver') return app.isTouch ? (/E$/.test(L.id) ? 'Đó là bản W. Quẹt thật nhanh từ nút lên trên, đừng giữ tay.' : 'Đó là bản E. Bản W chỉ cần chạm nhẹ, đừng quẹt.') : /E$/.test(L.id) ? 'Đó là bản W. Giữ thêm phím bản E rồi bấm.' : 'Đó là bản E. Thả phím bản E ra rồi bấm.';
+    const K = (n) => keyEl(app, c, L.keys[n], sw), q = W.cur; if (w.k === 'text') return text(app, q.miss || L.miss); if (w.k === 'ver') return app.isTouch ? (/E$/.test(L.id) ? 'Đó là bản W. Quẹt thật nhanh từ nút lên trên, đừng giữ tay.' : 'Đó là bản E. Bản W chỉ cần chạm nhẹ, đừng quẹt.') : app.input.giu('S' + (L.k + 1), c) ? (/E$/.test(L.id) ? 'Đó là bản W. Giữ phím lâu hơn một chút.' : 'Đó là bản E. Chạm rồi nhả ngay nhé.') : /E$/.test(L.id) ? 'Đó là bản W. Giữ thêm phím bản E rồi bấm.' : 'Đó là bản E. Thả phím bản E ra rồi bấm.';
     if (w.k === 'early') return ['Bấm ', K(w.at), ' sớm quá. Đợi cú trước chạm người rồi hãy bấm.']; if (w.k === 'late') return ['Chậm mất một nhịp ở ', K(w.at), '. Cú trước vừa chạm là bấm ngay.']; if (w.k === 'wrong') return ['Tới lượt ', K(w.at), ' mà ra đòn khác. Làm lại từ đầu nhé.']; if (w.k === 'grab') return 'Thành đòn Vật rồi. Thả hướng tới ra trước khi bấm E.'; if (w.k === 'far') return 'Đòn đầu chưa chạm. Vào đúng tầm rồi bắt đầu lại.'; return 'Đủ nút rồi mà hụt một cú. Bấm liền tay hơn chút nữa.';
   }
   const praise = (s) => { okB.textContent = s; okB.classList.remove('on'); void okB.offsetWidth; okB.classList.add('on'); };

@@ -5,8 +5,9 @@ import { vuot } from './vuot.js';
 import { DUCK, Stand, Cast, bars, seg, toggle, slider, face, fm, moveIcon, moveCard, thCard, vars, keycap, FMK, NCH, list as roster, mam, ALL, SEC, hid, HV, nameOf, look, PICK, anyC, anyS, chu, Chu } from './parts.js';
 import { INFO, STAGE_INFO } from '../data/info.js';
 import { PAL } from '../gfx/c2d.js';
-import { ACT, DEF_KEYS, keyName } from '../game/input.js';
-import { resetKeys, resetSet } from './store.js';
+import { keyName } from '../game/input.js';
+import { keys, phimBang } from './phim.js';
+import { resetSet } from './store.js';
 import { SRC } from '../game/match.js';
 import { CH, UNI } from '../core/data.js';
 import { book } from './book.js';
@@ -15,7 +16,7 @@ import { arcade, arcadeEnd } from './arcade.js';
 import { online } from './online.js';
 import { learn, home } from './learn.js';
 import { rank, record, rankLabel, banned } from './rank.js';
-export { book, arcade, online, learn, rank };
+export { book, arcade, online, learn, rank, keys };
 
 const top = (app, title, ...ex) => h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, title), h('div.sp'), ...ex);
 
@@ -73,7 +74,7 @@ export function startTrain(app, c, stage = anyS()) { return app.startMatch({ mod
 export function pause(app, m, resume) {
   const T = m.o.mode === 'train', c0 = m.o.c[0], lay = m.ctl[0].keys || 'solo'; let M; const cl = (f) => () => { M.closing = 1; M.close(); f(); }; const list = h('div.pl', null, basics(app, c0, lay), [-1, 0, 1, 2, 3].map((k) => moveCard(app, c0, k, { short: 1, lay })));
   const who = m.o.mode === 'two' ? seg([[0, INFO[m.o.c[0]].name], [1, INFO[m.o.c[1]].name]], 0, (i) => { list.replaceChildren(basics(app, m.o.c[i], i ? 'p2' : 'p1'), ...[-1, 0, 1, 2, 3].map((k) => moveCard(app, m.o.c[i], k, { short: 1, lay: i ? 'p2' : 'p1' }))); }) : null;
-  M = app.modal(h('div.paper.pause', null, h('div.pcol', null, h('h3', null, 'Tạm dừng'), btn('Đấu tiếp', () => M.close(), 'main def', { 'data-snd': 'page' }), btn(T ? 'Đặt lại vị trí' : 'Đấu lại từ đầu', cl(() => { m.again({ seed: 0 }); resume(); }), ''), btn('Cách chơi', () => help(app), ''), btn('Cài đặt', () => { const s = settings(app); app.modal(h('div.paper.sheet', null, h('div.row.seth', null, h('h3', null, 'Cài đặt'), s.rs), s.body), { dismiss: 1, cls: 'big' }); }, ''), btn(m.o.mode === 'arcade' ? 'Bỏ cuộc' : 'Đổi nhân vật', cl(() => app.leaveMatch(m.o.mode === 'arcade' ? 'arcade' : 'pick', { mode: m.o.mode }, { root: 1 }).then(() => fixStack(app))), ''), btn('Về trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' })), h('div.pmv', null, who, list)), { pause: 1, cls: 'dim', onClose: () => { if (!M.closing) resume(); } });
+  M = app.modal(h('div.paper.pause', null, h('div.pcol', null, h('h3', null, 'Tạm dừng'), btn('Đấu tiếp', () => M.close(), 'main def', { 'data-snd': 'page' }), btn(T ? 'Đặt lại vị trí' : 'Đấu lại từ đầu', cl(() => { m.again({ seed: 0 }); resume(); }), ''), btn('Cách chơi', () => help(app), ''), app.isTouch ? null : btn('Phím bấm', () => phimBang(app), ''), btn('Cài đặt', () => { const s = settings(app); app.modal(h('div.paper.sheet', null, h('div.row.seth', null, h('h3', null, 'Cài đặt'), s.rs), s.body), { dismiss: 1, cls: 'big' }); }, ''), btn(m.o.mode === 'arcade' ? 'Bỏ cuộc' : 'Đổi nhân vật', cl(() => app.leaveMatch(m.o.mode === 'arcade' ? 'arcade' : 'pick', { mode: m.o.mode }, { root: 1 }).then(() => fixStack(app))), ''), btn('Về trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' })), h('div.pmv', null, who, list)), { pause: 1, cls: 'dim', onClose: () => { if (!M.closing) resume(); } });
 }
 // sau khi thoát trận, nút quay lại vẫn dẫn về trang đầu
 const fixStack = (app) => { if (app.stack[0] && app.stack[0].name !== 'title') app.stack.unshift({ name: 'title', params: {} }); };
@@ -102,7 +103,7 @@ export function help(app) {
   const el = h('div.paper.sheet', null, h('h3', null, 'Cách chơi'), h('ul.help', null,
     it([K('L'), K('R')], 'Đi và chặn', 'Giữ hướng lùi ra xa đối thủ là chặn. Đỡ được hầu hết đòn, chỉ mất chút máu với chiêu.'), it([K('W')], 'Đòn nhẹ', 'Nhanh, trúng thì bấm tiếp được. Mở đầu combo: W, W, E rồi một chiêu.'), it([K('E')], 'Đòn mạnh', 'Chậm mà đau và xa hơn. Bị chặn thì hở.'), it([K('D'), ' + ', K('E')], 'Hất lên', 'Đánh rơi người đang nhảy, hất họ lên để nối đòn.'), it([K('U')], 'Nhảy', 'Tránh vật và chiêu sát đất. Trên không bấm W hoặc E để đánh xuống.'),
     it(T ? [K('DASH')] : [K('R'), K('R'), ' hoặc ', K('DASH')], 'Lướt', 'Mỗi người lướt một kiểu: Euler lướt được trên không, Cauchy đỡ được một đòn, Dirichlet đi xuyên qua người.'), it(T ? ['đẩy cần tới + ', K('E')] : [K('R'), ' + ', K('E')], 'Vật', 'Đứng sát, hướng về đối thủ rồi bấm E. Không chặn được. Bị vật thì bấm E ngay để thoát.'),
-    it(T ? ['① ② ③'] : [K('S1'), K('S2'), K('S3')], 'Ba chiêu, mỗi chiêu hai bản', T ? 'Chạm là bản W, quẹt nhanh lên trên là bản E. Ví dụ Pythagoras đi hai cạnh hay đi cạnh huyền.' : ['Bấm thường là bản W. Giữ ', K('MOD'), ' hoặc dùng ', K('S1E'), K('S2E'), K('S3E'), ' là bản E. Ví dụ Pythagoras đi hai cạnh hay đi cạnh huyền.']), it([K('ULT')], 'Chiêu cuối', 'Đủ 100 năng lượng thì dùng được. Đánh trúng, bị đánh hay chặn đều cộng năng lượng.' + (T ? '' : ' Bấm W và E cùng lúc cũng được.')), it([K('BURST')], 'Bung ra', 'Đang bị đánh mà có từ 50 năng lượng thì bấm nút chiêu cuối để hất đối thủ ra. Mỗi hiệp một lần.')),
+    it(T ? ['① ② ③'] : [K('S1'), K('S2'), K('S3')], 'Ba chiêu, mỗi chiêu hai bản', T ? 'Chạm là bản W, quẹt nhanh lên trên là bản E. Ví dụ Pythagoras đi hai cạnh hay đi cạnh huyền.' : app.set.giu ? ['Chạm rồi nhả là bản W, giữ phím lâu hơn một chút là bản E: ', K('S1E'), '. Đổi được trong Cài đặt. Ví dụ Pythagoras đi hai cạnh hay đi cạnh huyền.'] : ['Bấm thường là bản W. Giữ ', K('MOD'), ' hoặc dùng ', K('S1E'), K('S2E'), K('S3E'), ' là bản E. Ví dụ Pythagoras đi hai cạnh hay đi cạnh huyền.']), it([K('ULT')], 'Chiêu cuối', 'Đủ 100 năng lượng thì dùng được. Đánh trúng, bị đánh hay chặn đều cộng năng lượng.' + (T ? '' : ' Bấm W và E cùng lúc cũng được.')), it([K('BURST')], 'Bung ra', 'Đang bị đánh mà có từ 50 năng lượng thì bấm nút chiêu cuối để hất đối thủ ra. Mỗi hiệp một lần.')),
     h('p.note', null, 'Mẹo: vào ', h('b', null, 'Luyện tập'), ' để học từng chiêu, từng combo của mỗi người, có mẫu chạy bên cạnh. Vào ', h('b', null, 'Sổ định lý'), ' để xem lý do toán học của từng chiêu. Máy mức Vừa và Khó nhớ thói quen của bạn, nên lặp mãi một chiêu sẽ bị phạt.', T ? '' : ' Nếu đang bật bộ gõ tiếng Việt thì nên tắt đi trong lúc đấu, vì phím W, A, S, D có thể bị nó giữ lại.'), h('div.row', null, btn('Hiểu rồi', () => M.close(), 'main def'), app.match ? null : btn('Vừa học vừa bấm thử ›', () => { M.close(); app.go('learn', {}); }))); const M = app.modal(el, { dismiss: 1, cls: 'big' }); return M;
 }
 
@@ -117,14 +118,13 @@ export function welcome(app) {
 // nút cứu khi mất tiếng, kèm một dòng tình trạng để quay màn hình gửi lại là biết kẹt ở đâu
 function loi(app) { const o = h('small.tinh', null, app.snd.tinh()), tm = setInterval(() => { if (o.isConnected) o.textContent = app.snd.tinh(); else if (o.moc) clearInterval(tm); if (o.isConnected) o.moc = 1; }, 400); return h('div.loi', null, btn('Mất tiếng? Bật lại', () => { app.snd.cuu(); app.save(); }, 'small'), o); }
 export function settings(app) {
-  const s = app.set, sv = () => app.save(); const g = (t, ...k) => h('div.fs', null, h('h4', null, t), ...k); const keyT = (lay, title) => h('div.kt', null, h('b', null, title), ACT.map(([a, n]) => { const b = h('button.kb', { type: 'button', 'data-snd': 'tick', on: { click: () => { b.textContent = 'Bấm phím…'; b.classList.add('wait'); app.input.listen = (c) => { b.classList.remove('wait'); if (c !== 'Escape') { for (const k in s.keys[lay]) if (s.keys[lay][k] === c && k !== a) s.keys[lay][k] = ''; s.keys[lay][a] = c; sv(); } paint(); }; } } }); b.dataset.k = lay + '.' + a; return h('label', null, h('span', null, n), b); }));
-  const kts = [keyT('solo', 'Một người hoặc online'), keyT('p1', 'Người 1, chung bàn phím'), keyT('p2', 'Người 2, chung bàn phím')]; const paint = () => body.querySelectorAll('.kb').forEach((b) => { const [l, a] = b.dataset.k.split('.'); b.textContent = keyName(s.keys[l][a]); });
+  const s = app.set, sv = () => app.save(); const g = (t, ...k) => h('div.fs', null, h('h4', null, t), ...k);
   const body = h('div.setb'), ve = () => { body.replaceChildren(...[g('Âm thanh', slider('Tiếng động', s.sfx, (v) => { s.sfx = v; app.snd.apply(); app.snd.ui('tick'); }, sv), slider('Nhạc nền', s.mus, (v) => { s.mus = v; app.snd.apply(); }, sv), loi(app), IOS ? toggle('Hiện bảng Tạm dừng khi vào lại', s.bang, (v) => { s.bang = v ? 1 : 0; sv(); }) : null),
     g('Hình ảnh', h('div.lab', null, h('span', null, 'Chất lượng'), seg([['auto', 'Tự động'], [0, 'Nhẹ'], [1, 'Vừa'], [2, 'Đẹp']], s.q, (v) => { s.q = v; sv(); app.sizeScene(); })), toggle('Rung màn hình khi trúng đòn', s.shake, (v) => { s.shake = v; sv(); app.sizeScene(); }), toggle('Nháy sáng', s.flash, (v) => { s.flash = v; sv(); app.sizeScene(); })),
     app.isTouch ? g('Nút chạm', slider('Cỡ nút', (s.pad.size - 0.7) / 0.7, (v) => { s.pad.size = 0.7 + v * 0.7; if (app.touch.on) app.touch.layout(); }, sv), slider('Độ rõ', s.pad.op, (v) => { s.pad.op = Math.max(0.2, v); if (app.touch.on) app.touch.layout(); }, sv), toggle('Đổi bên cho người thuận tay trái', s.pad.swap, (v) => { s.pad.swap = v; sv(); }), toggle('Rung máy khi trúng đòn', s.vib, (v) => { s.vib = v; sv(); })) : null,
-    app.isTouch ? null : g('Phím bấm', h('p.note', null, 'Bấm vào ô rồi gõ phím mới. Tay cầm cắm vào là dùng được: X, Y là đòn W, E; A, B, RB là ba chiêu; giữ RT ra bản E; LT là chiêu cuối; LB là lướt.'), h('div.kts', null, kts), btn('Trả về phím mặc định', () => { resetKeys(s); app.input.set = s; sv(); paint(); }, 'small'))].filter(Boolean)); paint(); }; ve();
+    app.isTouch ? null : g('Phím bấm', h('p.note', null, 'Đổi phím tùy ý, bấm thử ngay bên cạnh. Tay cầm cắm vào là dùng được: X, Y là đòn W, E; A, B, RB là ba chiêu; giữ RT ra bản E; LT là chiêu cuối; LB là lướt.'), btn('Đổi phím và bấm thử', () => (app.match ? phimBang(app) : app.go('keys')), 'main'))].filter(Boolean)); }; ve();
   // về mặc định: chỉ những gì có ở màn hình này, không đụng tới hạng, nhân vật đã mở, bài đã học
-  const rs = btn('Đặt lại mặc định', async () => { app.input.listen = null; paint(); if (!await app.ask('Đặt lại cài đặt?', 'Âm thanh, hình ảnh, nút chạm và phím bấm về như lúc đầu. Hạng, nhân vật và bài đã học vẫn giữ nguyên.', 'Đặt lại')) return; resetSet(s); app.input.set = s; sv(); app.snd.apply(); app.sizeScene(); if (app.touch.on) app.touch.layout(); ve(); }, 'small rs');
+  const rs = btn('Đặt lại mặc định', async () => { if (!await app.ask('Đặt lại cài đặt?', 'Âm thanh, hình ảnh, nút chạm và phím bấm về như lúc đầu. Hạng, nhân vật và bài đã học vẫn giữ nguyên.', 'Đặt lại')) return; resetSet(s); app.input.set = s; sv(); app.snd.apply(); app.sizeScene(); if (app.touch.on) app.touch.layout(); if (app.match && app.match.sc) app.match.sc.hud.keys = app.match.labels(); ve(); }, 'small rs');
   const el = h('section', null, top(app, 'Cài đặt', rs), h('div.scroll', null, body)); return { el, body, rs, a: 0.1, leave: () => { app.input.listen = null; } };
 }
-void clamp; void DEF_KEYS; void CH; void UNI; void FMK; void fm;
+void clamp; void CH; void UNI; void FMK; void fm;

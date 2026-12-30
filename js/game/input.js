@@ -1,5 +1,6 @@
 // Bàn phím và tay cầm → một số nguyên chứa các bit nút bấm. Nút chạm trên điện thoại nằm ở touch.js.
 import { B } from '../core/const.js';
+import { DUCK } from '../core/data.js';
 
 export const ACT = [
   ['L', 'Sang trái', B.L], ['R', 'Sang phải', B.R], ['U', 'Nhảy', B.U], ['D', 'Phím xuống', B.D], ['W', 'Đòn nhẹ W', B.W], ['E', 'Đòn mạnh E', B.E],
@@ -11,12 +12,15 @@ export const DEF_KEYS = {
   p1: { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', W: 'KeyF', E: 'KeyG', S1: 'KeyR', S2: 'KeyT', S3: 'KeyY', MOD: 'KeyB', S1E: '', S2E: '', S3E: '', ULT: 'KeyV', DASH: 'KeyH' },
   p2: { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', W: 'KeyK', E: 'KeyL', S1: 'KeyI', S2: 'KeyO', S3: 'KeyP', MOD: 'Period', S1E: '', S2E: '', S3E: '', ULT: 'Slash', DASH: 'Semicolon' },
 };
+// giữ phím chiêu chừng này khung hình (60 khung là 1 giây) thì ra bản E
+export const GIU = [8, 12, 17];
+const SK = ['S1', 'S2', 'S3'];
 const NAMES = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Cách', ShiftLeft: 'Shift', ShiftRight: 'Shift phải', ControlLeft: 'Ctrl', ControlRight: 'Ctrl phải', AltLeft: 'Alt', AltRight: 'Alt phải', Enter: 'Enter', Tab: 'Tab', CapsLock: 'Caps', Backspace: '⌫', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`' };
 export const keyName = (c) => (!c ? '…' : NAMES[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num '));
 
 export class Input {
   constructor(set) {
-    this.set = set; this.held = new Set(); this.tap = new Set(); this.gap = new Set(); this.was = new Set(); this.on = 0; this.listen = null; this.padHeld = {};
+    this.set = set; this.held = new Set(); this.tap = new Set(); this.gap = new Set(); this.was = new Set(); this.on = 0; this.listen = null; this.padHeld = {}; this.hd = {};
     addEventListener('keydown', (e) => {
       if (this.listen) { e.preventDefault(); e.stopPropagation(); const f = this.listen; this.listen = null; f(e.code); return; }
       if (!this.on || /INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.ctrlKey && e.code === 'KeyR') return; if (this.used(e.code)) e.preventDefault(); if (e.repeat) return;
@@ -26,10 +30,20 @@ export class Input {
     addEventListener('keyup', (e) => { this.held.delete(e.code); if (this.on && this.used(e.code)) e.preventDefault(); }, true);
     addEventListener('blur', () => this.clear()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.clear(); });
   }
-  clear() { this.held.clear(); this.tap.clear(); this.gap.clear(); this.was.clear(); }
+  clear() { this.held.clear(); this.tap.clear(); this.gap.clear(); this.was.clear(); this.hd = {}; }
   used(c) { for (const k of this.layouts || ['solo']) { const m = this.set.keys[k]; for (const a in m) if (m[a] === c) return true; } return false; }
   key(c) { return !!c && !this.gap.has(c) && (this.held.has(c) || this.tap.has(c)); }
-  keys(lay) { const m = this.set.keys[lay]; let v = 0; const mod = this.key(m.MOD); for (const [a, , bit] of ACT) if (bit && this.key(m[a])) v |= mod && (a === 'S1' || a === 'S2' || a === 'S3') ? bit << 1 : bit; return v; }
+  // gọi đúng một lần mỗi khung cho mỗi người. ch: nhân vật đang dùng
+  keys(lay, ch = -1) {
+    const m = this.set.keys[lay], mod = this.key(m.MOD); let v = 0;
+    for (const [a, , bit] of ACT) { if (!bit) continue; if (SK.includes(a) && this.giu(a, ch)) v |= this.cham(lay + a, this.key(m[a]), bit, mod); else if (this.key(m[a])) v |= mod && SK.includes(a) ? bit << 1 : bit; } return v;
+  }
+  // chiêu này có phân biệt chạm với giữ không. Tiếng hét của Duck Sin vốn đã dùng cách giữ phím để hét dài
+  giu(a, ch = -1) { return !!this.set.giu && !(ch === DUCK && a === 'S2'); }
+  // chạm rồi nhả là bản W, giữ đủ lâu (hoặc bấm kèm phím phụ) là bản E
+  cham(id, dn, bit, mod) { const q = this.hd[id] ||= { n: 0, d: 0 }; if (dn) { q.n++; if (!q.d && (mod || q.n >= this.set.giu)) { q.d = 1; return bit << 1; } return 0; } const w = q.n && !q.d; q.n = q.d = 0; return w ? bit : 0; }
+  // đã giữ được bao nhiêu phần, để vẽ thanh chạy trên ô phím
+  muc(lay, a) { const q = this.hd[lay + a]; return !q || !q.n || !this.set.giu ? 0 : q.d ? 1 : Math.min(1, q.n / this.set.giu); }
   // sau khi mọi người chơi đã đọc nút trong khung này
   next() { this.was = new Set([...this.held, ...this.tap].filter((c) => !this.gap.has(c))); this.tap.clear(); if (this.gap.size) { for (const c of this.gap) this.tap.add(c); this.gap.clear(); } }
 
