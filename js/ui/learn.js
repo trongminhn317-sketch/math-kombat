@@ -62,8 +62,9 @@ export function startLesson(app, c, i) {
 }
 
 function room(app, m, c, i0) {
-  const LS = lessonsOf(c), foe = FOE(c), hall = HALL(c), root = h('div.lrn', { style: vars(c) }), strip = h('div.lrs'), okB = h('div.lrok'), root2 = app.root; root.append(strip, okB); root2.append(root); root2.classList.add('learning'); let i = i0, L, W, F, mode = 'card', M = null, t = 0, wait = 0, after = null, seed = 1 + Math.floor(Math.random() * 1e6), keys = [], j = 0, sw = 0, slow = 0, idle = 0, hintT = 0, giu = 0, lan = 0;
-  const speed = () => { m.speed = slow ? 0.5 : 1; };
+  const LS = lessonsOf(c), foe = FOE(c), hall = HALL(c), root = h('div.lrn', { style: vars(c) }), strip = h('div.lrs'), okB = h('div.lrok'), root2 = app.root; root.append(strip, okB); root2.append(root); root2.classList.add('learning'); let i = i0, L, W, F, mode = 'card', M = null, t = 0, wait = 0, after = null, seed = 1 + Math.floor(Math.random() * 1e6), keys = [], j = 0, sw = 0, slow = 0, idle = 0, hintT = 0, giu = 0, olai = 0, lan = 0;
+  // giu: nút Cố định đang bật, tập mãi một bài. olai: đã chọn Tập tiếp ở bảng hỏi, chỉ tính cho bài này
+  const lai = () => giu || olai, speed = () => { m.speed = slow ? 0.5 : 1; };
   const put = (demo) => { m.adopt(fresh(L, c, foe, hall, (seed += 13), demo)); t = 0; wait = 0; after = null; j = 0; idle = 0; };
 
   // ----- thẻ bài, mẫu chạy bên cạnh -----
@@ -82,7 +83,7 @@ function room(app, m, c, i0) {
     M = app.modal(el, { cls: 'lcm', onClose: () => { if (!M.go) leave(); } });
   }
   let lit = null;
-  const jump = (k) => { if (M && !M.go) { M.go = 1; M.close(); } i = Math.min(k, LS.length - 1); card(); };
+  const jump = (k) => { if (M && !M.go) { M.go = 1; M.close(); } i = Math.min(k, LS.length - 1); olai = 0; card(); };
   const leave = () => { if (M) { M.go = 1; M.close(); } home(app, c); };
 
   // ----- tập -----
@@ -93,8 +94,8 @@ function room(app, m, c, i0) {
   // dải nhắc phía trên: phím cần bấm, câu nhắc, số lần đã đạt
   let dots, msg, row, slB;
   function draw() {
-    const q = W.cur; sw = side(m.g); keys = q.keys || L.keys; j = L.combo ? W.step : 0; row = h('div.lrk', null, keys.map((k) => keyEl(app, c, k, sw))); lit = row; dots = h('span.lrd', { 'aria-label': `${W.done}/${W.total}` }, Array.from({ length: W.total }, (_, k) => h('i', { cls: k < W.done ? 'on' : '' }))); if (giu && lan) dots.append(h('b.lan', null, `${lan} lần`)); msg = h('p', null, text(app, q.tip || L.tip)); slB = L.combo ? h('button.tb2', { type: 'button', 'data-snd': 'tick', tabindex: '-1', cls: slow ? 'on' : '', on: { click: (e) => { slow = slow ? 0 : 1; slB.classList.toggle('on', !!slow); speed(); e.currentTarget.blur(); } } }, 'Chậm') : null;
-    const T = (s, fn, cls = '') => h('button.tb2', { type: 'button', 'data-snd': 'page', tabindex: '-1', cls, on: { click: (e) => { e.currentTarget.blur(); fn(); } } }, s); strip.replaceChildren(h('div.lrt', null, h('div.lrh', null, h('b', null, L.combo ? `Combo: ${L.t}` : L.grp === 1 && L.k >= 0 && L.k < 3 ? L.s : L.t), row, dots), msg), h('div.lrb', null, slB, T('Cố định', () => { giu = giu ? 0 : 1; draw(); }, giu ? 'on' : ''), T('Xem mẫu', () => card()), T('Bỏ qua ›', () => jump(i + 1)))); hintT = 0; light();
+    const q = W.cur; sw = side(m.g); keys = q.keys || L.keys; j = L.combo ? W.step : 0; row = h('div.lrk', null, keys.map((k) => keyEl(app, c, k, sw))); lit = row; dots = h('span.lrd', { 'aria-label': `${W.done}/${W.total}` }, Array.from({ length: W.total }, (_, k) => h('i', { cls: k < W.done ? 'on' : '' }))); if (lai() && lan) dots.append(h('b.lan', null, `${lan} lần`)); msg = h('p', null, text(app, q.tip || L.tip)); slB = L.combo ? h('button.tb2', { type: 'button', 'data-snd': 'tick', tabindex: '-1', cls: slow ? 'on' : '', on: { click: (e) => { slow = slow ? 0 : 1; slB.classList.toggle('on', !!slow); speed(); e.currentTarget.blur(); } } }, 'Chậm') : null;
+    const T = (s, fn, cls = '') => h('button.tb2', { type: 'button', 'data-snd': 'page', tabindex: '-1', cls, on: { click: (e) => { e.currentTarget.blur(); fn(); } } }, s); strip.replaceChildren(h('div.lrt', null, h('div.lrh', null, h('b', null, L.combo ? `Combo: ${L.t}` : L.grp === 1 && L.k >= 0 && L.k < 3 ? L.s : L.t), row, dots), msg), h('div.lrb', null, slB, T('Cố định', () => { giu = lai() ? 0 : 1; olai = 0; draw(); }, lai() ? 'on' : ''), T('Xem mẫu', () => card()), T(done(app, L) ? 'Bài tiếp ›' : 'Bỏ qua ›', () => jump(i + 1)))); hintT = 0; light();
     m.sc.hud.under = below(app, strip);
   }
   // sáng phím kế tiếp trên dải nhắc và trên nút chạm
@@ -116,18 +117,25 @@ function room(app, m, c, i0) {
     if (!L.combo && j < keys.length && passed(keys[j], g, evs)) { if (++j >= keys.length) j = 0; }
     const r = W.tick(g, evs);
     if (r === 'ok') {
-      idle = 0; lan++; app.snd.ui(W.done >= W.total ? 'win' : 'pick'); if (navigator.vibrate && app.set.vib && app.touch.on) try { navigator.vibrate(25); } catch (e) { /* máy không rung */ } praise(W.done >= W.total && !giu ? 'Xong bài!' : GOOD[W.done % GOOD.length]); strip.classList.remove('bad');
-      if (W.done >= W.total) { mark(app, L); draw(); app.touch.hint(null); wait = giu ? 54 : 78; after = () => { if (!giu) { jump(i + 1); return; } W = new Watch(L, m.g); again(); draw(); }; return; } draw(); if (L.stay || L.steps) { wait = 0; return; } wait = 54; after = again; return;
+      idle = 0; lan++; app.snd.ui(W.done >= W.total ? 'win' : 'pick'); if (navigator.vibrate && app.set.vib && app.touch.on) try { navigator.vibrate(25); } catch (e) { /* máy không rung */ } praise(W.done >= W.total && !lai() ? 'Xong bài!' : GOOD[W.done % GOOD.length]); strip.classList.remove('bad');
+      if (W.done >= W.total) { mark(app, L); draw(); app.touch.hint(null); wait = lai() ? 54 : 78; after = () => { if (lai()) more(); else hoi(); }; return; } draw(); if (L.stay || L.steps) { wait = 0; return; } wait = 54; after = again; return;
     }
     if (r === 'miss') { hint(reason(W.last), 1); app.snd.ui('back'); if (!L.stay && !(L.foe && L.foe.t === 'strike' && gapOf(g) < 2.5)) { wait = 40; after = again; } j = 0; }
     if (hintT > 0 && --hintT === 0) hint(text(app, W.cur.tip || L.tip));
     // đứng lệch chỗ quá lâu thì đưa về đúng khoảng cách của bài
     const calm = (p) => p.st === S.IDLE || p.st === S.WALK, want = L.at.cell ? L.at.cell - 2 : L.at.gap, off = Math.abs(gapOf(g) - want); if (calm(g.p[0]) && calm(g.p[1]) && !g.p[0].in && !g.o.some((b) => b.k)) { if (++idle > (off > (L.tol ?? 3) ? 70 : 1e9)) again(); } else idle = 0;
   };
+  // tập lại chính bài này từ lượt đầu
+  function more() { W = new Watch(L, m.g); again(); draw(); }
+  // xong bài thì hỏi, không tự sang bài khác: lỡ ăn may thì còn ở lại tập tiếp được. Đang đập nút mà bảng hiện ra thì nửa giây đầu không nhận bấm
+  function hoi() {
+    const N = LS[i + 1], t0 = performance.now(), ok = (f) => () => { if (performance.now() - t0 > 500) f(); }; m.pause(1); app.touch.show(0); app.snd.ui('page'); let A;
+    A = app.modal(h('div.paper.ask.lhoi', { style: vars(c) }, h('h3', null, 'Xong bài! Qua bài tiếp theo không?'), h('p', null, 'Bài tiếp theo: ', h('b', null, N.t), '. Chưa chắc tay thì cứ ở lại tập thêm.'), h('div.row', null, btn('Tập tiếp bài này', ok(() => A.close()), 'def', { 'data-snd': 'tick' }), btn('Qua bài tiếp theo ›', ok(() => { A.go = 1; A.close(); m.pause(0); jump(i + 1); }), 'main'))), { pause: 1, cls: 'dim', onClose: () => { if (A.go) return; olai = 1; m.pause(0); app.showPad(app.isTouch ? 1 : 0); more(); } });
+  }
   function again() { put(0); W.begin(m.g); F.reset(); hintT = Math.min(hintT, 150); light(); }
   m.onFrame = () => { if (mode === 'try' && W) { const s2 = side(m.g); if (s2 !== sw && (keys.some((k) => /[FB]/.test(k.split('+')[0]) || /\+F/.test(k)))) { const bad = strip.classList.contains('bad'), s = [...msg.childNodes]; draw(); if (bad) hint(s, 1); } light(); } };
   // tạm dừng
-  m.onPause = () => { if (mode !== 'try' || app.modals.length) return; m.pause(1); app.touch.show(0); app.snd.ui('page'); let P; const cl = (f) => () => { P.go = 1; P.close(); f(); }; P = app.modal(h('div.paper.ask.lpz', null, h('h3', null, 'Tạm dừng'), h('p', null, L.combo ? `Combo: ${L.t}` : L.grp === 1 ? `${L.s}: ${L.t}` : L.t), h('div.col', null, btn('Tập tiếp', () => P.close(), 'main def'), btn('Xem lại mẫu', cl(() => { m.pause(0); card(); })), btn('Danh sách bài', cl(() => home(app, c))), btn('Về trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' }))), { pause: 1, cls: 'dim', onClose: () => { if (!P.go) { m.pause(0); app.showPad(app.isTouch ? 1 : 0); } } }); };
+  m.onPause = () => { if (mode !== 'try' || app.modals.length) return; m.pause(1); app.touch.show(0); app.snd.ui('page'); let P; const cl = (f) => () => { P.go = 1; P.close(); f(); }; P = app.modal(h('div.paper.ask.lpz', null, h('h3', null, 'Tạm dừng'), h('p', null, L.combo ? `Combo: ${L.t}` : L.grp === 1 ? `${L.s}: ${L.t}` : L.t), h('div.col', null, btn('Tập tiếp', () => P.close(), 'main def'), btn('Xem lại mẫu', cl(() => { m.pause(0); card(); })), done(app, L) ? btn('Qua bài tiếp theo ›', cl(() => { m.pause(0); jump(i + 1); })) : null, btn('Danh sách bài', cl(() => home(app, c))), btn('Về trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' }))), { pause: 1, cls: 'dim', onClose: () => { if (!P.go) { m.pause(0); app.showPad(app.isTouch ? 1 : 0); } } }); };
   const st = m.stop.bind(m); m.stop = () => { m.sc.hud.study = m.sc.hud.under = 0; m.sc.hud.hide = 0; m.pad = null; app.touch.hint(null); root.remove(); root2.classList.remove('learning', 'lcon'); st(); };
   m.room = { get mode() { return mode; }, get L() { return L; }, get W() { return W; }, get F() { return F; }, get t() { return t; }, card, practice, jump, get i() { return i; } }; card();
 }
