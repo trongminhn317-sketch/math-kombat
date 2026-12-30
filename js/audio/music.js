@@ -41,6 +41,12 @@ const T = {
     lead: ['flute', 0.13, ['7 - 8 9 - 8 7 - 5 4 - 5', '7 - - 9 - - 11 - 10 9 - 8', '10 - 9 8 - 7 5 - 7 8 - -', '9 - 8 7 - 5 7 - - - . .', '6 - 8 10 - 8 13 - 12 10 - 8', '10 - 12 10 - 8 7 - 5 3 - 5', '4 - 6 8 - 6 11 - 10 8 - 6', '7 - - - - - . . . 4 5 6']],
     arp: ['harp', 0.17, [3, 2, 6, 4, 5, 1], 1], pad: 0.05, bass: 'x..x..x..x..', kick: 'x.....x.....', hat: '..x..x..x..x', snare: '...t.....t.t', drum: 'dum',
   },
+  // Torino: điệu siciliana nhịp 12/8, ba nốt rải vòng quanh một nốt gốc như ba thiên thể quay quanh nhau
+  stage6: {
+    bpm: 88, step: 6, len: 12, root: 196, scale: NAT.major, title: 'Ba nốt quanh một tâm', bars: 8, chords: [0, 3, 4, 0, 5, 3, 4, 0],
+    lead: ['flute', 0.13, ['4 - 5 4 - 2 7 - - 6 - 5', '5 - 6 5 - 3 8 - - 7 - 6', '6 - 7 8 - 6 4 - - 5 - 6', '7 - - - - 4 2 - - - . .', '9 - 8 7 - 9 7 - 5 4 - 5', '5 - 7 10 - 8 7 - 5 3 - 5', '6 - 8 11 - 9 8 - 6 4 - 6', '7 - - - - - . . . 2 3 4']],
+    arp: ['harp', 0.18, [0, 4, 2, 7, 4, 2], 1], pad: 0.05, bass: 'x.....x..x..', kick: 'x.....x.....', hat: '..x..x..x..x', snare: '......w..t.t',
+  },
   // Berlin: năm câu nhạc xoay vòng qua bốn bè, nên lúc nào cũng có hai câu phải chung một bè
   stage4: {
     bpm: 112, step: 4, len: 16, root: 130.81, scale: NAT.harm, title: 'Năm câu, bốn bè', bars: 20, chords: [0, 3, 4, 0], canon: ['organ', 0.075, [

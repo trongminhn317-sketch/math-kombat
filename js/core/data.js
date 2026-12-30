@@ -155,6 +155,7 @@ export const STAGES = [
   { key: 'paris', name: 'Paris', first: 0, every: 0 },
   { key: 'berlin', name: 'Berlin', first: 640, every: 960 },
   { key: 'toulouse', name: 'Toulouse', first: 660, every: 900 },
+  { key: 'torino', name: 'Torino', first: 700, every: 960 },
 ];
 export const NST = STAGES.length;
 export const SV = {
@@ -162,6 +163,8 @@ export const SV = {
   nodes: [[12, 16], [8, 12], [16, 12], [6, 8], [18, 8]], nodeTel: 100, nodeRad: 950,
   // Königsberg: dòng Pregel đẩy cả hai người về một phía
   flowTel: 70, flowDur: 150, flowV: 42,
+  // Torino: sàn võng xuống như lòng chảo, kéo cả hai người về đáy (ô chia đôi, một phần tư hoặc ba phần tư sàn)
+  wellAt: [6, 12, 18], wellTel: 70, wellDur: 150, wellV: 38,
   // Göttingen: sao băng rơi vào các ô mang số tam giác
   tri: [1, 3, 6, 10, 15, 21], metTel: 75, metD: 40, metRad: 1150,
   // Paris: hai bức tường tiến vào 2, 3, 3,5, 3,75 ô (tổng 2 + 1 + 1/2 + 1/4 + ... hội tụ về 4)

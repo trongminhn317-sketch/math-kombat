@@ -1,4 +1,4 @@
-b4d58e758933
+92014b265548
 index.html
 js/ai/bot.js
 js/ai/brain.js
@@ -50,6 +50,7 @@ js/gfx/stages/gottingen.js
 js/gfx/stages/index.js
 js/gfx/stages/konigsberg.js
 js/gfx/stages/paris.js
+js/gfx/stages/torino.js
 js/gfx/stages/toulouse.js
 js/main.js
 js/net/qr.js

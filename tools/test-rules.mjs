@@ -221,4 +221,11 @@ eq('mìn 4n+1', MINES[0].filter((q) => q % 4 === 1).join(), '5,13,17'); eq('mìn
     if (g.p[0].cd1 === 0 && g.p[0].cd2 === 0 && g.p[0].cd3 === 0 && g.p[0].en - e0 === SV.lampEn * 20 && g.p[1].cd1 > 0 && g.p[1].ch2 === 0 && g.p[1].en === e1) near++;
   } yes('Ba đèn: ô giữa có tổng khoảng cách nhỏ nhất', good === 1); yes('Ba đèn: ô giữa đổi chỗ', mids.size >= 10, mids.size); eq('Ba đèn: chỉ người đứng giữa được hồi chiêu', near, 6);
 }
+{ // Torino: sàn võng kéo cả hai người về đáy, tới đáy thì đứng yên, người đang nhảy không bị kéo
+  let pull = 1; const spots = new Set(); for (let s = 1; s <= 40; s++) {
+    const g = match(7, 0, { seed: s * 7919, stage: 6, live: 1, noTime: 0 }); while (g.evK === 0 && g.f < 2000) step(g, 0, 0); const x0 = g.evA * CELL; spots.add(g.evA); if (s > 8) continue;
+    g.p[0].x = 2 * CELL; g.p[1].x = 22 * CELL; const a = Math.abs(g.p[0].x - x0), b = Math.abs(g.p[1].x - x0); while (g.evT < SV.wellTel) step(g, 0, 0); if (g.p[0].x !== 2 * CELL) pull = 0; step(g, 0, 0); if (Math.abs(g.p[0].x - x0) !== a - SV.wellV || Math.abs(g.p[1].x - x0) !== b - SV.wellV) pull = 0;
+    g.p[0].x = x0; g.p[1].x = x0 > 12 * CELL ? 2 * CELL : 22 * CELL; for (let i = 0; i < 30; i++) step(g, 0, 0); if (g.p[0].x !== x0) pull = 0;
+  } yes('Lòng chảo: kéo về đáy, tới đáy thì đứng yên', pull === 1); eq('Lòng chảo: đáy đổi giữa ba chỗ', spots.size, 3);
+}
 console.log(`${ok} đúng, ${bad} sai`); process.exit(bad ? 1 : 0);

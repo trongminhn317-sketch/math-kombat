@@ -1501,6 +1501,7 @@ function stageTick(g) {
       if (g.stage === 2) g.evA = g.evN & 1;           // lần lẻ: 1, 3, 6, 10, 15, 21; lần chẵn: soi gương qua giữa sàn
       if (g.stage === 4) { g.evA = 0; g.evB = 0; g.evC = 0; }
       if (g.stage === 5) lamps(g);
+      if (g.stage === 6) g.evA = SV.wellAt[rnd(g, 3)];
       ev(g, EV.STAGE, g.stage, 0, g.evA);
     }
     return;
@@ -1521,6 +1522,11 @@ function stageTick(g) {
       if (g.evT === SV.flowTel) ev(g, EV.STAGE, 1, 1, g.evA);
       if (g.evT > SV.flowTel && g.evT <= SV.flowTel + SV.flowDur) for (let q = 0; q < 2; q++) { const p = g.p[q]; if (p.y === 0 && p.st !== S.THROWN && p.st !== S.GRAB && p.stop === 0) p.x += g.evA * SV.flowV; }
       if (g.evT >= SV.flowTel + SV.flowDur) { g.evK = 0; ev(g, EV.STAGE, 1, 2); }
+      return;
+    case 6:                                          // Torino: đứng dưới đất thì trượt về đáy lòng chảo, tới đáy thì dừng
+      if (g.evT === SV.wellTel) ev(g, EV.STAGE, 6, 1, g.evA);
+      if (g.evT > SV.wellTel && g.evT <= SV.wellTel + SV.wellDur) for (let q = 0; q < 2; q++) { const p = g.p[q], d = g.evA * CELL - p.x; if (p.y === 0 && p.st !== S.THROWN && p.st !== S.GRAB && p.stop === 0) p.x += clamp(d, -SV.wellV, SV.wellV); }
+      if (g.evT >= SV.wellTel + SV.wellDur) { g.evK = 0; ev(g, EV.STAGE, 6, 2); }
       return;
     case 2:
       if (g.evT % 9 === 1 && g.evT < 9 * 6) { const q = Math.floor(g.evT / 9), n = SV.tri[q], c = g.evA ? n - 1 : NC - n; const b = spawn(g, K.METEOR, 0, cellMid(c), 0); b.a = n; b.v = g.evA; }

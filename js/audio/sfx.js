@@ -207,6 +207,7 @@ export class Sfx {
       case 3: s.nz({ b: s.rip, f: 260, q: 0.8, a: 0.1, hold: 0.5, d: 0.5, g: 0.7 }); s.drum('school', { g: 0.5, rate: 0.7 }); break;
       case 4: if (e.a === 0) this.paper(0.3, 0.3, 0); else if (e.a === 1) { s.drum('wood', { g: 0.34, rate: 0.7, pan: P }); this.paper(0.24, 0.12, P); } else this.arp('bell', [659, 784, 988, 1318], 0.06, 0.24, P); break;
       case 5: if (e.a === 0) this.paper(0.3, 0.3, 0); else if (e.a === 1) { s.note('bell', [587.3, 740, 880][e.b], { g: 0.24 }); s.drum('wood', { g: 0.2, rate: 1.1 }); } else if (e.a === 3) this.arp('bell', [587.3, 740, 880, 1174.7, 1480], 0.05, 0.2, 0); else this.arp('lyre', [880, 1174.7, 1480, 1760], 0.05, 0.3, 0); break;
+      case 6: if (e.a === 0) this.arp('bell', [784, 659, 523.3, 392], 0.09, 0.18, 0); else if (e.a === 1) s.nz({ b: s.pink, f: 520, f1: 240, q: 0.6, a: 0.3, hold: 1.4, d: 0.8, g: 0.34 }); break;
       default: break;
     } void t;
   }

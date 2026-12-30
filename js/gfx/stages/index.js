@@ -4,4 +4,5 @@ import { Gottingen } from './gottingen.js';
 import { Paris } from './paris.js';
 import { Berlin } from './berlin.js';
 import { Toulouse } from './toulouse.js';
-export const STAGE_ART = [Croton, Konigsberg, Gottingen, Paris, Berlin, Toulouse];
+import { Torino } from './torino.js';
+export const STAGE_ART = [Croton, Konigsberg, Gottingen, Paris, Berlin, Toulouse, Torino];
