@@ -1,9 +1,10 @@
 // Göttingen: sân thượng đài thiên văn. Mười bảy ngôi sao nối dần thành đa giác, kính viễn vọng dõi theo trận đấu.
-import { Base, COL, paper, dot, box, cl, lerp, ez, R, shade, rn, WH, SH, TAU } from './base.js';
+import { Base, SIG, COL, paper, dot, box, cl, lerp, ez, R, shade, rn, WH, SH, TAU } from './base.js';
+import { K } from '../../core/const.js';
 import { SV } from '../../core/data.js';
 
 export class Gottingen extends Base {
-  constructor(sc) { super(sc); this.tints = [0xdfe3ff, 0xffd9c8, 0x9aa6e0]; this.dust = 0xc9cfe6; this.bg = 0x4a5890; this.scope = -0.9; this.sm = []; this.dome = 0; }
+  constructor(sc) { super(sc); this.tints = [0xdfe3ff, 0xffd9c8, 0x9aa6e0]; this.dust = 0xc9cfe6; this.hz = [[0x232a63, 0.2], [0x5b4a7c, 0.2], [0x1a2152, 0.24]]; this.bg = 0x4a5890; this.scope = -0.9; this.sm = []; this.dome = 0; }
   pieces(A, q) {
     const f = q * 0.8; this.addClouds(A, f * 0.8);
     A.add('moon', [-70, -70, 70, 70], (c) => { paper(c, 'M10 -62A62 62 0 1 0 54 32A50 50 0 1 1 10 -62Z', '#fbf3d2', { b: 0.8, w: 3 }); }, f);
@@ -36,6 +37,7 @@ export class Gottingen extends Base {
     // vòm mở, kính viễn vọng quay theo hai người
     const jx = this.jolt > 0.5 ? Math.sin(this.t * 2.3) * this.jolt * 2 : 0, dx = Math.sin(this.scope * 0.9 + 1.45) * 74; this.s('dome', 720 + jx, -258, { tint: this.tn, sa: 0.2 }); G.clip(...this.scr(G, 598, -400, 246, 142)); G.clip(); this.s('slit', 720 + dx + jx, -260, { sx: 1 - Math.abs(dx) / 150 }); this.s('scope', 720 + dx * 0.9 + jx, -306, { r: this.scope, z: 0.86 });
     this.layer(0.74); this.s('pop', -30, 0, { z: 1.2 }); this.s('pop', 60, 0, { z: 0.95 }); this.s('pop', 1390, 0, { z: 0.95 }); this.s('pop', 1482, 0, { z: 1.2 }); this.crowd(G, 330, 9, 98, -6, 0.98, 12); for (let k = -2; k < 9; k++) this.s('rail', 120 + k * 200 - 80, 0, { z: 0.82 }); for (const x of [214, 1226]) this.s('pil', x, 0, { z: 1.12 }); this.s('gon', 480, 0, { z: 1 }); this.s('mount', 960, 0, { z: 1.12 }); this.s('scope', 960, -98, { r: this.scope * 0.7 - 0.2, z: 0.72 }); void g;
+    this.veil(G); this.layer(1);
   }
   scr(G, x, y, w, h) { const a = G.toScreen(x, y); return [a[0], a[1], w * G.cs, h * G.cs]; }
   floor(G, g) {
@@ -45,6 +47,8 @@ export class Gottingen extends Base {
   }
   live(G, g) {
     if (!g.live) return; const sc = this.sc, on = g.evK === 1; for (let k = 0; k < 6; k++) { const n = SV.tri[k], d = g.evN + (on ? 0 : 1) & 1, c = d ? n - 1 : 24 - n, p = sc.fp(c * 60 + 30, 0.12); const r = 4.6, a = on ? 1 : 0.45, m = Math.round((Math.sqrt(8 * n + 1) - 1) / 2); if (m > 4) { G.tri(p[0] - 11, p[1] + 14, p[0] + 11, p[1] + 14, p[0], p[1] - 4, COL(0xffe08a, a)); continue; } for (let u = 0; u < m; u++) for (let v = 0; v <= u; v++) G.circle(p[0] + (v - u / 2) * r * 1.9, p[1] + u * r * 1.5 - 2, r * 0.72, COL(0xffe08a, a), 0, on ? 4 : 0, COL(0xffe08a, 0.5)); }
+    // chỗ sao sắp rơi: ô đỏ kẻ sọc, đầy dần tới lúc chạm đất, cột sáng chỉ lên trời
+    for (let n = 0; n < g.o.length; n++) { const o = g.o[n]; if (o.k !== K.METEOR) continue; const t = o.t, T = SV.metTel, x = o.x / 20, r = SV.metRad / 20 - 2, a = cl(t / 10) * (t > T ? cl(1 - (t - T) / 16) : 1), h = cl(t / T), p = sc.fp(x, 0.5); if (a < 0.02) continue; G.quadGrad(x - r * 0.8, -340, x + r * 0.8, -340, x - r, -14, COL(SIG.bad, 0), COL(SIG.bad, (0.12 + 0.3 * h) * a)); this.zone(G, x - r, x + r, SIG.bad, a, { h: 1, f: 0.35 }); if (t < T) { const A = sc.fp(x - (r - 5) * h, 0.12), B = sc.fp(x + (r - 5) * h, 0.12), C = sc.fp(x + (r - 5) * h, 0.88), D = sc.fp(x - (r - 5) * h, 0.88); G.poly([A[0], A[1], B[0], B[1], C[0], C[1], D[0], D[1]], COL(SIG.bad, 0.85 * a)); } G.circle(p[0], p[1], 17, COL(SIG.ink, a)); G.circle(p[0], p[1], 14, COL(0xfff3cf, a)); sc.math(String(o.a), p[0], p[1], 21, { a, c: '#8a1f10', o: '#8a1f10', ow: 0 }); }
   }
   tick(g, dt) { const m = (this.sc.fig[0].x + this.sc.fig[1].x) / 2, tg = -0.75 - (m - 720) / 720 * 0.9 + Math.sin(this.t * 0.006) * 0.12 - 0.4; this.scope += (tg - this.scope) * (1 - Math.pow(0.96, dt)); if (Math.random() < 0.006 * dt + this.jolt * 0.02) this.sm.push({ x: R(200, 1700), y: R(-620, -430), t: 0, life: 34, d: Math.random() < 0.8 ? 1 : -1 }); for (let i = this.sm.length - 1; i >= 0; i--) { this.sm[i].t += dt; if (this.sm[i].t > this.sm[i].life) this.sm.splice(i, 1); } void g; }
 }

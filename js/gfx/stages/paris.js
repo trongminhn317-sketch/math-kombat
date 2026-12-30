@@ -1,12 +1,12 @@
 // Paris: giảng đường École Polytechnique. Bảng phấn tự viết rồi tự lau, sinh viên reo hò, hai bức tường tiến vào theo chuỗi hội tụ.
-import { Base, COL, paper, dot, box, cl, lerp, ez, R, tint, shade, rn, WH, SH, TAU } from './base.js';
+import { Base, SIG, COL, paper, dot, box, cl, lerp, ez, R, tint, shade, rn, WH, SH, TAU } from './base.js';
 import { PH } from '../../core/const.js';
 import { SV } from '../../core/data.js';
 import { fsprite } from '../math.js';
 
 const BD = ['bd1', 'bd2', 'bd3', 'bd4', 'bd5', 'bd6', 'bd7', 'bd8'];
 export class Paris extends Base {
-  constructor(sc) { super(sc); this.tints = [0xffffff, 0xffe0bd, 0xa3abd8]; this.dust = 0xe6dfd0; this.bg = 0xe7e1d2; this.slots = [0, 1, 2, 3].map((i) => ({ k: i * 2, t: -40 - i * 150, st: 0 })); this.sw = [0, 0, 0]; this.sv = [0, 0, 0]; }
+  constructor(sc) { super(sc); this.tints = [0xffffff, 0xffe0bd, 0xa3abd8]; this.dust = 0xe6dfd0; this.hz = [[0xefe9dc, 0.26], [0xf2cba6, 0.22], [0x27315f, 0.24]]; this.bg = 0xe7e1d2; this.slots = [0, 1, 2, 3].map((i) => ({ k: i * 2, t: -40 - i * 150, st: 0 })); this.sw = [0, 0, 0]; this.sv = [0, 0, 0]; }
   pieces(A, q) {
     const f = q * 0.8; this.addClouds(A, f * 0.8);
     A.add('pan', [-420, -300, 420, 14], (c) => { for (let i = 0; i < 18; i++) { const x = -415 + i * 46, h = 40 + rn(i, 11) * 60; paper(c, `M${x} 12V${-h}H${x + 44}V12Z`, i % 2 ? '#c2cbd8' : '#cdd5e0', { b: 0.5 }); paper(c, `M${x - 2} ${-h}L${x + 6} ${-h - 24}H${x + 38}L${x + 46} ${-h}Z`, '#a5b1c4', { b: 0.5 }); } paper(c, box(-90, -140, 180, 152), '#d9dfe8', { sh: 2, b: 0.6 }); paper(c, 'M-100 -140L0 -182L100 -140Z', '#e6eaf1', { sh: 1.5, b: 0.6 }); paper(c, box(-46, -214, 92, 40), '#ccd4e0', { sh: 1, b: 0.6 }); paper(c, 'M-52 -214C-52 -262 -24 -284 0 -284C24 -284 52 -262 52 -214Z', '#b1bdd0', { sh: 1.5, b: 0.7, w: 2 }); paper(c, box(-5, -298, 10, 18), '#a5b1c4', { b: 0.5 }); for (let i = 0; i < 6; i++) paper(c, box(-80 + i * 30, -132, 9, 112), '#f1f4f8', { b: 0.4 }); }, f);
@@ -33,6 +33,7 @@ export class Paris extends Base {
     this.layer(0.6); [250, 720, 1190].forEach((x, i) => { const a = this.sw[i], L = 150, X = x + Math.sin(a) * L, Y = -620 + Math.cos(a) * L; G.line(x, -760, X, Y - 24, 2.6, COL(this.c(0x3a3f44))); this.s('lampc', X, Y, { r: -a, z: 1.05 }); G.blobE(X, Y + 46, T === 2 ? 190 : 120, T === 2 ? 150 : 90, COL(0xffdf9a, T === 2 ? 0.55 : 0.3), 1.6, true); });
     // sinh viên hai bên
     this.layer(0.74); this.crowd(G, -40, 5, 84, -84, 0.92, 21); this.crowd(G, 1140, 5, 84, -84, 0.92, 33); this.s('desk', 120, -34, { z: 0.98 }); this.s('desk', 1320, -34, { z: 0.98 }); this.crowd(G, -80, 5, 92, -30, 1.02, 42); this.crowd(G, 1170, 5, 92, -30, 1.02, 55); this.s('desk', 60, 6, { z: 1.1 }); this.s('desk', 1380, 6, { z: 1.1 }); this.s('bust', 356, 0, { z: 1.08 }); this.s('bust', 1084, 0, { z: 1.08, sx: -1 }); void g; void PH;
+    this.veil(G); this.layer(1);
   }
   // bốn chỗ trên bảng, mỗi chỗ tự viết, để đó, rồi lau
   chalk(G, bx, by) {
@@ -42,11 +43,18 @@ export class Paris extends Base {
     this.floorBase(G, g, { base: 0xc79a66, face: 0x6d4a2c, tile: (q, inn) => { const x = q * 60, C = [0xd6ab76, 0xc99a63, 0xdcb482, 0xbd8e58]; for (let r = 0; r < 4; r++) { const o = (r & 1 ? 30 : 0) + (r * 17) % 60 - 20; this.quad(G, x + o + 0.8, x + o + 59.2, r * 0.25 + 0.012, r * 0.25 + 0.238, C[(q * 3 + r * 5) & 3]); } this.seam(G, x, 0.9, 1, 1.4, 0x6d4a2c, inn ? 0.6 : 0.3); } });
     if (this.tod < 2) for (const x of [330, 1110]) { const X = this.sc.cam.x + (x - 720 - (this.sc.cam.x - 720) * 0.34) * 1.1, a = this.sc.fp(X - 40, 0), b = this.sc.fp(X + 100, 0); G.poly([a[0], a[1], b[0], b[1], b[0] + 70, 34, a[0] + 70, 34], COL(0xfff2c8, 0.2)); }
   }
+  // tường sắp tiến tới đâu: phần sàn sắp mất kẻ sọc vàng, vạch đích, mũi tên đẩy vào
+  next(g) { if (!g.live || g.ph !== PH.FIGHT) return -1; for (let k = 0; k < 4; k++) { const l = g.time - SV.wallAt[k] * 60; if (l > 0 && l < 200) return k; } return -1; }
+  evOn(g) { return this.next(g) >= 0; }
+  live(G, g) {
+    const k = this.next(g); if (k < 0) return; const left = g.time - SV.wallAt[k] * 60, a = cl((200 - left) / 24), bl = 0.75 + 0.25 * Math.sin(this.t * 0.3), t = SV.wallTo[k] / 20, LB = ['2', '1', '1/2', '1/4'];
+    for (const s of [0, 1]) { const w = (s ? g.wr : g.wl) / 20, d = s ? -1 : 1, X = (u) => (s ? 1440 - u : u), A = X(w), B = X(t); this.zone(G, Math.min(A, B), Math.max(A, B), SIG.warn, a, { h: 1, f: 0.45 * bl, m: s ? 36 - (this.t * 0.8) % 36 : this.t * 0.8 }); G.quadGrad(Math.min(A, B), -330, Math.max(A, B), -330, Math.min(A, B), -14, COL(SIG.warn, 0), COL(SIG.warn, 0.3 * a)); for (const [m, c] of [[11, SIG.ink], [5, SIG.warn]]) for (let y = -16; y > -330; y -= 42) G.line(B, y, B, y - 24, m, COL(c, a)); const u = ((200 - left) % 40) / 40; this.chev(G, B + d * (24 + 34 * u), d, SIG.warn, a * Math.sin(u * Math.PI)); this.pin(G, X((w + t) / 2), this.signY, [['+' + LB[k], 28, 1]], SIG.warn, a, 70); }
+  }
   // tường 2, 1, 1/2, 1/4 ô: các dải mỏng dần như chuỗi hội tụ
   front(G, g) {
     if (!g.live) return; const sc = this.sc, W = [2, 1, 0.5, 0.25], LB = ['2', '1', '1/2', '1/4'], C = [0xcdb6e3, 0x70489b, 0xe3d4f0, 0x3d2360];
     for (const s of [0, 1]) { const w = (s ? g.wr : g.wl) / 20, d = s ? -1 : 1, X = (u) => (s ? 1440 - u : u); if (w > 0) { G.box(s ? 1440 - w : -900, -900, s ? 900 + w : 900 + w, 940, COL(SH, 0)); const e = X(w); G.poly([e, -900, e + 26 * d, -900, e + 26 * d, 34, e, 34], COL(SH, 0.16)); let u = w; for (let k = 3; k >= 0; k--) { const bw = W[k] * 60, st = this.stepOf(g, k); if (!st) continue; const u1 = u, u0 = u - bw; G.box(Math.min(X(u0), X(u1)), -900, bw, 934, COL(this.c(C[k]))); G.line(X(u1) - d, -900, X(u1) - d, 34, 2.4, COL(WH, 0.7)); const sz = [34, 30, 24, 17][k]; if (bw > 12) sc.math(LB[k], X((u0 + u1) / 2), -230, sz, { c: k & 1 ? '#ffffff' : '#3d2360', o: k & 1 ? '#22123a' : '#ffffff' }); u = u0; } if (u > -900) G.box(s ? X(u) : -900, -900, 900 + Math.max(0, u), 934, COL(this.c(0x8f6fb4))); }
-      for (let k = 0; k < 4; k++) { const left = g.time - SV.wallAt[k] * 60; if (left > 0 && left < 200 && g.ph === PH.FIGHT) { const t = SV.wallTo[k] / 20, a = cl((200 - left) / 30) * (0.6 + 0.4 * Math.sin(this.t * 0.3)); for (let y = 34; y > -620; y -= 34) G.line(X(t), y, X(t), y - 18, 4, COL(0x70489b, a), 5, COL(0xb58ae0, 0.5 * a)); const A = X(w), B2 = X(t); sc.floorQuad(Math.min(A, B2), Math.max(A, B2), 0x70489b, 0.3 * a); sc.math('+' + LB[k], X((w + t) / 2), -150, 30, { a }); } } }
+      if (w > 0) { G.line(X(w), -900, X(w), 34, 9, COL(SIG.ink, 0.9)); G.line(X(w), -900, X(w), 34, 4.4, COL(0xe9d6ff)); } }
   }
   stepOf(g, k) { const w = Math.max(g.wl, g.wr); return w > (k ? SV.wallTo[k - 1] : 0); }
   tick(g, dt) {

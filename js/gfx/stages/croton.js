@@ -1,5 +1,5 @@
 // Croton: sân đền trên vách biển. Bóng cột dài dần theo hiệp đấu, dây đàn một sợi căng dọc sàn.
-import { Base, COL, paper, dot, box, cl, lerp, ez, R, tint, rn, WH, SH, TAU } from './base.js';
+import { Base, SIG, COL, paper, dot, box, cl, lerp, ez, R, tint, rn, WH, SH, TAU } from './base.js';
 import { CELL } from '../../core/const.js';
 import { SV } from '../../core/data.js';
 
@@ -35,6 +35,7 @@ export class Croton extends Base {
     this.layer(0.68); this.s('steps', 720, 0, {}); this.s('olive', -10, 0, { z: 1.15, r: Math.sin(this.t * 0.018) * 0.012 }); this.s('olive', 1476, 0, { z: 1.05, sx: -1, r: Math.sin(this.t * 0.02 + 2) * 0.012 }); const j = (x) => (this.jolt > 0.5 ? Math.sin(this.t * 2.4 + x) * this.jolt * 1.6 : 0);
     for (const x of [420, 570, 870, 1020]) this.s('col', x + j(x), -28, { z: 0.98 }); this.s('ped', 720 + j(3), -28 - 392 * 0.98 - 62, { sa: 0.2 }); this.crowd(G, 470, 7, 76, -26, 0.98, 3); this.s('stele', 232, 0, {}); this.s('lyre', 1216, 0, {}); this.strings(G, 1216);
     for (const x of [92, 1356]) this.s('brok', x, 0, { sx: x < 700 ? 1 : -1 }); void g;
+    this.veil(G, [0.24, 0.24, 0.2]); this.layer(1);
   }
   strings(G, x) { for (let k = 0; k < 5; k++) { const X = x - 20 + k * 10, v = this.pluck * Math.sin(this.t * (1.1 + k * 0.17)) * 5; G.line(X, -214, X + v, -150, 1.6, COL(0xfff3d0)); G.line(X + v, -150, X, -88, 1.6, COL(0xfff3d0)); } }
   floor(G, g) {
@@ -44,8 +45,12 @@ export class Croton extends Base {
   }
   // dây đàn một sợi dài 24 ô
   live(G, g) {
-    const sc = this.sc; if (!g.live) return; const y = -3, on = g.evK === 1, t = g.evT, T = SV.nodeTel, warn = on && t < T, amp = (on ? (warn ? 2 + 3.5 * (t / T) : 26 * Math.exp(-(t - T) / 12)) : 0.6) + this.pluck * 5; for (const x of [0, 1440]) { G.circle(x + 2, y + 3, 8, COL(SH, 0.25)); G.circle(x, y, 8, COL(0x8a5a24)); } const N = 72; let px = 0, py = y; for (let i = 1; i <= N; i++) { const u = i / N, v = y + Math.sin(u * Math.PI * (warn ? 12 : 2)) * Math.sin(this.t * 1.3) * amp; G.line(px, py, u * 1440, v, on ? 4 : 2.6, COL(this.c(on ? 0xb8741c : 0xa07a48), on ? 1 : 0.7), on ? 6 : 0, COL(0xffc860, 0.5)); px = u * 1440; py = v; }
-    if (!on) return; const LB = ['1/2', '1/3', '2/3', '1/4', '3/4'], EN = SV.nodes; for (let k = 0; k < 5; k++) { const x = EN[k][0] * 60, r = SV.nodeRad / 20, a = cl(t / 14) * (t > T ? cl(1 - (t - T) / 26) : 1), big = EN[k][1] / 16; const q = sc.fp(x, 0.5); if (warn) { G.arc(q[0], q[1] - 4, r, 3.4, this.t * 0.04, TAU, COL(0xc98a1c, a), 0, 0, 14, 0); G.oval(q[0], q[1], r * (1.6 - 0.6 * (t / T)), 18, 0, COL(0xe8a92a, 0.55 * a), 3); } else G.oval(q[0], q[1], r, 18, 0, COL(0xffd978, a), 0); G.line(x, -4, x, -60 - 34 * big, 2, COL(0xc98a1c, 0.7 * a)); sc.math(LB[k], x, -82 - 34 * big, 25 + 9 * big, { a, c: '#7a4a08' }); sc.txt('+' + EN[k][1], sc.st('b', 40, '#ffe27a', '#5a3b04', 6), x, -56 - 34 * big, 17 + 4 * big, { a }); }
+    const sc = this.sc; if (!g.live) return; const y = -3, on = g.evK === 1, t = g.evT, T = SV.nodeTel, warn = on && t < T, amp = (on ? (warn ? 2 + 3.5 * (t / T) : 26 * Math.exp(-(t - T) / 12)) : 0.6) + this.pluck * 5, a = on ? cl(t / 14) * (t > T ? cl(1 - (t - T) / 26) : 1) : 0, r = SV.nodeRad / 20;
+    // năm chỗ đứng có năng lượng: ô xanh trên sàn, vòng trắng khép dần tới lúc dây rung; ai đứng đúng chỗ thì ô đó sáng đặc
+    if (on) for (const [c, e] of SV.nodes) { const x = c * 60, q = sc.fp(x, 0.5), me = this.inZ(0, x - r, x + r) || this.inZ(1, x - r, x + r); this.zone(G, x - r, x + r, SIG.good, a, { f: warn ? (me ? 0.95 : 0.34 + 0.02 * e) : 1 }); if (warn) { const w = r * (1.9 - 1.1 * (t / T)); G.oval(q[0], q[1], w, w * 0.34, 0, COL(WH, 0.95 * a), 3.4); } else G.oval(q[0], q[1], r * 0.8, 15, 0, COL(WH, a)); }
+    for (const x of [0, 1440]) { G.circle(x + 2, y + 3, 8, COL(SH, 0.25)); G.circle(x, y, 8, COL(0x8a5a24)); }
+    const N = 72, P = [0, y]; for (let i = 1; i <= N; i++) { const u = i / N; P.push(u * 1440, y + Math.sin(u * Math.PI * (warn ? 12 : 2)) * Math.sin(this.t * 1.3) * amp); } if (on) G.path(P, 8, COL(SIG.ink, 0.75 * a)); G.path(P, on ? 4.4 : 2.6, COL(on ? 0xffc94a : this.c(0xa07a48), on ? 1 : 0.7));
+    if (a > 0.02) { const LB = ['1/2', '1/3', '2/3', '1/4', '3/4']; SV.nodes.forEach(([c, e], k) => { const x = c * 60, me = this.inZ(0, x - r, x + r) || this.inZ(1, x - r, x + r); this.pin(G, x, this.signY + (me ? Math.abs(Math.sin(this.t * 0.2)) * 9 : 0), [[LB[k], 25, 1], ['+' + e, 25]], me ? 0xffffff : SIG.good, a, 62); }); }
   }
   event(g, e) { if (e.t === 32 && e.p === 0 && e.a === 1) { this.pluck = 1.4; const sc = this.sc; for (const [c] of SV.nodes) sc.fx.ring(c * 60, -6, 10, 120, 0xffd978, 24, 9, { flat: 0.3 }); sc.fx.shock(720, -40, 700, 0.012, 30); } }
   tick(g, dt) { this.pluck *= Math.pow(0.95, dt); if (this.pluck < 0.02) this.pluck = 0; if (Math.random() < 0.012 * dt + this.jolt * 0.05) this.bits.push({ x: R(-200, 1640), y: R(-420, -300), t: 0, life: 260, s: R(0.7, 1.2), v: R(0.4, 1), p: R(0, 6) }); if (this.bits.length > 26) this.bits.shift(); void g; }

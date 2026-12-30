@@ -1,5 +1,5 @@
 // Torino, quê Lagrange: quảng trường nhà vòm, vương cung thánh đường Superga trên đồi, dãy Alps tuyết. Sàn võng thành lòng chảo thế năng. Bản làm tạm.
-import { Base, COL, paper, dot, box, cl, tint, shade, rn, WH, SH, TAU } from './base.js';
+import { Base, SIG, COL, paper, dot, box, cl, tint, shade, rn, WH, SH, TAU } from './base.js';
 import { PH, S } from '../../core/const.js';
 import { SV } from '../../core/data.js';
 
@@ -55,8 +55,7 @@ export class Torino extends Base {
     // khí cụ: ba vòng đồng quay, ba thiên thể đi quanh
     this.layer(0.74); const j = this.jolt > 0.5 ? Math.sin(this.t * 2.2) * this.jolt * 1.6 : 0; this.crowd(G, 60, 13, 104, -4, 0.96, 5); this.s('be', 720, 0, { z: 1.12 }); G.box(712, -146, 16, 24, COL(this.c(0xa87c2c))); const cy = -222, w = this.t * 0.012; for (let i = 0; i < 3; i++) this.s('vong', 720 + j, cy, { r: i * 1.05 + w, sx: 1.05 * (0.24 + 0.76 * Math.abs(Math.cos(w * 1.3 + i * TAU / 6))), sy: 1.05, sh: i ? 0 : 1 }); G.circle(720 + j, cy, 17, COL(this.c(0xf2c14a))); G.blob(720 + j, cy, 60, COL(0xffe08a, 0.45), 1.6, true); for (let i = 0; i < 3; i++) { const a = this.t * 0.03 + i * TAU / 3; G.circle(720 + j + Math.cos(a) * 60, cy + Math.sin(a) * 22, 7 - i, COL(this.c([0x7d9c3a, 0x2b5fa6, 0xc4502f][i])), 0); }
     this.layer(0.86); for (const x of [150, 470, 970, 1290]) { this.s('den', x, 0, { z: 1.2 }); G.blob(x, -186, T ? 130 : 50, COL(0xffd88a, T ? 0.55 : 0.16), 1.6, true); } for (const x of [40, 300, 1140, 1400]) this.s('chau', x, 0, { z: 1.02 });
-    // màn sương mỏng đẩy cảnh lùi ra sau cho người đấu nổi lên; lúc sàn võng thì cảnh tối bớt
-    G.screen(); G.box(0, 0, G.vw, G.vh, COL([0xe6eee8, 0xf2cba6, 0x27315f][T], [0.24, 0.2, 0.24][T])); if (this.dip > 0.02) G.box(0, 0, G.vw, G.vh, COL(0x16233a, [0.42, 0.42, 0.3][T] * this.dip));
+    this.veil(G, [0.42, 0.42, 0.3]);
     this.layer(1); this.gag(G);
   }
   floor(G, g) {
@@ -74,7 +73,7 @@ export class Torino extends Base {
   }
   // sàn võng: mép sau dâng thành lòng chảo hai bên, mũi tên trượt dốc về đáy, đáy là vòng sáng có ghim chỉ; dải số trước chân ai thì có mũi tên của người đó
   live(G, g) {
-    const k = this.dip; if (k < 0.02) return; const sc = this.sc, on = g.live && g.evK === 1, x0 = this.at, t = on ? g.evT : 999, T = SV.wellTel, act = t > T, run = act ? 5.5 : 1.6, HI = act ? 0xc9f25a : 0xffd24a, INK = 0x1f2a14, bl = act ? 1 : 0.72 + 0.28 * Math.sin(t * 0.32), H = 84 * k * (act ? 1 : 0.55 + 0.1 * Math.sin(t * 0.32)), up = (x) => { const d = Math.min(1, Math.abs(x - x0) / 620); return H * d * d * (3 - 2 * d); }, e = (x) => sc.fp(x, 0)[0];
+    const k = this.dip; if (k < 0.02) return; const sc = this.sc, on = g.live && g.evK === 1, x0 = this.at, t = on ? g.evT : 999, T = SV.wellTel, act = t > T, run = act ? 5.5 : 1.6, HI = act ? 0xc9f25a : 0xffd24a, INK = 0x1f2a14, bl = act ? 1 : 0.88 + 0.12 * Math.sin(t * 0.32), H = 84 * k * (act ? 1 : 0.55 + 0.1 * Math.sin(t * 0.32)), up = (x) => { const d = Math.min(1, Math.abs(x - x0) / 620); return H * d * d * (3 - 2 * d); }, e = (x) => sc.fp(x, 0)[0];
     for (let i = 0; i < 44; i++) { const a = -600 + i * 60, b = a + 60, A = e(a), D = e(b), ua = up(a), ub = up(b); if (ua + ub < 1) continue; G.poly([A, -16 - ua, D, -16 - ub, D, -15, A, -15], COL(this.c(i & 1 ? 0xcdbb8e : 0xbda878))); }
     for (let n = 1; n < 3; n++) { let px = 0, py = 0; for (let i = 0; i <= 44; i++) { const x = -600 + i * 60, X = e(x), Y = -16 - up(x) * n / 3; if (i && up(x) > 6) G.line(px, py, X, Y, 1.8, COL(0x7a6640, 0.6)); px = X; py = Y; } }
     { let px = e(-600), py = -16 - up(-600); for (const [w, c] of [[9, INK], [4.5, HI]]) { px = e(-600); py = -16 - up(-600); for (let i = 1; i <= 44; i++) { const x = -600 + i * 60, X = e(x), Y = -16 - up(x); G.line(px, py, X, Y, w, COL(c, k * (w > 5 ? 0.9 : bl))); px = X; py = Y; } } }
@@ -82,13 +81,12 @@ export class Torino extends Base {
     const p = sc.fp(x0, 0.5); for (const q of [-1, 1]) { const a = q < 0 ? 0 : x0 + 100, b = q < 0 ? x0 - 100 : 1440; if (b - a > 20) this.quad(G, a, b, 0, 1, 0x3a3420, 0.2 * k); }
     G.oval(p[0], p[1] + 2, 104, 21, 0, COL(INK, 0.9 * k)); G.oval(p[0], p[1], 96, 17, 0, COL(act ? 0x86ad2c : 0xe0a02a, k)); G.oval(p[0], p[1], 96, 17, 0, COL(HI, bl * k), 5); const s1 = (this.t * (act ? 0.045 : 0.022)) % 1; G.oval(p[0], p[1], 96 - 70 * s1, 17 - 12 * s1, 0, COL(WH, 0.8 * k * (1 - s1)), 3); G.blobE(p[0], -70, 90, 130, COL(HI, 0.3 * k), 1.6, true);
     // ghim chỉ đáy, treo cao hơn đầu người
-    { const y = Math.max(sc.top(-370, 232), -370) + Math.abs(Math.sin(this.t * 0.11)) * 9, z = 1 / G.cs * k; for (const [m, c] of [[7, INK], [0, HI]]) { G.box(x0 - (46 + m) * z, y - (30 + m) * z, (92 + 2 * m) * z, (38 + 2 * m) * z, COL(c, k), 9 * z); G.tri(x0 - (24 + m * 1.6) * z, y + 7 * z, x0 + (24 + m * 1.6) * z, y + 7 * z, x0, y + (32 + m * 1.7) * z, COL(c, k)); } sc.txt('ĐÁY', sc.st('b', 40, '#1f2a14', '#1f2a14', 0), x0, y - 11 * z, 27 * z, { a: k }); }
+    this.pin(G, x0, this.signY + Math.abs(Math.sin(this.t * 0.11)) * 9, [['ĐÁY', 27]], HI, k);
     if (!on) return;
     // mũi tên to trên sàn, trượt về đáy
-    for (const q of [-1, 1]) for (let i = 0; i < 6; i++) { const u = i * 130 + 130 - (t * run) % 130, x = x0 + q * (110 + u - 20); if (x < 24 || x > 1416) continue; const a = cl((u - 0) / 40, 0, 1) * k, A = sc.fp(x + 17 * q, 0.1), B = sc.fp(x - 17 * q, 0.5), C = sc.fp(x + 17 * q, 0.9), P = [A[0], A[1], B[0], B[1], C[0], C[1]]; G.path(P, 15, COL(INK, 0.85 * a)); G.path(P, 8, COL(HI, a * bl)); }
+    for (const q of [-1, 1]) for (let i = 0; i < 6; i++) { const u = i * 130 + 130 - (t * run) % 130, x = x0 + q * (110 + u - 20); if (x < 24 || x > 1416) continue; this.chev(G, x, -q, HI, cl(u / 40, 0, 1) * k, bl); }
     // ai đang đứng trên sàn: mũi tên ở dải số chỉ hướng bị kéo; trên đầu có dấu nhảy. Đang nhảy thì cả hai tắt
-    for (let i = 0; i < 2; i++) { const f = sc.fig[i], d = x0 - (f ? f.x : 0); if (!f || f.y > 4 || Math.abs(d) < 34) continue; const q = d > 0 ? 1 : -1, x = sc.fp(Math.floor(Math.min(23, g.p[i].x / 1200)) * 60 + 30, 1)[0] + q * (24 + (act ? (t * 1.4) % 10 : 3)), L = Math.min(62, Math.max(30, Math.abs(d) - 20)), y = 51, M = sc.pal[i].m; for (const [m, c] of [[4, WH], [0, M]]) { G.box(Math.min(x, x + q * (L - 18)) - m, y - 6 - m, L - 18 + 2 * m, 12 + 2 * m, COL(c, k), 3); G.tri(x + q * (L - 20 - m), y - 14 - m * 1.5, x + q * (L - 20 - m), y + 14 + m * 1.5, x + q * (L + m * 1.8), y, COL(c, k)); }
-      const z = 1 / G.cs, hy = Math.max(-f.y - 322, sc.top(-1e4, 200)) - Math.abs(Math.sin(this.t * 0.16)) * 10; if (Math.abs(f.x - x0) > 90 * z && g.p[i].st <= S.BSTUN) for (let n = 0; n < 2; n++) { const Y = hy + n * 17 * z, P = [f.x - 17 * z, Y + 13 * z, f.x, Y, f.x + 17 * z, Y + 13 * z]; G.path(P, 13 * z, COL(INK, k)); G.path(P, 6.5 * z, COL(WH, k)); } }
+    for (let i = 0; i < 2; i++) { const f = sc.fig[i], d = x0 - (f ? f.x : 0); if (!f || f.y > 4 || Math.abs(d) < 34) continue; this.push(G, g, i, d > 0 ? 1 : -1, Math.min(62, Math.max(30, Math.abs(d) - 20)), k, act ? (t * 1.4) % 10 : 3); if (Math.abs(f.x - x0) > 90 / G.cs && g.p[i].st <= S.BSTUN) this.hop(G, i, k); }
   }
   reset() { super.reset(); this.dip = 0; this.gt = -1; this.gk = 0; this.pat = 0; }
   event(g, e) { if (e.t === 32 && e.p === 6 && e.a === 1) { this.sc.shake(7); this.jolt = Math.max(this.jolt, 1); } }
