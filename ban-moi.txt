@@ -1,4 +1,4 @@
-20eb86da82da
+9bb7b2d6544d
 index.html
 quytich.html
 js/ai/bot.js
