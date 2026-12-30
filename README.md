@@ -64,6 +64,7 @@ Cân bằng được đo thế nào và đã đổi những số nào so với k
 ```
 npm test                                  # luật đấu, nút chạm, cùng đầu vào cùng kết quả, mọi bài học đều làm được, chế độ Quỹ Tích
 node tools/test-net.mjs 2                 # hai máy qua mạng giả lập: trễ, mất gói
+node tools/test-net-quytich.mjs           # như trên cho chế độ Quỹ Tích, cả lúc rớt mạng và lệch trận
 node tools/balance.mjs 24 2 0             # tỉ lệ thắng của mọi cặp, 24 trận mỗi cặp, máy cấp 2
 node tools/human.mjs 24 7                 # máy chơi vụng như người: né chậm, quên combo, bấm trượt (24 trận mỗi cặp của nhân vật số 7)
 node tools/spam.mjs 2 1                   # có lối đánh lười nào thắng được máy không
