@@ -1,0 +1,4 @@
+// In mã băm của nhiều trận Quỹ Tích. Chạy bằng node (nhân V8 của Chrome) và bằng bun (nhân JavaScriptCore của Safari), hai bản in phải giống hệt nhau.
+// Dùng: diff <(node tools/may-khac.mjs) <(bun tools/may-khac.mjs)
+import { Snap } from '../js/net/luu.js'; import { rulesQT } from '../js/net/rollback-qt.js'; import { Sim, KIND, VH } from '../js/quytich/sim.js'; import { MAPS } from '../js/quytich/maps.js'; import { Bot } from '../js/quytich/bot.js';
+const n = KIND.length, s = new Snap(); console.log('luat', rulesQT(n)); for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) for (let m = 0; m < MAPS.length; m++) { const S = new Sim([a, b], m, -1, VH), B = [new Bot(0, 2, 3 + m), new Bot(1, 1, 7 + b)], h = []; for (let f = 1; f <= 9000; f++) { S.step(B.map((q) => ({ ...q.input(S) }))); if (f % 1500 === 0) h.push(s.take(S, f).hash().toString(16)); } console.log(a, b, m, S.w.join('-'), h.join(' ')); }
