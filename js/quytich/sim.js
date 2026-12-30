@@ -99,12 +99,12 @@ export class Sim {
   }
   // thân đặc: chạm là dừng, muốn sang bên kia thì nhảy qua đầu; chỉ chiêu dịch chuyển (ghost) mới xuyên. Cả người cùng dời một khối nên không rung
   solid() {
-    const [p, q] = this.p, A = p.b, B = q.b, a = A.p, b = B.p; if (this.ph === 2 || p.ko || q.ko || p.ghost || q.ghost || p.dash && p.dash.k === 3 || q.dash && q.dash.k === 3) return;
+    const [p, q] = this.p, A = p.b, B = q.b, a = A.p, b = B.p; if (this.ph === 2 || p.ko || q.ko || p.ghost || q.ghost || p.dash && p.dash.k === 3 || q.dash && q.dash.k === 3) { this.sd = q.b.p[P].x > p.b.p[P].x ? 1 : -1; return; }
     // quãng dời tương đối trong khung này; đi nhanh thì dò từng chặng ngắn để không lọt qua nhau
     const mx = b[P].x - b[P].ox - a[P].x + a[P].ox, my = b[P].y - b[P].oy - a[P].y + a[P].oy, l = len(mx, my), n = l > 20 ? Math.ceil(l / 20) : 1; let g = null, bx = 0, by = 0;
-    for (let k = 1; k <= n; k++) { const z = k / n - 1; g = bodyGap(a, b, mx * z, my * z); if (g[0] < GAP) { bx = mx * z; by = my * z; break; } g = null; } if (!g) return;
-    const d = g[0]; let nx = d > 0.01 ? g[1] / d : g[1], ny = d > 0.01 ? g[2] / d : 0; const e = Math.min(GAP - d, 9); const top = Math.abs(ny) > 0.6;   // top: một người ở trên đầu người kia
-    if (!top) { ny *= 0.3; const m = len(nx, ny) || 1; nx /= m; ny /= m; }
+    for (let k = 1; k <= n; k++) { const z = k / n - 1; g = bodyGap(a, b, mx * z, my * z); if (g[0] < GAP) { bx = mx * z; by = my * z; break; } g = null; } if (!g) { this.sd = b[P].x > a[P].x ? 1 : -1; return; }   // sd: bên nào đứng bên nào lúc còn rời nhau, chạm rồi thì chỉ đẩy về đúng bên ấy
+    const d = g[0]; let nx = d > 0.01 ? g[1] / d : g[1], ny = d > 0.01 ? g[2] / d : 0; const top = Math.abs(ny) > 0.6 && Math.abs(b[P].y - a[P].y) > 110; const e = Math.min(GAP - d, top ? 9 : 24);   // top: một người ở trên đầu người kia
+    if (!top) { ny *= 0.3; if (nx * this.sd < 0.2) nx = this.sd * Math.max(0.5, Math.abs(nx)); const m = len(nx, ny) || 1; nx /= m; ny /= m; }
     const X = bx + nx * e, Y = by + ny * e, gA = A.gr > 0, gB = B.gr > 0;
     // chia phần dời: đang đứng thì không bị ép xuống sàn, không bị đẩy khỏi mép bệ hay vào tường
     const stuck = (z, dx) => { const h = z.p[P]; if (z.edge && Math.abs(h.x + dx) > z.edge - 34 && h.x * dx > 0) return 1; const w = z.gr > 0 && this.W[z.on]; return w && Math.abs(h.x + dx - w.x) > w.w / 2 - 24 && (h.x - w.x) * dx > 0 && this.gy(h.x + dx + (dx > 0 ? 30 : -30), z.gy - 40) > z.gy + 60 ? 1 : 0; };
