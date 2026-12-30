@@ -1,4 +1,4 @@
-a71fa8a6b8a2
+ebaaa577ff20
 index.html
 quytich.html
 js/ai/bot.js
@@ -55,7 +55,9 @@ js/gfx/stages/paris.js
 js/gfx/stages/torino.js
 js/gfx/stages/toulouse.js
 js/main.js
+js/net/luu.js
 js/net/qr.js
+js/net/rollback-qt.js
 js/net/rollback.js
 js/net/room.js
 js/net/signal.js
@@ -80,6 +82,7 @@ js/ui/demo.js
 js/ui/dom.js
 js/ui/fonts.js
 js/ui/learn.js
+js/ui/online-qt.js
 js/ui/online.js
 js/ui/parts.js
 js/ui/phim.js

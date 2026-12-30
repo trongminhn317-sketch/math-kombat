@@ -1,0 +1,7 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Hai máy trong một trang</title>
+<!-- Trang cho người làm game: mở game hai lần cạnh nhau để thử phòng chơi với bạn bè. ?w=844&h=390 là cỡ mỗi khung, ?t=1 giả màn cảm ứng. -->
+<style>body{margin:0;background:#888;display:flex;flex-wrap:wrap;gap:6px}iframe{border:0;background:#fff}</style>
+<body><script>
+const q = new URLSearchParams(location.search), w = +(q.get('w') || 844), h = +(q.get('h') || 390);
+for (const i of [0, 1]) { const f = document.createElement('iframe'); f.width = w; f.height = h; f.allow = 'microphone'; f.src = '../index.html'; f.title = i ? 'khách' : 'chủ phòng'; document.body.append(f); if (q.get('t')) f.onload = () => { const k = setInterval(() => { const a = f.contentWindow.app; if (a) { clearInterval(k); a.isTouch = true; a.layout(); } }, 100); }; }
+</script></body></html>
