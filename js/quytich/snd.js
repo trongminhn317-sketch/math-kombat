@@ -21,7 +21,7 @@ export function snd(so, sc, S, e) {
     case 'nova': L(10); break;
     case 'block': f.slap(2200, 0.06, 0.3, P); s.drum('wood', { g: 0.4, rate: 0.8, pan: P }); break;
     case 'hit': { const k = Math.min(1, e.a / 2.2), by = S.p[1 - i].ch; if (e.a < 0.45 && !f.ok('h' + i, 0.06)) break; f.slap(1900 - 700 * k, 0.07 + 0.06 * k, 0.4 + 0.4 * k, P); f.thump(170 - 40 * k, 44, 0.1 + 0.12 * k, 0.4 + 0.5 * k, P); if (e.a >= 0.9) f.boomy(0.3 + 0.5 * k, P); if (by) f.ping(740 + 370 * k, 0.12, P); else f.harp(440 + 147 * k, 0.12, P); break; }
-    case 'fall': f.whoosh(1400, 120, 0.7, 0.6, P); if (S.mi === 0 || S.mi === 4) { f.slap(700, 0.4, 0.8, P, 0.4); f.thump(90, 30, 0.4, 0.8, P); } break;
+    case 'dip': case 'rise': case 'fall': f.whoosh(1400, 120, 0.7, 0.6, P); if (S.mi === 0 || S.mi === 4) { f.slap(700, 0.4, 0.8, P, 0.4); f.thump(90, 30, 0.4, 0.8, P); } break;
     case 'ko': s.drum('kick', { g: 1, rate: 0.7 }); s.drum('school', { g: 1, rate: 0.62, rev: 0.6 }); s.drum('crash', { g: 0.6, rev: 0.5 }); s.tone({ f: 200, f1: 32, d: 0.9, g: 0.6 }); s.note('gong', 73.4, { t: s.c.currentTime + 0.12, g: 0.5, rev: 0.5 }); break;
     case 'end': if (i >= 0) f.fanfare(i ? 7 : 0, 0); break;
     default: break;

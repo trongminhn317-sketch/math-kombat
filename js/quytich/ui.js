@@ -1,7 +1,7 @@
 // Các màn của Quỹ Tích, ghép từ đúng những mảnh giao diện của game chính: thanh đầu trang, bục đứng, thẻ nhân vật, thẻ sàn, bảng tạm dừng, bảng kết quả.
 import { h, btn } from '../ui/dom.js';
 import { vuot } from '../ui/vuot.js';
-import { Stand, seg, face, look, moveIcon, vars, PICK, keycap } from '../ui/parts.js';
+import { Stand, seg, toggle, face, look, moveIcon, vars, PICK, keycap } from '../ui/parts.js';
 import { top, fixStack, settings } from '../ui/screens.js';
 import { phimBang } from '../ui/phim.js';
 import { INFO } from '../data/info.js';
@@ -12,9 +12,9 @@ import { CD, VH } from './sim.js';
 import { startQT, mem, keep, LV } from './mode.js';
 
 const N = CHARS.length, IMG = [0, 6, 2, 5, 1, 4], G = (c) => CHARS[c].g, name = (c) => INFO[G(c)].name;
-const NOTE = [['Bệ đá trên biển', 'Rơi xuống nước là thua hiệp. Bệ giữa đi lên đi xuống.'], ['Sáu bệ quay vòng', 'Sáu bệ bay quanh một tâm, nhảy đúng lúc để sang bên kia.'], ['Có tường, có tầng', 'Không có chỗ rơi. Văng vào tường thì dội ngược lại.'], ['Phẳng, không bệ', 'Chỉ có mặt đất và hai bức tường, hơn nhau ở đòn đánh.'], ['Năm nhịp cầu', 'Giữa các nhịp là nước. Hai bệ hai bên lên xuống ngược nhau.'], ['Kệ sách hai tầng', 'Không có chỗ rơi. Kệ cao để né, thang giữa đưa lên tầng trên.']];
+const NOTE = [['Bệ đá trên biển', 'Dưới bệ là nước, đừng để bị đánh văng xuống. Bệ giữa đi lên đi xuống.'], ['Năm bệ quay vòng', 'Năm bệ bay quanh một tâm, nhảy đúng lúc để sang bên kia.'], ['Có tường, có tầng', 'Không có chỗ rơi. Văng vào tường thì dội ngược lại.'], ['Phẳng, không bệ', 'Chỉ có mặt đất và hai bức tường, hơn nhau ở đòn đánh.'], ['Năm nhịp cầu', 'Giữa các nhịp là nước. Hai bệ hai bên lên xuống ngược nhau.'], ['Kệ sách hai tầng', 'Không có chỗ rơi. Kệ cao để né, thang giữa đưa lên tầng trên.']];
 // hình nhỏ các bệ của map, đặt trên ảnh nền
-const plan = (i) => { const M = MAPS[i], s = h('span.qplan'); s.innerHTML = `<svg viewBox="-1500 -1000 3000 1160" preserveAspectRatio="xMidYMax meet">${M.P.map((p) => { let x = p.x, y = p.y; if (p.k === 'orbit') { const a = p.i * Math.PI / 3; x += Math.cos(a) * p.rx; y += Math.sin(a) * p.ry - 160; } const mv = p.k === 'lift' || p.k === 'orbit'; return `<rect x="${Math.round(Math.max(-1500, x - p.w / 2))}" y="${Math.round(y)}" width="${Math.min(3000, p.w)}" height="${Math.max(56, Math.min(p.h, 170))}" rx="14" class="${mv ? 'mv' : ''}"/>`; }).join('')}</svg>`; return s; };
+const plan = (i) => { const M = MAPS[i], s = h('span.qplan'); s.innerHTML = `<svg viewBox="-1750 -1040 3500 1220" preserveAspectRatio="xMidYMax meet">${M.P.map((p) => { let x = p.x, y = p.y; if (p.k === 'orbit') { const a = p.i * 2 * Math.PI / p.n; x += Math.cos(a) * p.rx; y += Math.sin(a) * p.ry - 160; } const mv = p.k === 'lift' || p.k === 'orbit'; return `<rect x="${Math.round(Math.max(-1750, x - p.w / 2))}" y="${Math.round(y)}" width="${Math.min(3500, p.w)}" height="${Math.max(56, Math.min(p.h, 170))}" rx="14" class="${mv ? 'mv' : ''}"/>`; }).join('')}</svg>`; return s; };
 
 // nền riêng của Quỹ Tích: hai trục tọa độ và một điểm chạy, để lại nét đứt
 const CURVE = 'M-20 610C170 60 330 60 470 380S760 640 880 300 1120 60 1300 250';
@@ -27,7 +27,7 @@ const card = (app, c, k, hot) => h('article.mv', { style: vars(G(c)), cls: hot ?
 const cards = (app, c, at = -1) => [0, 1, 2, 3].map((k) => card(app, c, k, k === at));
 function moves(app, c, at = -1) { const e = h('div.mvs', null, h('h3', null, name(c) + ': bảng chiêu'), basics(app, c), h('div.grid', null, cards(app, c, at))); if (at >= 0) setTimeout(() => { const t = e.querySelector('.hot'); if (t) t.scrollIntoView({ block: 'center' }); }, 60); return e; }
 const sheet = (app, e) => app.modal(h('div.paper.sheet', null, e), { dismiss: 1, cls: 'big' });
-export const qhelp = (app, c = mem.ch) => sheet(app, h('div.mvs', null, h('h3', null, 'Cách chơi Quỹ Tích'), h('p', null, 'Đánh cho đối thủ hết máu, hoặc đánh văng khỏi bệ. Mỗi đòn trúng cho năng lượng, đủ 100 thì nút chiêu cuối hiện ra.'), basics(app, c), h('div.grid', null, cards(app, c))));
+export const qhelp = (app, c = mem.ch) => sheet(app, h('div.mvs', null, h('h3', null, 'Cách chơi Quỹ Tích'), h('p', null, 'Đánh cho đối thủ hết máu. Ai rơi khỏi sàn thì mất 20% máu rồi được bật lên lại; tắt mục này ở màn chọn sàn thì rơi là thua hiệp. Mỗi đòn trúng cho năng lượng, đủ 100 thì nút chiêu cuối hiện ra.'), basics(app, c), h('div.grid', null, cards(app, c))));
 
 // ---------- chọn nhân vật ----------
 export function qpick(app, q) {
@@ -49,10 +49,10 @@ export function qstage(app, q) {
   const cs = [st(0, 'Mỗi hiệp một sàn', 'Đổi sàn sau mỗi hiệp', h('span.qsix', null, MAPS.map((_, i) => img(i)))), ...MAPS.map((M, i) => st(i + 1, M.name, NOTE[i][0], img(i), plan(i)))], band = vuot(app, cs, { cls: 'stages', key: 1, pick: (i) => { s = i; app.snd.ui('pick'); paint(); } });
   const info = h('div.sti', null, [['Mỗi hiệp một sàn', 'Hiệp nào cũng sang sàn kế tiếp, từ sàn có bệ bay tới sàn phẳng.'], ...MAPS.map((M, i) => [M.name, NOTE[i][1]])].map(([b, p]) => h('div', null, h('b', null, b), h('p', null, p)))); const paint = () => { cs.forEach((c, i) => c.classList.toggle('on', i === s)); band.go(s, band.at < 0); [...info.children].forEach((e, i) => e.classList.toggle('on', i === s)); };
   const go = () => { q.s = mem.mp = s - 1; keep(); play(app, q.sel || [mem.ch, 1 - mem.ch], mem.mp); };
-  const el = h('section', null, net(), top(app, 'Chọn sàn đấu'), band.el, info, h('footer', null, h('div.lab', null, h('span', null, 'Thắng trước'), seg([[1, '1 hiệp'], [2, '2 hiệp'], [3, '3 hiệp'], [VH, 'Vô hạn']], mem.wn, (v) => { mem.wn = v; keep(); })), h('div.sp'), btn('Sàn ngẫu nhiên', () => { s = 1 + Math.floor(Math.random() * MAPS.length); paint(); app.snd.ui('pick'); }, '', { 'data-mute': 1 }), btn('VÀO TRẬN', go, 'main def big')));
+  const el = h('section', null, net(), top(app, 'Chọn sàn đấu'), band.el, info, h('footer', null, h('div.lab', null, h('span', null, 'Thắng trước'), seg([[1, '1 hiệp'], [2, '2 hiệp'], [3, '3 hiệp'], [VH, 'Vô hạn']], mem.wn, (v) => { mem.wn = v; keep(); })), toggle('Rơi chỉ mất 20% máu', mem.wr, (v) => { mem.wr = v; keep(); }), h('div.sp'), btn('Sàn ngẫu nhiên', () => { s = 1 + Math.floor(Math.random() * MAPS.length); paint(); app.snd.ui('pick'); }, '', { 'data-mute': 1 }), btn('VÀO TRẬN', go, 'main def big')));
   paint(); return { el, a: 0.1, enter: () => el.querySelector('.def').focus({ preventScroll: true }) };
 }
-export const play = (app, ch, map = mem.mp) => startQT(app, { ch: ch.slice(), map, need: mem.wn, lv: mem.lv, you: 0, names: ['Bạn', `Máy (${LV[mem.lv].toLowerCase()})`], onPause: (m) => qpause(app, m), onEnd: (m) => qresults(app, m) });
+export const play = (app, ch, map = mem.mp) => startQT(app, { ch: ch.slice(), map, need: mem.wn, wr: mem.wr, lv: mem.lv, you: 0, names: ['Bạn', `Máy (${LV[mem.lv].toLowerCase()})`], onPause: (m) => qpause(app, m), onEnd: (m) => qresults(app, m) });
 const toPick = (app, m) => app.leaveMatch('qpick', { sel: m.o.ch.slice() }).then(() => fixStack(app));
 
 // ---------- tạm dừng ----------
