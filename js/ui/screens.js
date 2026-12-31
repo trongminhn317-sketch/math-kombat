@@ -18,6 +18,7 @@ import { learn, home } from './learn.js';
 import { rank, record, rankLabel, banned } from './rank.js';
 import { VOHAN } from '../core/const.js';
 import { MOI } from '../data/moi.js';
+import { AD, vao, ra, doiMo } from './admin.js';
 export { book, arcade, online, learn, rank, keys };
 // Quỹ Tích chỉ tải khi cần: trang đầu hiện xong thì lặng lẽ tải trước, bấm vào là mở ngay
 let QT = null; const loadQT = () => (QT ? Promise.resolve(QT) : import('../quytich/ui.js').then((m) => (QT = m)));
@@ -134,12 +135,19 @@ const DI = { openQT };
 // ---------- cài đặt ----------
 // nút cứu khi mất tiếng, kèm một dòng tình trạng để quay màn hình gửi lại là biết kẹt ở đâu
 function loi(app) { const o = h('small.tinh', null, app.snd.tinh()), tm = setInterval(() => { if (o.isConnected) o.textContent = app.snd.tinh(); else if (o.moc) clearInterval(tm); if (o.isConnected) o.moc = 1; }, 400); return h('div.loi', null, btn('Mất tiếng? Bật lại', () => { app.snd.cuu(); app.save(); }, 'small'), o); }
+// đăng nhập admin: chỉ có một ô nhập mã
+function hoiMa(app, xong) {
+  const i = h('input', { type: 'password', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', maxlength: '40', 'aria-label': 'Mã admin', placeholder: 'Mã admin' }), loi = h('p.adl', { role: 'status' }), ok = btn('Đăng nhập', () => go(), 'main def'); let ban = 0;
+  const go = async () => { if (ban) return; ban = 1; ok.disabled = true; loi.textContent = 'Đang kiểm tra…'; let r = 0; try { r = await vao(i.value); } catch (e) { r = -1; } ban = 0; ok.disabled = false; if (r === true) { M.close(); app.toast('Đã đăng nhập admin'); xong(); return; } loi.textContent = r === -1 ? 'Trình duyệt này không kiểm tra được mã.' : 'Mã chưa đúng.'; i.select(); };
+  i.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); go(); } }); const M = app.modal(h('div.paper.ask.adm', null, h('h3', null, 'Đăng nhập admin'), i, loi, h('div.row', null, btn('Đóng', () => M.close(), '', { 'data-snd': 'back' }), ok)), { cls: 'dim' }); setTimeout(() => i.focus(), 60);
+}
 export function settings(app) {
   const s = app.set, sv = () => app.save(); const g = (t, ...k) => h('div.fs', null, h('h4', null, t), ...k);
   const body = h('div.setb'), ve = () => { body.replaceChildren(...[g('Âm thanh', slider('Tiếng động', s.sfx, (v) => { s.sfx = v; app.snd.apply(); app.snd.ui('tick'); }, sv), slider('Nhạc nền', s.mus, (v) => { s.mus = v; app.snd.apply(); }, sv), loi(app), IOS ? toggle('Hiện bảng Tạm dừng khi vào lại', s.bang, (v) => { s.bang = v ? 1 : 0; sv(); }) : null),
     g('Hình ảnh', h('div.lab', null, h('span', null, 'Chất lượng'), seg([['auto', 'Tự động'], [0, 'Nhẹ'], [1, 'Vừa'], [2, 'Đẹp']], s.q, (v) => { s.q = v; sv(); app.sizeScene(); })), toggle('Rung màn hình khi trúng đòn', s.shake, (v) => { s.shake = v; sv(); app.sizeScene(); }), toggle('Nháy sáng', s.flash, (v) => { s.flash = v; sv(); app.sizeScene(); })),
     app.isTouch ? g('Nút chạm', slider('Cỡ nút', (s.pad.size - 0.7) / 0.7, (v) => { s.pad.size = 0.7 + v * 0.7; if (app.touch.on) app.touch.layout(); }, sv), slider('Độ rõ', s.pad.op, (v) => { s.pad.op = Math.max(0.2, v); if (app.touch.on) app.touch.layout(); }, sv), toggle('Đổi bên cho người thuận tay trái', s.pad.swap, (v) => { s.pad.swap = v; sv(); }), toggle('Rung máy khi trúng đòn', s.vib, (v) => { s.vib = v; sv(); })) : null,
-    app.isTouch ? null : g('Phím bấm', h('p.note', null, 'Đổi phím tùy ý, bấm thử ngay bên cạnh. Tay cầm cắm vào là dùng được: X, Y là đòn W, E; A, B, RB là ba chiêu; giữ RT ra bản E; LT là chiêu cuối; LB là lướt.'), btn('Đổi phím và bấm thử', () => (app.match ? phimBang(app) : app.go('keys')), 'main'))].filter(Boolean)); }; ve();
+    app.isTouch ? null : g('Phím bấm', h('p.note', null, 'Đổi phím tùy ý, bấm thử ngay bên cạnh. Tay cầm cắm vào là dùng được: X, Y là đòn W, E; A, B, RB là ba chiêu; giữ RT ra bản E; LT là chiêu cuối; LB là lướt.'), btn('Đổi phím và bấm thử', () => (app.match ? phimBang(app) : app.go('keys')), 'main')),
+    AD.on ? g('Admin', toggle('Mở hết nhân vật Quỹ Tích', AD.mo, (v) => doiMo(v)), h('p.note', null, 'Bạn làm chủ phòng thì bạn bè trong phòng cũng chọn được mọi nhân vật.'), btn('Đăng xuất', () => { ra(); ve(); }, 'small')) : g('Admin', btn('Đăng nhập', () => hoiMa(app, ve), 'small'))].filter(Boolean)); }; ve();
   // về mặc định: chỉ những gì có ở màn hình này, không đụng tới hạng, nhân vật đã mở, bài đã học
   const rs = btn('Đặt lại mặc định', async () => { if (!await app.ask('Đặt lại cài đặt?', 'Âm thanh, hình ảnh, nút chạm và phím bấm về như lúc đầu. Hạng, nhân vật và bài đã học vẫn giữ nguyên.', 'Đặt lại')) return; resetSet(s); app.input.set = s; sv(); app.snd.apply(); app.sizeScene(); if (app.touch.on) app.touch.layout(); if (app.match && app.match.sc) app.match.sc.hud.keys = app.match.labels(); ve(); }, 'small rs');
   const el = h('section', null, top(app, 'Cài đặt', rs), h('div.scroll', null, body)); return { el, body, rs, a: 0.1, leave: () => { app.input.listen = null; } };

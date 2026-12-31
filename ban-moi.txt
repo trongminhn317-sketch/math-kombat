@@ -1,4 +1,4 @@
-4f1921f5be72
+7e87a1466f4f
 index.html
 quytich.html
 js/ai/bot.js
@@ -84,6 +84,7 @@ js/quytich/stage.js
 js/quytich/stage2.js
 js/quytich/touch.js
 js/quytich/ui.js
+js/ui/admin.js
 js/ui/app.js
 js/ui/arcade.js
 js/ui/book.js

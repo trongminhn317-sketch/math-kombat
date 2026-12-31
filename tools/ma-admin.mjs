@@ -1,0 +1,4 @@
+// Tạo mã admin mới: in mã ra màn hình đúng một lần, chỉ ghi muối và dấu băm vào js/ui/admin.js. Xong nhớ nâng phiên bản và chạy preload.mjs.
+import { readFileSync, writeFileSync } from 'fs'; import { randomInt, randomBytes } from 'crypto'; import { khoaCua, dauCua } from '../js/ui/admin.js';
+const A = 'abcdefghjkmnpqrstuvwxyz23456789', ma = [0, 1, 2].map(() => Array.from({ length: 4 }, () => A[randomInt(A.length)]).join('')).join('-'), muoi = randomBytes(16).toString('hex'), dau = await dauCua(await khoaCua(ma, muoi));
+const f = new URL('../js/ui/admin.js', import.meta.url), s = readFileSync(f, 'utf8'), r = s.replace(/MUOI = '[^']*', DAU = '[^']*'/, `MUOI = '${muoi}', DAU = '${dau}'`); if (r === s) throw new Error('không thấy chỗ ghi dấu băm'); writeFileSync(f, r); console.log('Mã admin mới:', ma);
