@@ -197,3 +197,6 @@ kbd { display:inline-block; min-width:1.7em; padding:.02em .45em; border-radius:
 .lqt .detail { background-image:linear-gradient(#1d7f8c1a 1px,transparent 1px),linear-gradient(90deg,#1d7f8c1a 1px,transparent 1px); background-size:1.25rem 1.25rem; background-position:-1px -1px } .lqt .detail { border-top:.2rem dashed #1d7f8c } .lqt .qplan rect.mv { fill:#6cc7d3 } .onm2 .seg button.on:nth-child(2) { background:#1d7f8c; color:#fff }
 /* ô chưa vào lần nào: dấu chấm than đỏ ở góc, cùng kiểu với số tin nhắn chưa đọc */
 .item.chua { overflow:visible } .item.chua::before { border-radius:.35rem 0 0 .35rem } .item.chua::after { content:"!"; position:absolute; right:-.45rem; top:-.45rem; width:1.6rem; height:1.6rem; border-radius:50%; background:var(--red); color:#fff; font:900 1.1rem/1.6rem var(--ui); text-align:center; box-shadow:0 0 0 .12rem #fff }
+
+/* Quỹ Tích: nhân vật chưa tới ngày mở */
+.card.khoa { background:#2b2e38; color:#ffd23f } .card.khoa .mo { position:absolute; top:.3rem; right:.3rem; padding:.05rem .4rem; border-radius:.3rem; background:#ffd23f; color:#171922; font:800 .78rem/1.35 var(--txt,inherit); font-style:normal } .mvb.kin { cursor:default; opacity:.75 } .mvb.kin .qk { flex:none; width:2.1rem; height:2.1rem; border-radius:.35rem; background:#2b2e38; color:#ffd23f; display:grid; place-items:center; font:400 1.2rem var(--big) }

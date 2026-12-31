@@ -1,12 +1,13 @@
 // Các màn của Quỹ Tích, ghép từ đúng những mảnh giao diện của game chính: thanh đầu trang, bục đứng, thẻ nhân vật, thẻ sàn, bảng tạm dừng, bảng kết quả.
 import { h, btn } from '../ui/dom.js';
 import { vuot } from '../ui/vuot.js';
-import { Stand, seg, toggle, face, look, vars, PICK, keycap } from '../ui/parts.js';
+import { Stand, seg, toggle, face, look, bong, HV, vars, PICK, keycap } from '../ui/parts.js';
 import { top, fixStack, settings } from '../ui/screens.js';
 import { phimBang } from '../ui/phim.js';
 import { INFO } from '../data/info.js';
 import { PAL } from '../gfx/c2d.js';
 import { CHARS } from './chars.js';
+import { daMo, ngayMo } from './khoa.js';
 import { MAPS } from './maps.js';
 import { drawIcon } from './icons.js';
 import { CD, VH } from './sim.js';
@@ -27,6 +28,9 @@ const K = (app, k, t) => (app.isTouch ? h('kbd', null, t) : keycap(app, k));
 export function basics(app, c) { const t = app.isTouch, r = (k, s) => h('li', null, k, ' ', s); return h('ul.basic', { style: vars(G(c)) }, r(t ? h('kbd', null, 'Cần ←→') : [K(app, 'L'), K(app, 'R')], 'đi lại, đang bay thì lái'), r(t ? h('kbd', null, 'Cần ↑') : K(app, 'U'), 'giữ cho đầy thanh trên đầu rồi nhảy, giữ tiếp để lơ lửng, đang bay nhả ra rồi gạt lên là nhảy tiếp, chạm tường thì đạp bật ra'), r(t ? h('kbd', null, 'Cần ↓') : K(app, 'D'), 'đỡ đòn'), r(K(app, 'W', 'ĐÁNH'), 'bấm là đánh nhanh, giữ rồi thả là đánh văng, đòn đi về phía đang đẩy cần'), r(t ? h('kbd', null, '1 2 3') : [K(app, 'S1'), K(app, 'S2'), K(app, 'S3')], t ? 'kéo để ngắm rồi thả, bấm nhanh thì tự ngắm' : 'ra chiêu, tự ngắm về phía đối thủ')); }
 const qicon = (c, k, px) => { const e = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); e.width = e.height = Math.round(px * d); e.className = 'mic'; drawIcon(e, c, k, PAL[G(c)], e.width); return e; };
 const card = (app, c, k, hot) => h('article.mv', { style: vars(G(c)), cls: hot ? 'hot' : '' }, h('div.mvh', null, qicon(c, k, 44), h('div', null, h('b', null, CHARS[c].n[k]), h('small', null, k === 3 ? 'Chiêu cuối · cần 100 năng lượng' : `Chiêu ${k + 1} · hồi ${String(Math.round(CD[c][k] / 6) / 10).replace('.', ',')} giây`))), h('p', null, CHARS[c].mv[k]));
+// nhân vật chưa tới ngày mở: ô là bóng đen, tên và chiêu đều là ???
+export const theKhoa = (c, on) => h('button.card.khoa', { type: 'button', 'data-mute': 1, style: HV, 'aria-label': `Nhân vật chưa mở, mở khoá ${ngayMo(c)}`, on: { click: on } }, bong(G(c), 96), h('b', null, '???'), h('i.mo', null, ngayMo(c)));
+export const tinKhoa = (c) => [h('div.dh', null, h('b', null, '???'), h('small', null, `Mở khoá ${ngayMo(c)}`)), h('p', null, `Nhân vật này chưa lộ mặt, tới ngày ${ngayMo(c)} là chơi được.`)];
 export const cards = (app, c, at = -1) => [0, 1, 2, 3].map((k) => card(app, c, k, k === at));
 function moves(app, c, at = -1) { const e = h('div.mvs', null, h('h3', null, name(c) + ': bảng chiêu'), basics(app, c), h('div.grid', null, cards(app, c, at))); if (at >= 0) setTimeout(() => { const t = e.querySelector('.hot'); if (t) t.scrollIntoView({ block: 'center' }); }, 60); return e; }
 const sheet = (app, e) => app.modal(h('div.paper.sheet', null, e), { dismiss: 1, cls: 'big' });
@@ -34,15 +38,15 @@ export const qhelp = (app, c = mem.ch) => sheet(app, h('div.mvs', null, h('h3', 
 
 // ---------- chọn nhân vật ----------
 export function qpick(app, q) {
-  const sel = q.sel || (q.sel = [mem.ch, N > 1 ? mem.ch ? 0 : 7 : 0]); let turn = 0, shown = sel[0]; const A = new Stand(app, { face: 1, idle: 1 }), D = new Stand(app, { face: -1, idle: 1 });
+  const sel = q.sel || (q.sel = [mem.ch, N > 1 ? mem.ch ? 0 : 7 : 0]), kh = CHARS.map((_, c) => !daMo(c)); let turn = 0, shown = sel[0]; const A = new Stand(app, { face: 1, idle: 1 }), D = new Stand(app, { face: -1, idle: 1 });
   const side = (i, s) => h('div.side', { cls: i ? 'r' : 'l' }, h('button.slot', { type: 'button', 'data-snd': 'tick', on: { click: () => { turn = i; shown = sel[i]; paint(); } } }, h('em', null, i ? 'Máy' : 'Bạn'), s.cv, h('div.nm', null, h('b'), h('small')))); const L = side(0, A), R = side(1, D), detail = h('div.detail');
-  const cs = CHARS.map((_, c) => h('button.card', { type: 'button', 'data-mute': 1, style: vars(G(c)), 'aria-label': name(c), on: { click: () => choose(c) } }, look(G(c), 96), h('b', null, name(c)), h('i.mk'))), band = vuot(app, cs, { cls: N < 5 ? 'it' : '', pick: (j) => choose(j) });
+  const cs = CHARS.map((_, c) => kh[c] ? theKhoa(c, () => choose(c)) : h('button.card', { type: 'button', 'data-mute': 1, style: vars(G(c)), 'aria-label': name(c), on: { click: () => choose(c) } }, look(G(c), 96), h('b', null, name(c)), h('i.mk'))), band = vuot(app, cs, { cls: N < 5 ? 'it' : '', pick: (j) => choose(j) });
   const next = btn('Chọn sàn ›', () => { mem.ch = sel[0]; keep(); app.go('qstage', { sel: sel.slice() }); }, 'main def'), lv = h('div.lab', null, h('span', null, 'Máy đấu'), seg(LV.map((t, i) => [i, t]), mem.lv, (v) => { mem.lv = v; keep(); }));
-  const el = h('section', null, net(), top(app, 'Quỹ Tích', lv, btn('Bảng chiêu', () => sheet(app, moves(app, shown))), next), h('div.pk', null, L, h('div.mid', null, h('div.mams', null, band.el), detail), R));
-  function choose(c) { if (sel[turn] === c && shown === c) return; if (sel[1 - turn] === c && N > 1) { sel[1 - turn] = sel[turn]; (turn ? A : D).set(G(sel[1 - turn]), 0, null); } sel[turn] = c; shown = c; app.snd.ui('pick'); paint(); (turn ? D : A).set(G(c), alt(turn), PICK[G(c)].slice(0, 2)); }   // hai bên không trùng người: chọn người của bên kia thì đổi chỗ
+  const el = h('section', null, net(), top(app, 'Quỹ Tích', lv, btn('Bảng chiêu', () => sheet(app, moves(app, kh[shown] ? sel[turn] : shown))), next), h('div.pk', null, L, h('div.mid', null, h('div.mams', null, band.el), detail), R));
+  function choose(c) { if (kh[c]) { if (shown !== c) { shown = c; app.snd.ui('tick'); paint(); } return; } if (sel[turn] === c && shown === c) return; if (sel[1 - turn] === c && N > 1) { sel[1 - turn] = sel[turn]; (turn ? A : D).set(G(sel[1 - turn]), 0, null); } sel[turn] = c; shown = c; app.snd.ui('pick'); paint(); (turn ? D : A).set(G(c), alt(turn), PICK[G(c)].slice(0, 2)); }   // hai bên không trùng người: chọn người của bên kia thì đổi chỗ
   const alt = (i) => (i === 1 && sel[0] === sel[1] ? 1 : 0);
-  function paint() { [[A, L, 0], [D, R, 1]].forEach(([s, e, i]) => { const g = G(sel[i]), P = PAL[g]; s.set(g, alt(i)); e.classList.toggle('on', turn === i); for (const [k, v] of [['--m', P.m], ['--l', P.l], ['--d', P.d]]) e.style.setProperty(k, v); e.querySelector('.nm b').textContent = name(sel[i]); e.querySelector('.nm small').textContent = turn === i ? CHARS[sel[i]].style : 'Chạm vào đây để đổi'; }); cs.forEach((e, c) => { e.classList.toggle('p1', sel[0] === c); e.classList.toggle('p2', sel[1] === c); }); band.go(sel[turn], band.at < 0); info(); }
-  function info() { const g = G(shown), I = INFO[g]; detail.replaceChildren(h('div.dh', null, h('b', null, I.name), h('small', null, I.epi + ' · ' + I.years)), h('p', null, CHARS[shown].how), h('div.dr', null, h('div.four.qfour', null, CHARS[shown].n.map((m, k) => h('button.mvb', { type: 'button', style: vars(g), 'data-snd': 'page', on: { click: () => sheet(app, moves(app, shown, k)) } }, qicon(shown, k, 34), h('span', null, h('b', null, m), h('small', null, CHARS[shown].mv[k]))))))); detail.style.setProperty('--m', PAL[g].m); }
+  function paint() { [[A, L, 0], [D, R, 1]].forEach(([s, e, i]) => { const g = G(sel[i]), P = PAL[g]; s.set(g, alt(i)); e.classList.toggle('on', turn === i); for (const [k, v] of [['--m', P.m], ['--l', P.l], ['--d', P.d]]) e.style.setProperty(k, v); e.querySelector('.nm b').textContent = name(sel[i]); e.querySelector('.nm small').textContent = turn === i ? CHARS[sel[i]].style : 'Chạm vào đây để đổi'; }); cs.forEach((e, c) => { e.classList.toggle('p1', sel[0] === c); e.classList.toggle('p2', sel[1] === c); }); band.go(kh[shown] ? shown : sel[turn], band.at < 0); info(); }
+  function info() { if (kh[shown]) { detail.replaceChildren(...tinKhoa(shown), h('div.dr', null, h('div.four.qfour', null, [0, 1, 2, 3].map((k) => h('div.mvb.kin', null, h('i.qk', null, '?'), h('span', null, h('b', null, '???'), h('small', null, k === 3 ? 'Chiêu cuối' : `Chiêu ${k + 1}`))))))); detail.style.setProperty('--m', HV['--m']); return; } const g = G(shown), I = INFO[g]; detail.replaceChildren(h('div.dh', null, h('b', null, I.name), h('small', null, I.epi + ' · ' + I.years)), h('p', null, CHARS[shown].how), h('div.dr', null, h('div.four.qfour', null, CHARS[shown].n.map((m, k) => h('button.mvb', { type: 'button', style: vars(g), 'data-snd': 'page', on: { click: () => sheet(app, moves(app, shown, k)) } }, qicon(shown, k, 34), h('span', null, h('b', null, m), h('small', null, CHARS[shown].mv[k]))))))); detail.style.setProperty('--m', PAL[g].m); }
   paint(); return { el, at: [0.5, 0.5, 1], a: 0.1, tick: (dt) => { A.tick(dt); D.tick(dt); }, enter: () => next.focus({ preventScroll: true }) };
 }
 
