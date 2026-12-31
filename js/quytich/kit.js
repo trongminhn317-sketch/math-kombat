@@ -9,7 +9,7 @@ export const K = [
   { n: 'Cauchy', sp: 7.5, cd: [150, 200, 180], tap: 9, hv: 14, rw: 26, tk: 0.74 },
   { n: 'Dirichlet', sp: 7.0, cd: [200, 180, 150], tap: 6, hv: 10, rw: 18, tk: 1.05 },
   { n: 'Fermat', sp: 7.3, cd: [95, 210, 260], tap: 4.5, hv: 8, rw: 10, tk: 1.05 },
-  { n: 'Duck Sin', sp: 8.0, cd: [150, 230, 240], tap: 7.5, hv: 12, rw: 18, tk: 0.8 },
+  { n: 'Duck Sin', sp: 8.0, cd: [330, 300, 480], tap: 7.5, hv: 12, rw: 18, tk: 0.8 },
   { n: 'Lagrange', sp: 6.9, cd: [240, 270, 340], tap: 6, hv: 11, rw: 12, tk: 1.04 },
 ];
 // ---- cột, tường, cầu dựng tạm: nối vào danh sách bệ sau bệ của map
@@ -25,8 +25,8 @@ export function put(S, k, ow, o) { const z = { k, ow, id: S.xid++, t: 0, hp: 3, 
 function sap(S, z, s) { z.sl = 0; const e = S.p[1 - z.ow], t = e.b.p[P], u = (t.x - z.x) * s; if (z.hs !== 1 || e.ko || e.inv > 0 || u < -20 || u > z.w / 2 + 110 || Math.abs(t.y - z.by + 110) > 200) return; z.hs = 2; S.emit('bounce', z.ow, z.x + s * 50, z.by - 110); S.hurt(e, 7, s, -0.9, 21, t.x, t.y, { stun: 24, fz: 8, pw: 2.1, at: N }); }
 // ngăn kéo bật ra: tường trượt dọc sàn, húc ai thì đẩy người ấy đi theo, tới mép bệ hoặc hết đà thì đứng lại
 // chiêu khắc chiêu: vật bay của đối thủ (kind trong K) ở trong vòng r thì tan. Trả về số vật đã phá
-const NAM = ['wave', 'dov', 'qil', 'ray', 'pln', 'min', 'ring', 'whl'];   // nắm đấm và dãy số của Cauchy phá được cả vòng nhân tử lẫn bánh xe
-const BAY = ['wave', 'dov', 'qil', 'ray', 'pln', 'min'];
+const NAM = ['wave', 'dov', 'qil', 'ray', 'pln', 'min', 'ring', 'whl', 'chu'];   // nắm đấm và dãy số của Cauchy phá được cả vòng nhân tử lẫn bánh xe
+const BAY = ['wave', 'dov', 'qil', 'ray', 'pln', 'min', 'chu'];
 export function pha(S, ow, x, y, r, K = BAY) { let n = 0; for (const z of S.o) if (z.ow !== ow && !z.dead && K.includes(z.k) && len(z.x - x, z.y - y) < r) { z.dead = 1; n++; S.emit('puff', z.ow, z.x, z.y); } return n; }
 // tia sáng và vòng số dư chạm bom của đối thủ thì bom nổ ngay tại chỗ, đứng gần bom là chủ nó cũng dính
 function moi(S, o, r) { for (const z of S.o) if (z.k === 'min' && z.ow !== o.ow && !z.dead && len(z.x - o.x, z.y - o.y) < r) { z.dead = 1; S.emit('boom', o.ow, z.x, z.y, 150, z.pr); const v = S.p[z.ow], t = v.b.p[P]; if (len(t.x - z.x, t.y - z.y) < 170) S.hurt(v, 9, t.x - z.x, -120, 19, t.x, t.y, { stun: 22, fz: 6, pw: 1.6, at: P }); } }
@@ -99,8 +99,10 @@ export const SK = {
   ],
   6: [
     (S, q, e, A, an) => { cast(q, an, 32); S.add('cry', q.i, { x: q.b.p[H].x, y: q.b.p[H].y, dx: A.x, dy: A.y }); },
-    (S, q, e, A) => { cast(q, 2.7, 26, 'raise'); const s = A.auto ? (e.b.p[P].x > q.b.p[P].x ? 1 : -1) : A.x >= 0 ? 1 : -1, t = e.b.p[P]; let y = S.gy(t.x, t.y - 40); if (y > 700) y = S.gy(q.b.p[P].x, q.b.p[P].y - 40); if (y > 700) y = 0; S.add('car', q.i, { x: t.x - s * 1050, y, s, hit: 0 }); },
-    (S, q, e, A, an) => { cast(q, an, 26); S.add('fla', q.i, { x: q.b.p[HF].x, y: q.b.p[HF].y, dx: A.x, dy: A.y }); },
+    // giơ điện thoại nháy đèn, rồi xe đen lao tới (t âm: xe chờ nháy xong mới bóp còi)
+    (S, q, e, A, an) => { cast(q, an, 26); S.add('fla', q.i, { x: q.b.p[HF].x, y: q.b.p[HF].y, dx: A.x, dy: A.y }); const s = A.auto ? (e.b.p[P].x > q.b.p[P].x ? 1 : -1) : A.x >= 0 ? 1 : -1, t = e.b.p[P]; let y = S.gy(t.x, t.y - 40); if (y > 700) y = S.gy(q.b.p[P].x, q.b.p[P].y - 40); if (y > 700) y = 0; S.add('car', q.i, { t: -8, x: t.x - s * 1050, y, s, hit: 0 }); },
+    // một người bạn chạy ra hét thay: mấy, cái, thằng, ngang… TỜ
+    (S, q, e, A) => { cast(q, 2.7, 22, 'raise'); const p = q.b.p[P], s = A.auto ? (e.b.p[P].x > p.x ? 1 : -1) : A.x >= 0 ? 1 : -1, g = S.gy(p.x - s * 72, p.y - 40); S.add('ban', q.i, { x: p.x - s * 72, y: g < p.y + 260 ? g : p.y + 90, s }); },
   ],
 };
 // chiêu cuối: tên vật thể của từng người. Luật của năm người đầu ở cuoi.js, của Duck Sin ở OB.duk bên dưới
@@ -145,12 +147,28 @@ export const OB = {
   ray(S, o, q, e) { for (let k = 0; k < 2 && !o.dead; k++) { moi(S, o, 46); const w = fly(S, o, 5); if (w) { o.tr.push(o.x, o.y); S.emit('bounce', o.ow, o.x, o.y); if (w !== 1) bash(S, w, o.ow, 1); if (++o.bn > 4) { o.dead = 1; break; } } const h = S.near(e, o.x, o.y, 16); if (h >= 0) { o.dead = 1; const t = e.b.p[h], far = 1 + 0.12 * Math.min(3, o.bn); S.hurt(e, 8.5 * far, o.vx, o.vy - 4, 13, t.x, t.y, { stun: 15, fz: 4, pw: 1.2, at: h }); S.emit('spark', o.ow, o.x, o.y); } } if (o.t > 75 || o.y > 1100) o.dead = 1; },
   qil(S, o, q, e) { o.a += 0.55; moi(S, o, 58); pha(S, o.ow, o.x, o.y, 58, ['dov']); const c = q.b.p[N]; if (!o.bk) { o.vx *= 0.94; o.vy *= 0.94; if (fly(S, o, 12, 0)) S.emit('bounce', o.ow, o.x, o.y); if (o.t > 26) { o.bk = 1; o.last = -99; } } else { const dx = c.x - o.x, dy = c.y - o.y, d = len(dx, dy) || 1, v = Math.min(27, 6 + (o.t - 26) * 1.1); o.vx = dx / d * v; o.vy = dy / d * v; o.x += o.vx; o.y += o.vy; if (d < 56) { o.dead = 1; q.cd[1] = Math.max(0, q.cd[1] - 50); return; } } if (o.t - o.last > 60) { const h = S.near(e, o.x, o.y, 28); if (h >= 0) { o.last = o.t; const t = e.b.p[h]; S.hurt(e, 6, o.vx, o.vy - 6, o.bk ? 12 : 9, t.x, t.y, { stun: 15, fz: 3, pw: 1, at: h }); } } if (o.t > 130 || q.ko) o.dead = 1; },
   dec(S, o, q, e) { const t = e.b.p[N], d = len(t.x - o.x, t.y - o.y), a = e.b.act, sw = a && a.W && a.t >= a.W && a.t < a.W + 12 && len(e.b.p[T].x - o.x, e.b.p[T].y - o.y) < 90; if (o.t > 20 && (sw || o.t > 80 || d < 74)) { o.dead = 1; S.emit('boom', o.ow, o.x, o.y, 165, 0); if (d < 185) S.hurt(e, 10, t.x - o.x, t.y - o.y - 50, 19, t.x, t.y, { stun: 22, fz: 6, pw: 1.8 }); } },
-  cry(S, o, q, e) { const h = q.b.p[H]; if (q.ko || q.b.stun > 0) { o.dead = 1; return; } o.x = h.x; o.y = h.y; if (o.t === 5 || o.t === 13 || o.t === 21) { S.emit('yell', o.ow, o.x, o.y, (o.t - 5) / 8, o.dx, o.dy); const t = e.b.p[N], X = t.x - o.x, Y = t.y - o.y, d = len(X, Y) || 1; if (d < 380 && (X * o.dx + Y * o.dy) / d > 0.62) S.hurt(e, 5, o.dx, o.dy - 0.3, o.t === 21 ? 19 : 9, t.x, t.y, { stun: 14, fz: 2, pw: 0.8 }); for (const z of S.o) if (z.ow !== o.ow && ['wave', 'dov', 'qil', 'ray', 'whl', 'pln', 'min'].includes(z.k)) { const a = z.x - o.x, b = z.y - o.y, l = len(a, b) || 1; if (l < 400 && (a * o.dx + b * o.dy) / l > 0.6) { z.dead = 1; S.emit('puff', z.ow, z.x, z.y); } } for (const z of S.W) if (z.ex && Math.abs(z.x - o.x) < 330 && (z.x - o.x) * o.dx > 0 && Math.abs(z.y - o.y) < 260) bash(S, z, o.ow, 1); } if (o.t > 30) o.dead = 1; },
+  // Nooooooo: hét dài đúng bằng tiếng, 13 đợt sóng, đợt sau xa hơn đợt trước. Vừa hét vừa đi, nhảy được; ra đòn khác hay bị đánh trúng thì nín
+  cry(S, o, q, e) {
+    const h = q.b.p[H], a = q.b.act; if (q.ko || q.b.stun > 0 || o.t > 6 && (q.hold > 0 || q.dash || a && a.n !== 'cast' && a.n !== 'win' && a.end !== 22)) { o.dead = 1; S.emit('hush', o.ow, o.x, o.y); return; } o.x = h.x; o.y = h.y; if (o.dx * q.b.f < 0 && Math.abs(o.dx) > 0.3) o.dx = -o.dx;
+    if (o.t < 5 || (o.t - 5) % 12) return; const n = (o.t - 5) / 12, cuoi = n === 12, R = 240 + 26 * n, c = e.b.p[N], X = c.x - o.x, Y = c.y - o.y, d = len(X, Y) || 1; S.emit('yell', o.ow, o.x, o.y, n, o.dx, o.dy);
+    if (d < R && (X * o.dx + Y * o.dy) / d > 0.62) S.hurt(e, cuoi ? 7 : 1.3, o.dx, o.dy - (cuoi ? 0.45 : 0.1), cuoi ? 25 : 5, c.x, c.y, cuoi ? { stun: 26, fz: 7, pw: 2 } : { stun: 7, fz: 0, pw: 0.5 });
+    for (const z of S.o) if (z.ow !== o.ow && ['wave', 'dov', 'qil', 'ray', 'whl', 'pln', 'min', 'chu'].includes(z.k)) { const u = z.x - o.x, v = z.y - o.y, l = len(u, v) || 1; if (l < R && (u * o.dx + v * o.dy) / l > 0.6) { z.dead = 1; S.emit('puff', z.ow, z.x, z.y); } }
+    if (n % 4 === 0) for (const z of S.W) if (z.ex && Math.abs(z.x - o.x) < R && (z.x - o.x) * o.dx > 0 && Math.abs(z.y - o.y) < 260) bash(S, z, o.ow, 1); if (cuoi) o.dead = 1;
+  },
+  // người bạn: bốn chữ bay về phía đối thủ, rồi gọi chữ TỜ
+  ban(S, o, q, e) { if (q.ko) { o.dead = 1; return; } if (o.t === 3) S.emit('may', o.ow, o.x, o.y); const t = e.b.p[N], n = (o.t - 8) / 16; if (n >= 0 && n < 4 && n === Math.floor(n)) { const x = o.x + o.s * 40, y = o.y - 135, X = t.x - x, Y = t.y - y, d = len(X, Y) || 1; S.add('chu', o.ow, { n, x, y, vx: X / d * 17, vy: Y / d * 17 }); } if (o.t === 70) S.add('to', o.ow, { x: e.b.p[P].x, y: e.b.p[P].y - 430, g: 0, v: 0, st: 0, hit: 0 }); if (o.t > 112) o.dead = 1; },
+  chu(S, o, q, e) { o.x += o.vx; o.y += o.vy; const h = S.near(e, o.x, o.y, 34); if (h >= 0) { o.dead = 1; const t = e.b.p[h]; S.hurt(e, 1, o.vx, o.vy - 5, 5, t.x, t.y, { stun: 9, fz: 1, pw: 0.6, at: h }); } if (o.t > 40) o.dead = 1; },
+  // chữ TỜ: đuổi theo trên đầu 14 khung, đứng khựng một nhịp rồi rơi rầm xuống. Đang bay mà dính thì bị nện thẳng xuống
+  to(S, o, q, e) {
+    const t = e.b.p[P]; if (o.st === 0) { if (o.t < 14) { o.x += clamp(t.x - o.x, -13, 13); o.y += clamp(t.y - 430 - o.y, -16, 16); } if (o.t >= 27) { o.st = 1; o.v = 26; S.emit('to', o.ow, o.x, o.y); } return; }
+    if (o.st === 1) { o.v += 5; const y0 = o.y; o.y += o.v; const g = S.gy(o.x, y0); if (!o.hit && Math.abs(t.x - o.x) < 100 && t.y > y0 - 40 && e.b.p[H].y < o.y + 70) { o.hit = 1; const bay = e.b.gr <= 0; S.hurt(e, 9, (t.x - o.x) * 0.004, bay ? 1 : -0.8, 24, t.x, t.y - 60, { stun: 28, fz: 11, pw: 2.6, at: P }); } if (g < 700 && o.y > g - 74) { o.y = g - 74; o.st = 2; o.t = 100; S.emit('dam', o.ow, o.x, g); for (const z of S.W) if (z.ex && Math.abs(z.x - o.x) < 150 && Math.abs(z.y - g) < 260) bash(S, z, o.ow, 3); } if (o.y > 1100) o.dead = 1; return; }
+    if (o.t > 128) o.dead = 1;
+  },
   car(S, o, q, e) { if (o.t < 34) { if (o.t === 2) S.emit('honk', o.ow, o.x, o.y, o.s); return; } o.x += o.s * 29; for (const z of S.W) if (z.ex && z.ex.solid && Math.abs(z.x - o.x) < 130 && Math.abs(z.y + z.h - o.y) < 60) bash(S, z, o.ow, 9); const t = e.b.p; if (!o.hit && Math.abs(t[P].x - o.x) < 135 && t[P].y > o.y - 190 && t[P].y < o.y + 20) { o.hit = 1; S.hurt(e, 13, o.s, -0.55, 27, t[P].x, t[P].y, { stun: 30, fz: 9, pw: 2.4, at: P }); } if (o.t > 122) o.dead = 1; },
-  fla(S, o, q, e) { if (q.ko || q.b.stun > 0) { o.dead = 1; return; } const c = q.b.p[HF]; o.x = c.x; o.y = c.y; if (o.t === 9) { S.emit('flash', o.ow, o.x, o.y, 0, o.dx, o.dy); const t = e.b.p[H], X = t.x - o.x, Y = t.y - o.y, d = len(X, Y) || 1; if (d < 340 && (d < 110 || (X * o.dx + Y * o.dy) / d > 0.4 && e.b.f * X < 30)) S.hurt(e, 3, o.dx, -0.2, 3, t.x, t.y, { stun: 50, fz: 4, pw: 0.6 }); } if (o.t > 20) o.dead = 1; },
+  fla(S, o, q, e) { if (q.ko || q.b.stun > 0) { o.dead = 1; return; } const c = q.b.p[HF]; o.x = c.x; o.y = c.y; if (o.t === 9) { S.emit('flash', o.ow, o.x, o.y, 0, o.dx, o.dy); const t = e.b.p[H], X = t.x - o.x, Y = t.y - o.y, d = len(X, Y) || 1; if (d < 340 && (d < 110 || (X * o.dx + Y * o.dy) / d > 0.4 && e.b.f * X < 30)) S.hurt(e, 3, o.dx, -0.2, 3, t.x, t.y, { stun: 30, fz: 4, pw: 0.6 }); } if (o.t > 20) o.dead = 1; },
   duk(S, o, q, e) {
     const t = e.b.p[N], c = q.b.p[P]; o.x = c.x; o.y = c.y - 40; if (q.ko || e.ko && o.t < 118) { if (o.t < 118) o.dead = 1; } if (o.t >= 16 && o.t < 100 && o.t % 7 === 2) o.D.push({ t: 0, x: c.x - 60 * q.b.f - o.n * 9 * q.b.f, y: c.y + 30, x0: 0, y0: 0, h: 120 + (o.n * 53 % 130), n: o.n++ });
-    for (const d of o.D) { if (!d.t) { d.x0 = d.x; d.y0 = d.y; } d.t++; const u = d.t / 26; d.x = d.x0 + (t.x - d.x0) * u; d.y = d.y0 + (t.y - d.y0) * u - d.h * 4 * u * (1 - u); if (d.t === 26) { S.hurt(e, 2.3, t.x - d.x0, -120, 5, t.x, t.y, { stun: 10, fz: 1, pw: 0.7 }); S.emit('quack', o.ow, d.x, d.y, d.n); } } o.D = o.D.filter((d) => d.t < 26);
+    for (const d of o.D) { if (!d.t) { d.x0 = d.x; d.y0 = d.y; } d.t++; const u = d.t / 26; d.x = d.x0 + (t.x - d.x0) * u; d.y = d.y0 + (t.y - d.y0) * u - d.h * 4 * u * (1 - u); if (d.t === 26) { S.hurt(e, 1.9, t.x - d.x0, -120, 5, t.x, t.y, { stun: 10, fz: 1, pw: 0.7 }); S.emit('quack', o.ow, d.x, d.y, d.n); } } o.D = o.D.filter((d) => d.t < 26);
     if (o.t === 134) { S.emit('son', o.ow, o.x, o.y); const X = t.x - o.x, Y = t.y - o.y; if (len(X, Y) < 760) S.hurt(e, 9, X, Y - 180, 28, t.x, t.y, { stun: 34, fz: 12, pw: 2.6 }); } if (o.t > 160) o.dead = 1;
   },
 };

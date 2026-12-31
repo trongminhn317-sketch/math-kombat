@@ -10,11 +10,11 @@ const RU = {
   3: [(x, y, a) => a < 255 && Math.abs(y) < 200, (x, y, a, e, S, th) => th, (x, y, a) => a > 190 && a < 470],
   4: [(x, y, a, e) => a > 90 && a < 560 && Math.abs(y) < 170 && e.b.gr > 0, (x, y, a) => a < 900, (x, y, a) => a < 780],
   5: [(x, y, a) => a < 950, (x, y, a) => a < 430, (x, y, a) => a < 190],
-  6: [(x, y, a) => a < 330 && Math.abs(y) < 260, (x, y, a, e, S) => e.b.gr > 0 && S.gy(e.b.p[P].x, e.b.p[P].y - 40) < 700, (x, y, a) => a < 300 && Math.abs(y) < 160],
+  6: [(x, y, a) => a < 420 && Math.abs(y) < 260, (x, y, a, e, S) => e.b.gr > 0 && S.gy(e.b.p[P].x, e.b.p[P].y - 40) < 700, (x, y, a) => a < 760],
 };
-const NR = { 1: [2, 3], 2: [1, 2], 3: [2, 1], 4: [1, 2], 5: [3, 2], 6: [3, 1] };   // chiêu hợp lúc đứng sát
+const NR = { 1: [2, 3], 2: [1, 2], 3: [2, 1], 4: [1, 2], 5: [3, 2], 6: [2, 1] };   // chiêu hợp lúc đứng sát
 // chiêu đáng dùng trước khi ở gần (dưới 260) và khi ở xa
-const GO = { 0: [[2, 3, 1], [2, 1, 3]], 1: [[3, 2, 1], [1]], 2: [[1, 2], [3, 1, 2]], 3: [[1, 3], [3]], 4: [[1, 2, 3], [2, 3, 1]], 5: [[3, 2, 1], [1, 2]], 6: [[3, 1], [2, 1]], 7: [[1, 2, 3], [2, 3, 1]] };
+const GO = { 0: [[2, 3, 1], [2, 1, 3]], 1: [[3, 2, 1], [1]], 2: [[1, 2], [3, 1, 2]], 3: [[1, 3], [3]], 4: [[1, 2, 3], [2, 3, 1]], 5: [[3, 2, 1], [1, 2]], 6: [[2, 3, 1], [3, 1]], 7: [[1, 2, 3], [2, 3, 1]] };
 const FAR = { 4: 400, 5: 420, 2: 300 };   // người đánh xa giữ khoảng cách
 const RT = [99, 15, 9];   // số nhịp phải nhìn thấy rồi mới kịp phản ứng (60 nhịp là 1 giây)
 export class Bot {
@@ -34,8 +34,9 @@ export class Bot {
   }
   // tránh chiêu cuối: chạy vào chuồng trống, nhảy qua sóng số tam giác, nhảy khỏi chùm sáng. Mức Dễ không biết tránh
   ne(S, q, b, mx, gr) {
-    const o = S.o.find((z) => z.ow !== this.i && (z.k === 'cag' || z.k === 'eur' || z.k === 'flt')); if (!o || !this.lv) return mx; if (this.uo !== o || o.k === 'cag' && this.ur !== o.r) { this.uo = o; this.ur = o.r; this.ud = this.r() < (this.lv > 1 ? 0.62 : 0.35) ? 1 : 0; } if (!this.ud) return mx;
+    const o = S.o.find((z) => z.ow !== this.i && (z.k === 'cag' || z.k === 'eur' || z.k === 'flt' || z.k === 'to' && z.st < 2)); if (!o || !this.lv) return mx; if (this.uo !== o || o.k === 'cag' && this.ur !== o.r) { this.uo = o; this.ur = o.r; this.ud = this.r() < (this.lv > 1 ? 0.62 : 0.35) ? 1 : 0; } if (!this.ud) return mx;
     if (o.k === 'cag') { if (o.r < 0) return mx; const X = o.x + (o.safe - 1.5) * CG.w - b.x; this.hold = 0; this.dn = 0; return Math.abs(X) > 45 ? Math.sign(X) : 0; }
+    if (o.k === 'to') { const X = b.x - o.x; if (o.t < 13 || Math.abs(X) > 135) return mx; this.hold = 0; this.dn = 0; return X < 0 ? -1 : 1; }
     if (o.k === 'eur') { if (gr && this.up <= 0 && o.K.some((c) => c.t < 3 && Math.abs(c.x - b.x) < 330 && Math.abs(c.x - b.x) > 60)) { this.up = 22; this.lvl = 0.45; } return mx; }
     if (gr && this.up <= 0 && o.t > FL.on - 6) { this.up = 30; this.lvl = 0.8; } return mx || (b.x > o.x ? 1 : -1);
   }
@@ -55,6 +56,7 @@ export class Bot {
       if (this.hold <= 0 && !this.dn) { const z = this.r(); if (q.en >= 100 && z < [0.25, 0.5, 0.8][lv] && ad < 700) I.s = 4; else if (NR[q.ch] && ad < 215 && Math.abs(dy) < 180 && z > [0.93, 0.86, 0.76][lv] && NR[q.ch].some((k) => q.cd[k - 1] === 0 && RU[q.ch][k - 1](dx, dy, ad, e, S, thr) && (I.s = k))) { /* sát người thì xen chiêu */ } else if (ad < 215 && Math.abs(dy) < 150) { if (z < [0.45, 0.65, 0.8][lv]) this.hold = z < 0.2 ? 24 + (this.r() * 26 | 0) : 3; } else if (z < [0.16, 0.36, 0.55][lv]) { const k = 1 + (this.r() * 3 | 0); if (q.cd[k - 1] === 0 && ad < (RU[q.ch] ? 1000 : [500, 620, 700][k - 1])) { const l = Math.sqrt(dx * dx + dy * dy) + 1, L = 400; if (RU[q.ch]) { if (RU[q.ch][k - 1](dx, dy, ad, e, S, thr)) I.s = k; } else if (k === 2 || (k === 3 && (q.ch === 7 || (e.b.gr > 0 && ad < 560 && safe(t.x)))) || k === 1 && (safe(b.x + dx / l * L) && safe(b.x + dx / l * (L - 130)) && dy < 60 && Math.abs(vx) < 9)) I.s = k; } } }
     }
     if (lv > 0) this.sharp(S, q, e, I, dx, dy, ad, gr, safe);
+    if (q.ch === 6 && lv > 0 && S.o.some((o) => o.k === 'cry' && o.ow === this.i)) { this.hold = 0; if (I.s === 4) I.s = 0; if (ad > 130) this.mx = Math.sign(dx); }   // đang hét thì đừng đánh, đánh là nín
     if (gr && Math.abs(this.mx) > 0.3 && Math.abs(vx) < 1.2 && !q.b.act && ad > 110) { if (++this.bk > 16) { this.bk = 0; this.up = 40; this.lvl = 0.7; } } else this.bk = 0;   // bị cột hay tường chắn thì nhảy qua
     if (this.hold > 0) { this.hold--; I.hit = this.hold > 0 ? 1 : 0; } else I.hit = 0;
     let mx = this.mx; if (gr && mx && !safe(b.x + Math.sign(mx) * 90 + vx * 8)) { let ok = 0; for (let k = 2; k < 6; k++) if (safe(b.x + Math.sign(mx) * 90 * k)) { ok = 1; break; } if (ok && this.up <= 0 && this.r() < 0.12) this.up = 40; if (ok && this.up > 0) this.lvl = 0.6; if (ok && (this.up <= 0 || q.jc < 0.8)) mx = safe(look) ? 0 : -Math.sign(vx); else if (!ok || this.up <= 0) mx = safe(look) ? 0 : -Math.sign(vx) * 1; }

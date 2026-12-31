@@ -18,17 +18,18 @@ const CB = [
   { id: 'vang', sign: 'burst', t: 'Đánh văng', s: 'Giữ rồi thả', keys: ['G'], need: 2, at: 300, tip: ['Giữ nút ĐÁNH hơn nửa giây, tới sát rồi thả ra.', 'Giữ phím đánh hơn nửa giây, tới sát rồi thả ra.'], mau: [{ k: 'G' }] },
 ];
 // mỗi người: đứng cách bao xa khi tập chiêu 1, 2, 3, chiêu cuối; ai cần đối thủ ra đòn thì ghi số chiêu vào DANH; và các combo
-const XA = [[260, 420, 300, 420], [200, 130, 130, 300], [300, 420, 420, 360], [200, 180, 330, 260], [330, 420, 420, 300], [420, 300, 150, 420], [240, 420, 190, 360], [260, 420, 300, 380]];
+const XA = [[260, 420, 300, 420], [200, 130, 130, 300], [300, 420, 420, 360], [200, 180, 330, 260], [330, 420, 420, 300], [420, 300, 150, 420], [240, 260, 360, 360], [260, 420, 300, 380]];
 const DANH = { 3: [1] };
 const MEO = {
   1: ['Chạm nút 1. Bật lên đứng trên cầu, hoặc vẽ cầu trúng đối thủ, đều được.', 'Ra chiêu rồi áp sát để cây bút quệt trúng.', 'Bật khiên rồi đứng sát đối thủ, chờ khiên nổ.'],
   3: ['Lại gần rồi đấm.', 'Đợi đối thủ sắp đánh thì đứng thế. Bị đánh trúng là tự phản lại.', 'Đứng xa một chút rồi ném, trúng là kéo họ về.'],
+  6: ['Ra chiêu rồi vừa đi theo vừa hét, đừng đánh vội kẻo nín.', 'Đứng gần cho đèn nháy trúng mặt, xe tự tới sau.', 'Bạn ra hét thay, bạn cứ đi tiếp. Chữ TỜ tự tìm tới đầu đối thủ.'],
   5: ['Đứng xa rồi bắn.', 'Ném vòng số dư trúng đối thủ, lượt đi hay lượt về đều được.', 'Đứng sát rồi lùi ra, bóng giả ở lại sẽ nổ.'],
 };
 // mỗi combo: các đòn nối nhau và khoảng cách đứng. Chọn từ kết quả cho máy dò mọi cách nối
 export const CO = [
   [['S3 G', 180], ['S2 S3 G', 260]], [['W S2', 140], ['W S2 S3', 140]], [['S3 S1', 180], ['S2 S3 S1', 200]], [['S3 S1', 200], ['S3 W S1', 280]],
-  [['S2 S1', 200], ['S3 S2', 200]], [['S1 S2', 280], ['S2 S1 W', 140]], [['S3 S1', 200], ['S3 W S1', 180]], [['S3 S1', 260], ['S3 S2 W', 180]],
+  [['S2 S1', 200], ['S3 S2', 200]], [['S1 S2', 280], ['S2 S1 W', 140]], [['S2 S1', 140], ['S3 S1 S2', 140]], [['S3 S1', 260], ['S3 S2 W', 180]],
 ];
 const TEN = (c, k) => (k === 'W' ? 'Đánh nhanh' : k === 'G' ? 'Đánh văng' : CHARS[c].n[+k[1] - 1]);
 export function baiCua(c) {
