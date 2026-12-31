@@ -66,7 +66,7 @@ export const OB5 = {
     const dx = pe.x - o.x, over = Math.abs(dx) - W + 36; if (over > 0 && over < 220 && o.t < CG.end - 8) { const s = dx > 0 ? 1 : -1; e.b.move(-s * Math.min(over, 26), 0); if (pe.vx * s > 0) e.b.push(-pe.vx * 1.2, 0); }
     for (let r = 0; r < 3; r++) {
       if (o.t === CG.t0[r]) { const c = lane(o, pe.x), s = ((S.tick >> 1) + r) & 1 ? 1 : -1; o.r = r; o.safe = c + s < 0 ? 1 : c + s > 3 ? 2 : c + s; o.one = ((S.tick >> 2) + r) % 4; if (o.one === o.safe) o.one = (o.one + 1) % 4; }
-      if (o.t === CG.t0[r] + CG.warn) { const c = lane(o, pe.x), z = r === 2, hit = c !== o.safe && Math.abs(dx) < W + 60 ? S.hurt(e, (z ? 11 : 7) + (c === o.one ? 0 : 3), ((dx > 0) === !(r & 1) ? 1 : -1) * 0.5, -1, z ? 26 : 9, t[N].x, t[N].y, { stun: z ? 38 : 16, fz: z ? 12 : 6, pw: z ? 2.6 : 1.6, pierce: 1 }) : 0; o.n = r + 1; if (hit) o.hits++; S.emit('coo', o.ow, o.x, o.y, r, hit); if (z) S.emit('ufin', o.ow, t[N].x, t[N].y, 2, hit); }
+      if (o.t === CG.t0[r] + CG.warn) { const c = lane(o, pe.x), z = r === 2, hit = c !== o.safe && Math.abs(dx) < W + 60 ? S.hurt(e, (z ? 13 : 9) + (c === o.one ? 0 : 4), ((dx > 0) === !(r & 1) ? 1 : -1) * 0.5, -1, z ? 26 : 9, t[N].x, t[N].y, { stun: z ? 38 : 16, fz: z ? 12 : 6, pw: z ? 2.6 : 1.6, pierce: 1 }) : 0; o.n = r + 1; if (hit) o.hits++; S.emit('coo', o.ow, o.x, o.y, r, hit); if (z) S.emit('ufin', o.ow, t[N].x, t[N].y, 2, hit); }
     }
     if (o.t > CG.end) o.dead = 1;
   },

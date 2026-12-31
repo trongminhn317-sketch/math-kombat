@@ -7,7 +7,7 @@ export const K = [
   { n: 'Euler', sp: 7.3, cd: [170, 210, 330], tap: 6, hv: 10, rw: 10, tk: 1 },
   { n: 'Gauss', sp: 6.7, cd: [180, 300, 320], tap: 6.5, hv: 12, rw: 12, tk: 0.95 },
   { n: 'Cauchy', sp: 7.1, cd: [170, 230, 230], tap: 9, hv: 14, rw: 22, tk: 0.84 },
-  { n: 'Dirichlet', sp: 7.0, cd: [240, 180, 150], tap: 6, hv: 10, rw: 18, tk: 1.05 },
+  { n: 'Dirichlet', sp: 7.0, cd: [200, 180, 150], tap: 6, hv: 10, rw: 18, tk: 1.05 },
   { n: 'Fermat', sp: 7.3, cd: [95, 210, 260], tap: 4.5, hv: 8, rw: 10, tk: 1.05 },
   { n: 'Duck Sin', sp: 8.0, cd: [180, 260, 280], tap: 5.5, hv: 10, rw: 18, tk: 1.02 },
   { n: 'Lagrange', sp: 6.9, cd: [230, 250, 330], tap: 6, hv: 11, rw: 12, tk: 1.04 },
@@ -21,10 +21,12 @@ export function raise(S, k, ow, X, Y, o) {   // dựng vật đặc đứng trê
   return put(S, k, ow, { solid: 1, on: j, dx: X - w.x, x: X, by: w.y, ...o });
 }
 export function put(S, k, ow, o) { const z = { k, ow, id: S.xid++, t: 0, hp: 3, life: 300, r: 10, x: 0, y: o.by, H: 0, dead: 0, fl: 0, ...o }; const my = S.X.filter((q) => q.k === k && q.ow === ow && q.t < q.life); if (my.length >= LIM[k]) my[0].life = my[0].t; S.X.push(z); S.emit('rise', ow, z.x, z.by, k === 'bri' ? 2 : k === 'wal' ? 1 : 0, z.w, z.H); return z; }
+// tủ dừng lại: các ngăn kéo bật tung, ai còn bị đẩy trước mặt tủ thì ăn thêm một cú
+function sap(S, z, s) { z.sl = 0; const e = S.p[1 - z.ow], t = e.b.p[P], u = (t.x - z.x) * s; if (z.hs !== 1 || e.ko || e.inv > 0 || u < -20 || u > z.w / 2 + 110 || Math.abs(t.y - z.by + 110) > 200) return; z.hs = 2; S.emit('bounce', z.ow, z.x + s * 50, z.by - 110); S.hurt(e, 7, s, -0.9, 21, t.x, t.y, { stun: 24, fz: 8, pw: 2.1, at: N }); }
 // ngăn kéo bật ra: tường trượt dọc sàn, húc ai thì đẩy người ấy đi theo, tới mép bệ hoặc hết đà thì đứng lại
 function slide(S, z) {
-  if (z.t < 9) return; const w = S.W[z.on], m = Math.max(0, w.w / 2 - z.w / 2 - 6), s = z.sl > 0 ? 1 : -1; if (z.sn-- <= 0) { z.sl = 0; return; } const d = clamp(z.dx + z.sl, -m, m), x = w.x + d, E = S.map.edge; if (d === z.dx || E && Math.abs(x) > E - 120) { z.sl = 0; return; } z.dx = d; const e = S.p[1 - z.ow], t = e.b.p[P], u = (t.x - x) * s;
-  if (u > -20 && u < z.w / 2 + 44 && t.y > z.by - z.H - 50 && t.y < z.by + 20 && !e.ko && e.inv <= 0) { if (!z.hs) { z.hs = 1; S.hurt(e, 8, s, -0.3, 15, t.x, t.y, { stun: 20, fz: 5, pw: 1.4, at: N }); } const g = z.w / 2 + 46 - u; if (g > 0 && !(E && Math.abs(t.x + s * g) > E - 34)) e.b.move(s * Math.min(g, 16), 0); }
+  if (z.t < 9) return; const w = S.W[z.on], m = Math.max(0, w.w / 2 - z.w / 2 - 6), s = z.sl > 0 ? 1 : -1; if (z.sn-- <= 0) { sap(S, z, s); return; } const d = clamp(z.dx + z.sl, -m, m), x = w.x + d, E = S.map.edge; if (d === z.dx || E && Math.abs(x) > E - 120) { sap(S, z, s); return; } z.dx = d; const e = S.p[1 - z.ow], t = e.b.p[P], u = (t.x - x) * s;
+  if (u > -20 && u < z.w / 2 + 44 && t.y > z.by - z.H - 50 && t.y < z.by + 20 && !e.ko && e.inv <= 0) { if (!z.hs) { z.hs = 1; S.hurt(e, 9, s, -0.12, 6, t.x, t.y, { stun: 26, fz: 5, pw: 1.4, at: N }); } const g = z.w / 2 + 46 - u; if (g > 0 && !(E && Math.abs(t.x + s * g) > E - 34)) e.b.move(s * Math.min(g, 16), 0); }
 }
 export function extras(S) {
   for (const z of S.X) {
@@ -48,7 +50,7 @@ const mid = (b) => [(b.p[P].x + b.p[N].x) / 2, (b.p[P].y + b.p[N].y) / 2];
 const cast = (q, an, end = 24, n = 'cast') => { q.b.act = { n, t: 0, end, an }; };
 const feet = (b) => b.p[P].y + b.stand + 6;
 // ---- ba chiêu mỗi người: (S trận, q mình, e địch, A hướng ngắm, an góc tay)
-export const toss = (f, dx, A) => A.auto ? [clamp(dx / 36, -13, 13) || f * 8, -13] : [A.x * 23 * A.m, A.y * 23 * A.m - 6];   // cú ném của Dirichlet: không ngắm thì ném về phía đối thủ
+export const toss = (f, dx, A) => A.auto ? [clamp(dx / 36, -21, 21) || f * 8, -13] : [A.x * 23 * A.m, A.y * 23 * A.m - 6];   // cú ném của Dirichlet: không ngắm thì ném về phía đối thủ
 const VW = 12;   // tốc độ bánh xe 17 cạnh
 export const SK = {
   1: [
@@ -79,7 +81,7 @@ export const SK = {
       const z = raise(S, 'wal', q.i, X, Y, { w: 92, H: 235, r: 9, life: 400, hp: 4 }); if (z) { z.sl = s * 9; z.sn = A.auto ? 48 : 20 + Math.round(34 * A.m); z.hs = 0; }
     },
     (S, q, e, A, an) => { cast(q, an, 20); const o = q.b.p[N]; for (const s of [-1, 1]) S.add('dov', q.i, { x: o.x + A.x * 40, y: o.y - 20 + s * 12, vx: A.x * 9 - A.y * s * 5, vy: A.y * 9 + A.x * s * 5 - 2, s }); },
-    (S, q, e, A, an) => { const o = q.b.p[P], my = S.o.filter((z) => z.k === 'min' && z.ow === q.i && !z.dead); if (my.length >= 4) my[0].dead = 1; cast(q, an, 14); const [vx, vy] = toss(q.b.f, A.auto ? e.b.p[P].x - o.x : 0, A); S.add('min', q.i, { x: o.x + q.b.f * 30, y: o.y, vx, vy, on: -1, dx: 0, ar: 0, pr: [3, 7, 11, 19, 23, 31][q.pn++ % 6] }); },
+    (S, q, e, A, an) => { const o = q.b.p[P], my = S.o.filter((z) => z.k === 'min' && z.ow === q.i && !z.dead); if (my.length >= 4) my[0].dead = 1; cast(q, an, 14); const [vx, vy] = toss(q.b.f, A.auto ? e.b.p[P].x - o.x : 0, A); S.add('min', q.i, { x: o.x + q.b.f * 30, y: o.y, vx, vy, on: -1, dx: 0, ar: 0, fu: 0, pr: [3, 7, 11, 19, 23, 31][q.pn++ % 6] }); },
   ],
   5: [
     (S, q, e, A, an) => { cast(q, an, 16); const o = q.b.p[N]; let r = 88; for (const v of [16, 40, 64]) if (S.near(e, o.x + A.x * v, o.y + 14 + A.y * v, 16) >= 0) { r = v - 16; break; } const x = o.x + A.x * r, y = o.y + 14 + A.y * r; S.add('ray', q.i, { x, y, vx: A.x * RAYV, vy: A.y * RAYV, bn: 0, tr: [x, y] }); q.b.push(-A.x * 6, -A.y * 5); S.emit('shot', q.i, x, y, 0, A.x, A.y); },
@@ -128,7 +130,12 @@ export const OB = {
     else { const dx = h.x - o.x, dy = h.y - o.y, d = len(dx, dy); if (d < 50 || ++o.n > 20) { o.dead = 1; if (b.act && b.act.n === 'cast') b.act = null; } else { o.x += dx / d * 42; o.y += dy / d * 42; } }
   },
   dov(S, o, q, e) { const t = e.b.p[N], l = len(o.vx, o.vy) || 1; if (o.t > 8 && !e.ko) { const dx = t.x - o.x, dy = t.y - o.y, d = len(dx, dy) || 1; o.vx += dx / d * 0.62; o.vy += dy / d * 0.62; } const v = len(o.vx, o.vy) || 1, m = 9.2; o.vx *= m / v; o.vy *= m / v; void l; o.x += o.vx; o.y += o.vy; const w = S.inBox(o.x, o.y, 8); if (w && !w.thin && !(w.ex && w.ex.ow === o.ow)) { bash(S, w, o.ow, 1); o.dead = 1; S.emit('puff', o.ow, o.x, o.y); return; } const h = S.near(e, o.x, o.y, 22); if (h >= 0) { o.dead = 1; const z = e.b.p[h]; S.hurt(e, 5, o.vx, o.vy - 3, 8, z.x, z.y, { stun: 15, fz: 3, pw: 0.9, at: h }); } const a = e.b.act; if (!o.dead && a && a.W && a.t >= a.W && a.t < a.W + 11 && len(e.b.p[T].x - o.x, e.b.p[T].y - o.y) < 62) { o.dead = 1; S.emit('puff', o.ow, o.x, o.y); } if (o.t > 170) { o.dead = 1; S.emit('puff', o.ow, o.x, o.y); } },
-  min(S, o, q, e) { if (o.on < 0) { o.vy += 0.8; o.x += o.vx; o.y += o.vy; if (S.map.edge) o.x = clamp(o.x, 40 - S.map.edge, S.map.edge - 40); if (o.vy > 0) for (let i = 0; i < S.W.length; i++) { const w = S.W[i]; if (Math.abs(o.x - w.x) < w.w / 2 && o.y > w.y - 20 && o.y - o.vy < w.y + 6) { if (w.ex) { o.vy = -6; o.vx = o.x < w.x ? -6 : 6; continue; } o.on = i; o.dx = o.x - w.x; S.emit('set', o.ow, o.x, w.y); break; } } if (o.y > 1000) o.dead = 1; return; } const w = S.W[o.on]; o.x = w.x + o.dx; o.y = w.y - 20; if (++o.ar < 26) return; const t = e.b.p; let d = 1e9; for (const i of [P, FF, FB, N]) d = Math.min(d, len(t[i].x - o.x, t[i].y - o.y)); if (d < 95 || o.ar > 1100) { o.dead = 1; S.emit('boom', o.ow, o.x, o.y, 150, o.pr); if (d < 165) S.hurt(e, 11, t[P].x - o.x, -120, 21, t[P].x, t[P].y, { stun: 24, fz: 7, pw: 1.8, at: P }); } },
+  // bom: chạm người giữa không trung là nổ ngay; nằm đất thì chờ người tới gần; quả nào nổ cũng châm ngòi các quả cùng chủ ở gần (nổ dây chuyền)
+  min(S, o, q, e) {
+    const no = (r, dmg) => { const t = e.b.p; let d = 1e9; for (const i of [P, N, FF, FB]) d = Math.min(d, len(t[i].x - o.x, t[i].y - o.y)); o.dead = 1; S.emit('boom', o.ow, o.x, o.y, 150, o.pr); if (d < r) S.hurt(e, dmg, t[P].x - o.x, -120, 21, t[P].x, t[P].y, { stun: 24, fz: 7, pw: 1.8, at: P }); for (const z of S.o) if (z !== o && z.k === 'min' && z.ow === o.ow && !z.dead && !z.fu && len(z.x - o.x, z.y - o.y) < 330) z.fu = 9; };
+    if (o.fu && --o.fu <= 0) { no(175, 8); return; }
+    if (o.on < 0 && !e.ko && e.inv <= 0 && S.near(e, o.x, o.y, 26) >= 0) { no(175, 11); return; }
+    if (o.on < 0) { o.vy += 0.8; o.x += o.vx; o.y += o.vy; if (S.map.edge) o.x = clamp(o.x, 40 - S.map.edge, S.map.edge - 40); if (o.vy > 0) for (let i = 0; i < S.W.length; i++) { const w = S.W[i]; if (Math.abs(o.x - w.x) < w.w / 2 && o.y > w.y - 20 && o.y - o.vy < w.y + 6) { if (w.ex) { o.vy = -6; o.vx = o.x < w.x ? -6 : 6; continue; } o.on = i; o.dx = o.x - w.x; S.emit('set', o.ow, o.x, w.y); break; } } if (o.y > 1000) o.dead = 1; return; } const w = S.W[o.on]; o.x = w.x + o.dx; o.y = w.y - 20; if (++o.ar < 18) return; const t = e.b.p; let d = 1e9; for (const i of [P, FF, FB, N]) d = Math.min(d, len(t[i].x - o.x, t[i].y - o.y)); if (d < 100 || o.ar > 1100) no(170, 11); },
   ray(S, o, q, e) { for (let k = 0; k < 2 && !o.dead; k++) { const w = fly(S, o, 5); if (w) { o.tr.push(o.x, o.y); S.emit('bounce', o.ow, o.x, o.y); if (w !== 1) bash(S, w, o.ow, 1); if (++o.bn > 4) { o.dead = 1; break; } } const h = S.near(e, o.x, o.y, 16); if (h >= 0) { o.dead = 1; const t = e.b.p[h], far = 1 + 0.12 * Math.min(3, o.bn); S.hurt(e, 8.5 * far, o.vx, o.vy - 4, 13, t.x, t.y, { stun: 15, fz: 4, pw: 1.2, at: h }); S.emit('spark', o.ow, o.x, o.y); } } if (o.t > 75 || o.y > 1100) o.dead = 1; },
   qil(S, o, q, e) { o.a += 0.55; const c = q.b.p[N]; if (!o.bk) { o.vx *= 0.94; o.vy *= 0.94; if (fly(S, o, 12, 0)) S.emit('bounce', o.ow, o.x, o.y); if (o.t > 26) { o.bk = 1; o.last = -99; } } else { const dx = c.x - o.x, dy = c.y - o.y, d = len(dx, dy) || 1, v = Math.min(27, 6 + (o.t - 26) * 1.1); o.vx = dx / d * v; o.vy = dy / d * v; o.x += o.vx; o.y += o.vy; if (d < 56) { o.dead = 1; q.cd[1] = Math.max(0, q.cd[1] - 50); return; } } if (o.t - o.last > 60) { const h = S.near(e, o.x, o.y, 28); if (h >= 0) { o.last = o.t; const t = e.b.p[h]; S.hurt(e, 6, o.vx, o.vy - 6, o.bk ? 12 : 9, t.x, t.y, { stun: 15, fz: 3, pw: 1, at: h }); } } if (o.t > 130 || q.ko) o.dead = 1; },
   dec(S, o, q, e) { const t = e.b.p[N], d = len(t.x - o.x, t.y - o.y), a = e.b.act, sw = a && a.W && a.t >= a.W && a.t < a.W + 12 && len(e.b.p[T].x - o.x, e.b.p[T].y - o.y) < 90; if (o.t > 20 && (sw || o.t > 80 || d < 74)) { o.dead = 1; S.emit('boom', o.ow, o.x, o.y, 165, 0); if (d < 185) S.hurt(e, 10, t.x - o.x, t.y - o.y - 50, 19, t.x, t.y, { stun: 22, fz: 6, pw: 1.8 }); } },
