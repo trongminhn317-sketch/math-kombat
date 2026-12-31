@@ -34,7 +34,7 @@ const TEN = (c, k) => (k === 'W' ? 'Đánh nhanh' : k === 'G' ? 'Đánh văng' :
 export function baiCua(c) {
   const A = CB.map((b) => ({ ...b, grp: 0, key: 'q.b.' + b.id })), n = CHARS[c].n, mv = CHARS[c].mv;
   for (let k = 0; k < 4; k++) { const d = DANH[c] && DANH[c].includes(k), K = k === 3 ? 'ULT' : 'S' + (k + 1), m = MEO[c] && MEO[c][k]; A.push({ grp: 1, key: `q.${c}.${k}`, k, t: n[k], s: k === 3 ? 'Chiêu cuối' : `Chiêu ${k + 1}`, keys: [K], need: k === 3 ? 1 : 2, at: XA[c][k], foe: d ? 'danh' : 'yen', tip: [m || mv[k], m || mv[k]], mau: [{ k: K }] }); }
-  CO[c].forEach(([z, at], i) => { const q = z.split(' '); A.push({ grp: 2, key: `q.${c}.c${i}`, combo: 1, seq: q, t: q.map((k) => TEN(c, k)).join(' → '), s: `Nối ${q.length} đòn`, keys: q, need: 2, at, foe: 'yen', tip: Array(2).fill('Đòn trước trúng rồi thì đánh tiếp ngay, trong khoảng một giây.'), mau: q.map((k) => ({ k })) }); });
+  CO[c].forEach(([z, at], i) => { const q = z.split(' '); A.push({ grp: 2, key: `q.${c}.c${i}`, combo: 1, seq: q, t: q.map((k) => TEN(c, k)).join(' → '), s: `Nối ${q.length} đòn`, keys: q, need: 2, at, foe: 'yen', tip: q[1] === 'G' && c === 0 ? ['Vừa ra chiêu 3 là giữ luôn nút ĐÁNH, nhân vật tự áp sát theo. Tới gần thì thả.', 'Vừa ra chiêu 3 là giữ luôn phím đánh, nhân vật tự áp sát theo. Tới gần thì thả.'] : Array(2).fill('Đòn trước trúng rồi thì đánh tiếp ngay, trong khoảng một giây.'), mau: q.map((k) => ({ k })) }); });
   return A;
 }
 
@@ -73,7 +73,7 @@ export class Mau {
     if (this.c > 0) { this.c--; if (L.k === 1 && q.ch === 1 && d > 120) I.x = s; return I; }
     if (/^S|ULT/.test(b.k)) { const k = b.k === 'ULT' ? 4 : +b.k[1]; if (first && this.n++ < 26) return I; if (L.foe === 'danh' && !(e.hold > 14)) return I; const gan = L.combo && !first ? XA[q.ch][k - 1] : 0; if (gan && d > gan + 40) { I.x = s; return I; } if (!q.b.act && !q.dash && q.b.stun <= 0) { I.s = k; this.c = first ? 110 : 40; } return I; }
     // đánh thường: tới sát rồi đánh, đòn giữ thì vừa đi vừa nạp
-    const R = 165; if (d > R - 20) I.x = s; if (b.k === 'W') { if (d < R && !q.b.act && q.b.stun <= 0) { I.hit = 1; this.c = 14; } } else if (q.hold > 0 || !q.b.act) { I.hit = q.hold > (L.combo ? 26 : 42) && d < R ? 0 : 1; if (!I.hit) this.c = 34; } return I;
+    const R = 165; if (d > R - 20) I.x = s; if (b.k === 'W') { if (d < R && !q.b.act && q.b.stun <= 0) { I.hit = 1; this.c = 14; } } else if (L.combo || q.hold > 0 || !q.b.act) { I.hit = q.hold > (L.combo ? 26 : 42) && d < R ? 0 : 1; if (!I.hit) this.c = 34; } return I;
   }
 }
 
@@ -81,21 +81,22 @@ export class Mau {
 export class Cham {
   constructor(L, S) { this.L = L; this.done = 0; this.moi(S); }
   // bắt đầu một lượt
-  moi(S) { this.j = 0; this.s = 0; this.sT = 0; this.jc = 0; this.pre = 0; this.lo = this.hi = S.p[0].b.p[P].x; this.x0 = this.lo; this.a = this.b = 0; }
+  moi(S) { this.j = 0; this.s = 0; this.sT = 0; this.jc = 0; this.hd = this.vg = 0; this.lo = this.hi = S.p[0].b.p[P].x; this.x0 = this.lo; this.a = this.b = 0; }
   // I: nút người tập vừa bấm. Trả về 'ok' khi xong một lượt, 'hut' khi đứt combo
   xem(S, I) {
-    const L = this.L, q = S.p[0], e = S.p[1], E = S.ev, jc = this.jc; this.jc = q.jc; if (I.hit && !this.lh) { this.pre = q.hold; this.s = 0; } this.lh = I.hit; if (this.sT > 0 && --this.sT === 0) this.s = 0; let r = '';
-    for (const v of E) if (v.k === 'cast' && v.i === 0) { this.s = v.a; this.sT = 300; }
+    const L = this.L, q = S.p[0], e = S.p[1], E = S.ev, jc = this.jc; this.jc = q.jc; // đòn thường chỉ tính khi chính người tập nạp rồi thả tay; nhát chém tự động của chiêu vẫn là của chiêu
+    if (E.some((v) => v.k === 'swing' && v.i === 0) && this.hd > 0) { this.s = 0; this.vg = 1; } this.hd = q.hold; if (this.sT > 0 && --this.sT === 0) this.s = 0; let r = '';
+    for (const v of E) if (v.k === 'cast' && v.i === 0) { this.s = v.a; this.sT = 300; this.vg = 0; }
     const hit = E.some((v) => v.k === 'hit' && v.i === 1);
     if (L.id === 'di') { const x = q.b.p[P].x; if (I.x < -40 && Math.abs(q.b.p[P].vx) > 2) this.a++; if (I.x > 40 && Math.abs(q.b.p[P].vx) > 2) this.b++; this.j = this.a > 25 ? 1 : 0; void x; if (this.a > 25 && this.b > 25) r = 'ok'; }
     else if (L.id === 'nhay') { if (E.some((v) => v.k === 'jump' && v.i === 0 && !v.a) && jc > 0.9) r = 'ok'; }
     else if (L.id === 'bat') { this.j = q.b.gr > 0 && q.jl <= 0 ? 0 : 1 + q.aj; if (q.aj >= 2) r = 'ok'; }
     else if (L.id === 'do') { if (E.some((v) => v.k === 'block' && v.i === 0) && q.sh <= 0) r = 'ok'; }
-    else if (L.id === 'nhanh') { if (hit && !this.s && q.pwr === 0) r = 'ok'; }
-    else if (L.id === 'vang') { if (hit && !this.s && q.pwr >= 0.6) r = 'ok'; }
+    else if (L.id === 'nhanh') { if (hit && this.vg && q.pwr === 0) r = 'ok'; }
+    else if (L.id === 'vang') { if (hit && this.vg && q.pwr >= 0.6) r = 'ok'; }
     else if (L.combo) {
       if (this.j > 0 && e.comboT === 0) { this.j = 0; return 'hut'; }
-      if (hit) { const k = L.seq[this.j]; if (k[0] === 'S' ? this.s === +k[1] : !this.s && (k === 'G' ? q.pwr >= 0.3 : q.pwr === 0)) { if (++this.j >= L.seq.length) r = 'ok'; } }
+      if (hit) { const k = L.seq[this.j]; if (k[0] === 'S' ? this.s === +k[1] : this.vg && !this.s && (k === 'G' ? q.pwr >= 0.3 : q.pwr === 0)) { if (++this.j >= L.seq.length) r = 'ok'; } }
     } else if (hit && this.s === L.k + 1) r = 'ok';
     else if (L.k === 0 && q.ch === 1 && this.s === 1 && q.b.gr > 0) { const w = S.W[q.b.on]; if (w && w.ex && w.k === 'bri') r = 'ok'; }
     if (r) this.done++; return r;

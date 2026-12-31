@@ -56,7 +56,7 @@ export class Touch {
   read(S, i) {
     const I = this.I, me = S.p[i], K = this.keys, m = this.km; let x = this.sx, y = this.sy;
     if (K.size) { x = (K.has(m.R) ? 127 : 0) - (K.has(m.L) ? 127 : 0); y = K.has(m.U) ? -127 : K.has(m.D) ? 127 : 0; } I.x = x; I.y = y; I.s = I.ax = I.ay = 0;
-    const held = this.hitK || [...this.ptr.values()].some((p) => p.k === 'hit'), act = me.b.act; if (this.hitQ > 0) this.hitQ--; if (act && !me.hold) I.hit = 0; else if (held) { I.hit = 1; this.hitQ = 0; } else if (this.hitQ > 0 && !me.hold) { I.hit = 1; this.hitQ = 0; } else I.hit = 0;
+    const held = this.hitK || [...this.ptr.values()].some((p) => p.k === 'hit'), act = me.b.act; if (this.hitQ > 0) this.hitQ--; if (act && !me.hold) I.hit = held && act.n !== 'win' && (act.noi || act.n !== 'tap' && act.n !== 'strong') ? 1 : 0; /* đang ra chiêu mà giữ đánh thì vẫn báo, để chiêu xong là nạp luôn */ else if (held) { I.hit = 1; this.hitQ = 0; } else if (this.hitQ > 0 && !me.hold) { I.hit = 1; this.hitQ = 0; } else I.hit = 0;
     if (this.q) { const q = this.q, ok = q.s === 4 ? me.en >= 100 : me.cd[q.s - 1] <= 14; if (q.sent && (q.s === 4 ? me.en < 100 : me.cd[q.s - 1] > 60) || !ok || q.n-- <= 0) this.q = null; else { I.s = q.s; I.ax = Math.round(q.x * 127); I.ay = Math.round(q.y * 127); q.sent = 1; } }
     return I;
   }
