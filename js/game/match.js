@@ -9,6 +9,7 @@ import { LEVELS } from '../ai/bot.js';
 import { Meter } from './meter.js';
 import { guard } from './lesson.js';
 import { keyName } from './input.js';
+import { boc } from '../core/rut.js';
 
 export const SRC = ['dW', 'dE', 'dD', 'dJ', 'd1', 'd2', 'd3', 'dU', 'dT', 'dX'];
 const T0 = 1000 / 60;
@@ -22,7 +23,7 @@ export class Match {
   }
   make() {
     const o = this.o; this.seed = o.seed || (Math.floor(Math.random() * 2e9) + 1); const t = this.train;
-    this.g = this.net ? this.net.g : newMatch({ c0: o.c[0], c1: o.c[1], stage: o.stage, live: o.live, seed: this.seed, wins: o.wins, train: t ? 1 : 0, infEn: t && t.inf ? this.own() : 0, noCd: t && t.nocd ? this.own() : 0, regen: t && t.regen ? 1 : 0, noTime: t ? 1 : 0, skipIntro: t || o.skip ? 1 : 0 });
+    this.g = this.net ? this.net.g : newMatch({ rd: o.rd, c0: o.c[0], c1: o.c[1], stage: o.stage, live: o.live, seed: this.seed, wins: o.wins, train: t ? 1 : 0, infEn: t && t.inf ? this.own() : 0, noCd: t && t.nocd ? this.own() : 0, regen: t && t.regen ? 1 : 0, noTime: t ? 1 : 0, skipIntro: t || o.skip ? 1 : 0 });
     this.inA.length = this.inB.length = this.snaps.length = 0; this.f0 = this.g.f; this.dmg = [this.sum(0), this.sum(1)]; this.over = 0; this.fin = null; this.side = 0; this.endT = 0;
     this.br = this.ctl.map((c, i) => (c.t === 'ai' ? new Brain(i, c.level, this.seed + i * 7 + 1, c.over) : null)); this.meter.reset(); this.snapPrev();
   }
@@ -35,7 +36,7 @@ export class Match {
   }
   labels() { if (this.app.isTouch) return null; const L = this.ctl.map((c) => { if (c.t !== 'me' || !c.keys) return null; const m = this.app.set.keys[c.keys]; return [keyName(m.S1), keyName(m.S2), keyName(m.S3)]; }); return L[0] || L[1] ? L : null; }
   stop() { this.run = 0; if (this.offBg) this.offBg(); cancelAnimationFrame(this.raf); this.br.forEach((b) => b && b.stop()); this.app.input.on = 0; if (this.net) this.net.close && this.net.close(); }
-  again(o = {}) { this.br.forEach((b) => b && b.stop()); Object.assign(this.o, o); if (!o.seed) this.o.seed = 0; this.make(); this.sc.load(this.o.c[0], this.o.c[1], this.o.stage); this.paused = 0; this.app.input.on = 1; this.app.input.clear(); this.app.snd.music('stage' + this.o.stage); }
+  again(o = {}) { this.br.forEach((b) => b && b.stop()); Object.assign(this.o, o); if (!o.seed) this.o.seed = 0; if (this.o.rd && this.o.pool) Object.assign(this.o, boc(this.o.sel, this.o.pool)); this.make(); this.sc.load(this.o.c[0], this.o.c[1], this.o.stage); this.paused = 0; this.app.input.on = 1; this.app.input.clear(); this.app.snd.music('stage' + this.o.stage); }
   pause(v) { this.paused = v ? 1 : 0; this.app.input.on = v ? 0 : 1; this.app.input.clear(); this.app.touch.release(); this.app.snd.duck(v ? 0.35 : 1); }
   snapPrev() { for (let i = 0; i < 2; i++) { this.prev[i].x = this.g.p[i].x; this.prev[i].y = this.g.p[i].y; } }
 
@@ -62,8 +63,10 @@ export class Match {
     const a = this.read(0), b = this.read(1); this.app.input.next(); this.inA.push(a); this.inB.push(b); step(g, a, b); this.after(g.ev); return true;
   }
   snapPrevNet() { const q = this.net.prev; for (let i = 0; i < 2; i++) { this.prev[i].x = q[i].x; this.prev[i].y = q[i].y; } }
+  // chọn ngẫu nhiên: sang hiệp mới là người khác, nạp lại hình, nút chiêu và màu của người mới
+  doiNguoi() { const g = this.g, o = this.o; o.c = [g.p[0].ch, g.p[1].ch]; this.snaps.length = 0; this.sc.load(o.c[0], o.c[1], o.stage); if (this.app.touch.on) this.app.showPad(1); }
   after(evs) {
-    const g = this.g; for (const e of evs) { this.evs.push({ ...e }); if (e.t === EV.KO) this.finish(e); } if (this.train) this.meter.tick(g, evs); if (this.onTick) this.onTick(g, evs);
+    const g = this.g; if (g.p[0].ch !== this.o.c[0] || g.p[1].ch !== this.o.c[1]) this.doiNguoi(); for (const e of evs) { this.evs.push({ ...e }); if (e.t === EV.KO) this.finish(e); } if (this.train) this.meter.tick(g, evs); if (this.onTick) this.onTick(g, evs);
     for (let i = 0; i < 2; i++) this.dmg[i] = this.sum(i); if (g.ph === PH.MATCH && !this.over && ++this.endT > 70) { this.over = 1; this.onEnd && this.onEnd(this); }
   }
   // chiêu nào kết liễu: so sát thương trước và sau khung hạ gục

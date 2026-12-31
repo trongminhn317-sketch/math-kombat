@@ -1,4 +1,5 @@
 // Luật chế độ Quỹ Tích. Không dùng Math.random hay hàm lượng giác của máy, nên hai máy nhận cùng nút bấm sẽ ra cùng kết quả.
+import { nguoi } from '../core/rut.js';
 import { Body, caneHit, segHit, bodyGap, GAP, sn, cs, len, P, N, H, HF, T, FF, FB, NP, C, G } from './phys.js';
 import { MAPS, plats } from './maps.js';
 import { K as KT, SK, UL, OB, ult, extras, bash, pha } from './kit.js';
@@ -13,10 +14,10 @@ export const blank = () => ({ x: 0, y: 0, hit: 0, s: 0, ax: 0, ay: 0 });   // s:
 function angTo(dx, dy) { const l = len(dx, dy) || 1, s = dx / l, c = dy / l; let a = 0, b = 3.14159265; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (cs(m) > c) a = m; else b = m; } return s < 0 ? -(a + b) / 2 : (a + b) / 2; }
 export class Sim {
   // wr: rơi xuống nước mất bao nhiêu máu rồi được bật lên; 0 là luật cũ, rơi là thua hiệp. Chơi qua mạng thì theo máy chủ phòng
-  constructor(ch = [0, 1], first = 0, lock = -1, need = WIN, wr = 0) { this.need = need; this.wr = wr; this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.tap = 0; this.tu = 0; this.next(); }   // tu: cú trúng này từ chiêu số mấy ra, 0 là đòn thường; phần luyện tập dựa vào đây để chấm
+  constructor(ch = [0, 1], first = 0, lock = -1, need = WIN, wr = 0, rd = 0) { this.rd = rd || 0; this.need = need; this.wr = wr; this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.tap = 0; this.tu = 0; this.next(); }   // tu: cú trúng này từ chiêu số mấy ra, 0 là đòn thường; phần luyện tập dựa vào đây để chấm
     // tap: đang luyện tập, đánh mấy cũng không hết máu
   next() {
-    this.round++; this.mi = this.lock >= 0 ? this.lock : (this.first + this.round - 1) % MAPS.length; this.map = MAPS[this.mi]; this.t = 0; this.ph = 0; this.pt = 0; this.fz = 0; this.o = []; this.X = []; this.xid = 0; this.ev = []; this.dips = this.map.P.map(() => ({ y: 0, v: 0 })); this.W = plats(this.map, 0, this.dips);
+    this.round++; if (this.rd) this.ch = this.ch.map((c, i) => nguoi(this.rd, i, this.round, c)); this.mi = this.lock >= 0 ? this.lock : (this.first + this.round - 1) % MAPS.length; this.map = MAPS[this.mi]; this.t = 0; this.ph = 0; this.pt = 0; this.fz = 0; this.o = []; this.X = []; this.xid = 0; this.ev = []; this.dips = this.map.P.map(() => ({ y: 0, v: 0 })); this.W = plats(this.map, 0, this.dips);
     this.p = [0, 1].map((i) => { const f = i ? -1 : 1, x = this.map.spawn[i], b = new Body(this.ch[i], x, f, this.top(x)); b.edge = this.map.edge || 0; const en = this.p[i] ? this.p[i].en : 0; return { b, i, ch: this.ch[i], hp: 100, en, cd: [0, 0, 0], inv: 0, ghost: 0, hold: 0, wk: 0, wj: 3, jc: 0, jx: 0, dr: 0, jl: 0, combo: 0, comboT: 0, touch: 0, hitDone: 0, ko: 0, dash: null, guard: 0, last: 0, pwr: 0, wasGr: 0, vy0: 0, free: 0, sh: 0, ab: 0, shc: 0, ct: 0, hb: 0, noi: 0, pn: 0, tn: 0, up: 0, down: 0, aj: 0, hu: 0, dip: 0, dn: 0, dx: 0, ds: 0, wet: 0, lx: 0, ly: 0 }; });
     this.emit('round', -1, 0, 0, this.round);
   }

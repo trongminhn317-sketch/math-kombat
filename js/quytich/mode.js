@@ -11,6 +11,7 @@ import { CHARS } from './chars.js';
 import { daMo } from './khoa.js';
 import { snd } from './snd.js';
 import { vao } from './bai.js';
+import { boc } from '../core/rut.js';
 
 export const LV = ['Dễ', 'Vừa', 'Khó'], MUS = ['stage0', 'stage6', 'stage2', 'stage5', 'stage1', 'stage4'];
 // phần nhớ trong máy: nhân vật, mức máy, map, số hiệp
@@ -30,11 +31,12 @@ export class QMatch {
   labels() { const k = this.pad.bind(); this.v.hudk.keys = this.app.isTouch ? null : [0, 1].map((i) => (i === this.o.you ? k : null)); }
   // ---------- mở, dừng ----------
   build() {
-    const o = this.o, first = o.first ?? (o.seed * 7 + 3) % MAPS.length; this.S = this.net ? this.net.g : new Sim(o.ch, first, o.map, o.need, o.wr ? 20 : 0); this.bot = [0, 1].map((i) => (i === o.you || this.net ? null : new Bot(i, o.lv, o.seed + i))); if (this.net) this.net.o.pre = (S) => this.v.fix(S); this.dmg = [0, 0]; this.dm0 = [0, 0]; this.ults = [0, 0]; this.acc = this.slow = this.odd = this.dr = 0; this.av = 16.7; this.al = 0; this.over = 0; this.cap = 0; this.n = this.sum = 0;
+    const o = this.o, first = o.first ?? (o.seed * 7 + 3) % MAPS.length; this.S = this.net ? this.net.g : new Sim(o.ch, first, o.map, o.need, o.wr ? 20 : 0, o.rd); this.bot = [0, 1].map((i) => (i === o.you || this.net ? null : new Bot(i, o.lv, o.seed + i))); if (this.net) this.net.o.pre = (S) => this.v.fix(S); this.dmg = [0, 0]; this.dm0 = [0, 0]; this.ults = [0, 0]; this.acc = this.slow = this.odd = this.dr = 0; this.av = 16.7; this.al = 0; this.over = 0; this.cap = 0; this.n = this.sum = 0;
     if (o.tap) { vao(this.S, o.tap.at()); o.tap.dung(this); }   // luyện tập: vào đánh luôn, bấm nút và chấm bài do js/quytich/tap.js
     this.v.hudk.names = o.names; this.v.hudk.hide = 0; this.v.hudk.reset(); this.v.load(o.ch); this.round();
   }
-  round() { const S = this.S; this.rd = S.round; this.v.setMap(S.mi, (S.round - 1) % 3); this.v.reset(S); }
+  round() { const S = this.S, o = this.o; this.rd = S.round; if (S.ch[0] !== o.ch[0] || S.ch[1] !== o.ch[1]) { o.ch = [...S.ch]; o.c = o.ch.map((c) => CHARS[c].g); this.v.load(o.ch); this.pad.setChar(o.ch[Math.max(0, o.you)]); }   // chọn ngẫu nhiên: hiệp mới là người khác
+    this.v.setMap(S.mi, (S.round - 1) % 3); this.v.reset(S); }
   start() { const a = this.app; this.build(); if (this.net) this.bg(); this.pad.setChar(Math.max(0, this.o.ch[Math.max(0, this.o.you)])); if (mem.done) this.pad.used = { up: 1, aim: 1 }; this.run = 1; a.input.on = 1; a.input.clear(); this.pad.play(1); this.mus(); this.v.update(this.S, 0, 1, false); this.v.draw(this.S, 1, 1); this.last = 0; this.raf = requestAnimationFrame(this.loop); }
   // luyện tập: đưa hai người về chỗ; doi là đổi sàn hay đổi người tập giữa chừng
   datLai() { this.build(); this.v.update(this.S, 0, 1, false); }
@@ -47,7 +49,7 @@ export class QMatch {
   pads(on) { this.pad.show(on && !this.paused && !this.over); }
   onPause() { if (this.o.onPause) this.o.onPause(this); }
   key() { /* phím trong trận do pad đọc */ }
-  again(o = {}) { Object.assign(this.o, o); if (!o.seed) this.o.seed = (this.o.seed * 31 + 17) % 9973; this.grab(); this.over = 0; this.pause(0); this.flip(() => { this.build(); this.mus(); }); this.pads(this.app.isTouch ? 1 : 0); }
+  again(o = {}) { Object.assign(this.o, o); if (!o.seed) this.o.seed = (this.o.seed * 31 + 17) % 9973; if (this.o.rd && this.o.pool) { const b = boc(this.o.sel, this.o.pool); this.o.ch = b.c; this.o.rd = b.rd; this.o.c = b.c.map((c) => CHARS[c].g); this.pad.setChar(b.c[Math.max(0, this.o.you)]); } this.grab(); this.over = 0; this.pause(0); this.flip(() => { this.build(); this.mus(); }); this.pads(this.app.isTouch ? 1 : 0); }
   // ---------- chuyển cảnh giữa hai map ----------
   // chép khung hình cuối của map cũ, phủ lên trên rồi mới dựng map mới bên dưới, xong thì cho tấm phủ tan dần
   grab() { const x = this.x, c = this.app.cv, k = Math.min(1, 1280 / c.width); if (this.S && !this.v.g.lost) this.v.draw(this.S, 1, 1); x.width = Math.round(c.width * k); x.height = Math.round(c.height * k); x.getContext('2d').drawImage(c, 0, 0, x.width, x.height); this.cap = 1; }

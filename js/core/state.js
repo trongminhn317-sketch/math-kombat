@@ -42,6 +42,7 @@ export function newState() {
   g.o = []; for (let i = 0; i < NO; i++) g.o.push(mk(O_KEYS));
   g.ev = [];        // sự kiện của khung hiện tại, KHÔNG thuộc trạng thái
   g.mute = 0;       // 1: không ghi sự kiện (máy tính thử trước)
+  g.rd = 0;         // chọn ngẫu nhiên: người của từng hiệp, rút sẵn từ đầu trận nên KHÔNG thuộc trạng thái
   return Object.seal(g);
 }
 

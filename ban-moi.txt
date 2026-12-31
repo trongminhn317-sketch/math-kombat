@@ -1,4 +1,4 @@
-a4deeab0ed31
+0db84378cf3b
 index.html
 quytich.html
 js/ai/bot.js
@@ -12,6 +12,7 @@ js/ban.js
 js/capnhat.js
 js/core/const.js
 js/core/data.js
+js/core/rut.js
 js/core/sim.js
 js/core/state.js
 js/data/combos.js

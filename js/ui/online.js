@@ -10,6 +10,7 @@ import { qrSvg } from '../net/qr.js';
 import { summary, basics } from './screens.js';
 import { card, meet, record, banned } from './rank.js';
 import { Chat, SAY } from './chat.js';
+import { boc, sach } from '../core/rut.js';
 import { capNhat } from '../capnhat.js';
 import { MODES, QCH, QMAP, qok, qwin, qrules, qpick, qnet, qhow, qstyle, qimg, qstart, qbang, qsum, qngay, qdoc, qmo, qthe, qtin } from './online-qt.js';
 
@@ -55,12 +56,12 @@ class Session {
   }
   // chủ phòng cho bắt đầu khi cả hai sẵn sàng
   try() { if (this.isHost && this.open && !this.rb && !this.diff && this.me.ready && this.you.ready && !this.busy) this.go(); }
-  go() { const R = (v) => (v >= 0 ? v : anyC()), rtt = this.room.rtt || 60; this.busy = 1; const m = this.qt ? { t: 'go', m: 1, n: ++this.n, ...qpick(this.me.q, this.you.q, this.cfg.map, this.ngay), wins: this.cfg.qw, wr: this.cfg.wr ? 1 : 0 } : { t: 'go', m: 0, n: ++this.n, c: [R(this.me.c), R(this.you.c)], stage: this.cfg.stage >= 0 ? this.cfg.stage : anyS(), live: this.cfg.live, wins: this.cfg.wins, seed: 1 + Math.floor(Math.random() * 2e9) }; m.delay = rtt < 45 ? 2 : rtt < 115 ? 3 : 4; this.send(m); this.start(m); }
+  go() { const rtt = this.room.rtt || 60; this.busy = 1; const m = this.qt ? { t: 'go', m: 1, n: ++this.n, ...qpick(this.me.q, this.you.q, this.cfg.map, this.ngay), wins: this.cfg.qw, wr: this.cfg.wr ? 1 : 0 } : { t: 'go', m: 0, n: ++this.n, ...boc([this.me.c, this.you.c], roster()), stage: this.cfg.stage >= 0 ? this.cfg.stage : anyS(), live: this.cfg.live, wins: this.cfg.wins, seed: 1 + Math.floor(Math.random() * 2e9) }; m.delay = rtt < 45 ? 2 : rtt < 115 ? 3 : 4; this.send(m); this.start(m); }
   maybe() { if (this.isHost && this.want && this.wantYou && this.open && !this.busy) this.go(); }
   async start(m) {
     this.want = this.wantYou = 0; this.me.ready = this.you.ready = 0; this.over = null; this.view = null; this.foe0 = this.foe; const app = this.app, i = this.idx, nm = [this.isHost ? this.me.name : this.you.name, this.isHost ? this.you.name : this.me.name].map((s, k) => s || (k === i ? 'Bạn' : 'Bạn kia')); while (app.modals.length) app.modals[app.modals.length - 1].close();
-    const io = { me: i, delay: m.delay, rtt: this.room.rtt, bin: (b) => this.room.bin(b), json: (o) => this.room.json(o) }, rb = (this.rb = m.m === 1 ? qnet(m, io) : new Rollback({ params: { c0: m.c[0], c1: m.c[1], stage: m.stage, live: m.live, seed: m.seed, wins: m.wins }, ...io })); while (app.busy) await new Promise((r) => setTimeout(r, 30)); if (this.rb !== rb) return;
-    const ctl = [{ t: 'none' }, { t: 'none' }]; ctl[i] = { t: 'me', keys: 'solo', pad: 0, touch: 1 }; const M = m.m === 1 ? await qstart(app, m, { you: i, names: nm, net: rb, onEnd: (x) => this.end(x) }) : await app.startMatch({ mode: 'net', c: m.c, stage: m.stage, live: m.live, wins: m.wins, you: i, touchI: i, ctl, names: nm, net: rb, onEnd: (x) => this.end(x) }); this.busy = 0; if (!M) { if (this.rb === rb) this.rb = null; return; } rb.last = performance.now(); this.live = performance.now(); this.watch(M, rb); M.onPause = () => this.menu(M);
+    const io = { me: i, delay: m.delay, rtt: this.room.rtt, bin: (b) => this.room.bin(b), json: (o) => this.room.json(o) }, rb = (this.rb = m.m === 1 ? qnet(m, io) : new Rollback({ params: { c0: m.c[0], c1: m.c[1], rd: (m.rd = sach(m.rd, (v) => roster().includes(v))), stage: m.stage, live: m.live, seed: m.seed, wins: m.wins }, ...io })); while (app.busy) await new Promise((r) => setTimeout(r, 30)); if (this.rb !== rb) return;
+    const ctl = [{ t: 'none' }, { t: 'none' }]; ctl[i] = { t: 'me', keys: 'solo', pad: 0, touch: 1 }; const M = m.m === 1 ? await qstart(app, m, { you: i, names: nm, net: rb, onEnd: (x) => this.end(x) }) : await app.startMatch({ mode: 'net', c: m.c.slice(), rd: m.rd, stage: m.stage, live: m.live, wins: m.wins, you: i, touchI: i, ctl, names: nm, net: rb, onEnd: (x) => this.end(x) }); this.busy = 0; if (!M) { if (this.rb === rb) this.rb = null; return; } rb.last = performance.now(); this.live = performance.now(); this.watch(M, rb); M.onPause = () => this.menu(M);
   }
   // theo dõi đường truyền trong trận
   watch(M, rb) {

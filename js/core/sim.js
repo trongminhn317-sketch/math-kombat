@@ -1,5 +1,6 @@
 // Luật đấu. Hàm step(g, nút người 1, nút người 2) đẩy trận đi đúng một khung hình (1/60 giây).
 // Không dùng Math.random, Math.sin hay số lẻ: cùng nút bấm thì lúc nào, máy nào cũng ra cùng kết quả.
+import { nguoi } from './rut.js';
 import { CELL, NC, SW, HB, HH, GRAV, JUMP_V, EU, EMAX, ROUND_T, B, S, M, C, K, PH, EV, VOHAN } from './const.js';
 import { CH, UNI, MINES, PRIMES, EUREKA, scaleOf, stunLoss, STAGES, SV } from './data.js';
 import { newState, clearObj, NO } from './state.js';
@@ -1582,7 +1583,7 @@ export function newMatch(o) {
   g.stage = o.stage | 0; g.live = o.live ? 1 : 0; g.rng = (o.seed | 0) || 20260327; g.maxW = o.wins || 2;
   g.train = o.train ? 1 : 0; g.infEn = o.infEn | 0; g.noCd = o.noCd | 0; g.regen = o.regen ? 1 : 0; g.noTime = o.noTime ? 1 : 0;
   g.p[0].ch = o.c0 | 0; g.p[1].ch = o.c1 | 0; g.round = 0;
-  g.p[0].gd = o.g0 | 0; g.p[1].gd = o.g1 | 0; startRound(g, 1); if (o.skipIntro) { g.ph = PH.FIGHT; g.pt = 0; g.p[0].st = 0; g.p[1].st = 0; }
+  g.rd = o.rd || 0; /* mỗi hiệp một người: danh sách cố định từ đầu trận nên không nằm trong trạng thái */ g.p[0].gd = o.g0 | 0; g.p[1].gd = o.g1 | 0; startRound(g, 1); if (o.skipIntro) { g.ph = PH.FIGHT; g.pt = 0; g.p[0].st = 0; g.p[1].st = 0; }
   return g;
 }
 const KEEP = ['gd', 'ch', 'en', 'in', 'dW', 'dE', 'dD', 'dJ', 'd1', 'd2', 'd3', 'dU', 'dT', 'dX', 'best', 'hits', 'nU'];
@@ -1598,6 +1599,7 @@ export function startRound(g, first) {
     for (const k in p) p[k] = 0;
     KEEP.forEach((k, n) => { p[k] = keep[n]; });
     if (first) for (const k of KEEP) if (k !== 'ch' && k !== 'in' && k !== 'gd') p[k] = 0;
+    p.ch = nguoi(g.rd, i, g.round, p.ch);
     const left = (i === 0) === (g.swap === 0);
     p.x = left ? 7 * CELL + CELL / 2 : 16 * CELL + CELL / 2; p.face = left ? 1 : -1; p.hp = CH[p.ch].hp; p.ch2 = p.ch === 0 ? 2 : 0; p.st = S.INTRO;
     p.prime = i === 0 ? pr : pr2;
