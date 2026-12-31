@@ -42,6 +42,7 @@ export function snd(so, sc, S, e) {
     case 'flash': f.duck({ a: 9 }, P); break;
     case 'quack': f.duck({ a: 11, b: e.a % 5 }, P); break;
     case 'son': f.duck({ a: 14, b: 0 }, P); break;
+    case 'ke': f.whoosh(700, 2600, 0.12, 0.3, P); f.harp([784, 1175], 0.22, P); break;
     case 'coo': f.boomy(0.5 + 0.12 * e.a, P); f.harp([330, 415, 494][e.a], 0.34, P); f.slap(900, 0.09, 0.5, P); break;
     case 'beam': f.boomy(1, P); f.whoosh(500, 5200, 0.9, 0.55, P); s.drum('crash', { g: 0.45, pan: P }); break;
     case 'lock': if (e.a) { f.whoosh(300, 2400, 0.3, 0.5, P); s.drum('school', { g: 0.5, pan: P }); } else f.whoosh(1600, 300, 0.3, 0.3, P); break;

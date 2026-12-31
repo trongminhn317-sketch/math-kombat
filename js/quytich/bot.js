@@ -6,7 +6,7 @@ const RC = { 0: [1, 3], 1: [1], 2: [3], 3: [3], 5: [3], 7: [1] };
 // lúc nào nên dùng chiêu 1, 2, 3: (dx, dy, |dx|, địch, trận, địch đang vung)
 const RU = {
   1: [(x, y, a) => y < -120 || a > 500, (x, y, a) => a < 270, (x, y, a, e, S, th) => th || a < 170],
-  2: [(x, y, a, e) => a < 520 && e.b.gr > 0, (x, y, a) => a < 720 && y > -160 && y < 260, (x, y, a, e, S) => a > 230 && S.gy(e.b.p[P].x, e.b.p[P].y) < 900],
+  2: [(x, y, a, e) => a < 520 && e.b.gr > 0, (x, y, a) => a < 900 && y > -560 && y < 560, (x, y, a, e, S) => a > 230 && S.gy(e.b.p[P].x, e.b.p[P].y) < 900],
   3: [(x, y, a) => a < 255 && Math.abs(y) < 200, (x, y, a, e, S, th) => th, (x, y, a) => a > 190 && a < 470],
   4: [(x, y, a, e) => a > 130 && a < 560 && e.b.gr > 0, (x, y, a) => a < 900, (x, y, a) => a < 780],
   5: [(x, y, a) => a < 950, (x, y, a) => a < 430, (x, y, a) => a < 190],

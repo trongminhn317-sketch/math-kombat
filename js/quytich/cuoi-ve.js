@@ -57,5 +57,6 @@ export function veF(sc, g, S, o, x, y, T, P) {
 // tiếng động nhìn thấy của hai việc mới: chuồng sập và chùm sáng bật
 export function veEv(sc, e, h) {
   const F = sc.fx, { x, y, P } = h; if (e.k === 'coo') { sc.shake(8 + 3 * e.a); sc.flash(P.l, 0.14, 0.05); F.at(y, () => { for (let i = 0; i < 4; i++) { F.smoke(x + (i - 1.5) * CG.w, 4, sc.stage.dust, 1); F.ring(x + (i - 1.5) * CG.w, 0, 20, 130, P.l, 14, 8, { flat: 0.22 }); } }); return 1; }
+  if (e.k === 'ke') { F.ring(x, y, 20, 120, P.l, 14, 8); return 1; }
   if (e.k === 'beam') { sc.shake(14); sc.flash(WH, 0.4, 0.06); sc.punch(0.05, x, y, -e.b * 14, -e.c * 10); F.ring(x, y, 20, 260, WH, 18, 16); F.shock(x, y, 360, 0.016, 22); return 1; } return 0;
 }
