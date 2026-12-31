@@ -13,7 +13,7 @@ export const blank = () => ({ x: 0, y: 0, hit: 0, s: 0, ax: 0, ay: 0 });   // s:
 function angTo(dx, dy) { const l = len(dx, dy) || 1, s = dx / l, c = dy / l; let a = 0, b = 3.14159265; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (cs(m) > c) a = m; else b = m; } return s < 0 ? -(a + b) / 2 : (a + b) / 2; }
 export class Sim {
   // wr: rơi xuống nước mất bao nhiêu máu rồi được bật lên; 0 là luật cũ, rơi là thua hiệp. Chơi qua mạng thì theo máy chủ phòng
-  constructor(ch = [0, 1], first = 0, lock = -1, need = WIN, wr = 0) { this.need = need; this.wr = wr; this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.next(); }
+  constructor(ch = [0, 1], first = 0, lock = -1, need = WIN, wr = 0) { this.need = need; this.wr = wr; this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.tap = 0; this.next(); }   // tap: đang luyện tập, đánh mấy cũng không hết máu
   next() {
     this.round++; this.mi = this.lock >= 0 ? this.lock : (this.first + this.round - 1) % MAPS.length; this.map = MAPS[this.mi]; this.t = 0; this.ph = 0; this.pt = 0; this.fz = 0; this.o = []; this.X = []; this.xid = 0; this.ev = []; this.dips = this.map.P.map(() => ({ y: 0, v: 0 })); this.W = plats(this.map, 0, this.dips);
     this.p = [0, 1].map((i) => { const f = i ? -1 : 1, x = this.map.spawn[i], b = new Body(this.ch[i], x, f, this.top(x)); b.edge = this.map.edge || 0; const en = this.p[i] ? this.p[i].en : 0; return { b, i, ch: this.ch[i], hp: 100, en, cd: [0, 0, 0], inv: 0, ghost: 0, hold: 0, wk: 0, wj: 3, jc: 0, jx: 0, dr: 0, jl: 0, combo: 0, comboT: 0, touch: 0, hitDone: 0, ko: 0, dash: null, guard: 0, last: 0, pwr: 0, wasGr: 0, vy0: 0, free: 0, sh: 0, ab: 0, shc: 0, ct: 0, pn: 0, tn: 0, up: 0, down: 0, aj: 0, hu: 0, dip: 0, dn: 0, dx: 0, ds: 0, wet: 0, lx: 0, ly: 0 }; });
@@ -27,7 +27,7 @@ export class Sim {
     if (v.ct > 0 && !o.pierce) {   // thế phản đòn: lao tới đấm trả
       v.ct = 0; v.inv = 16; v.touch = 40; const X = a.b.p[N].x - b.p[N].x, Y = a.b.p[N].y - b.p[N].y, d = len(X, Y) || 1, u = X / d, w = Y / d; b.f = u >= 0 ? 1 : -1; b.act = { n: 'strong', t: 5, W: 9, end: 42, pw: 1, dx: u, dy: w, an: angTo(Math.max(0.05, u * b.f), w) }; v.pwr = 1; v.hitDone = 0; const k = Math.min(20, 5 + Math.max(0, d - 130) * 0.09); b.push(u * k, w * k * 0.8); this.fz = Math.max(this.fz, 9); this.emit('block', v.i, x, y, 2, angTo(dx, dy), 0); this.emit('swing', v.i, x, y, 1); return 1;
     }
-    v.hp = Math.max(0, v.hp - dmg * gd); const low = 1 - v.hp / 100, K = KB * kn * (0.9 + 0.8 * low) * gd; a.en = Math.min(100, a.en + dmg * gd * EN[0]); v.en = Math.min(100, v.en + dmg * gd * EN[1]);
+    v.hp = Math.max(this.tap ? 1 : 0, v.hp - dmg * gd); const low = 1 - v.hp / 100, K = KB * kn * (0.9 + 0.8 * low) * gd; a.en = Math.min(100, a.en + dmg * gd * EN[0]); v.en = Math.min(100, v.en + dmg * gd * EN[1]);
     if (!o.keep) { b.act = null; b.path = 0; v.dash = null; b.float = 0; v.hold = 0; }
     b.slow(o.keep ? 0.9 : 0.35); b.push(dx * K, dy * K, o.at ?? H, 0.35); const st = Math.round((o.stun ?? 16) * gd * (0.8 + 0.7 * low)); if (st > b.stun) b.stun = st; v.guard = 0; if (b.gr > 0 && dy < 0) b.gr = 0; if (gd === 1 && (K > 9 || v.hp <= 0)) b.spin((dx < 0 ? -1 : 1) * Math.min(0.16, 0.05 + K * 0.0038));
     if (o.fz) this.fz = Math.max(this.fz, o.fz); v.comboT = 80; v.combo++; this.emit(gd < 1 ? 'block' : 'hit', v.i, x, y, o.pw ?? 1, angTo(dx, dy), Math.round(dmg * gd * 10) / 10);
@@ -49,7 +49,7 @@ export class Sim {
   // rơi xuống nước: mất wr máu, chìm và trôi tới khe trống gần nhất, rồi được bật lên phía bệ với đủ lượt nhảy. Vừa bật lên mà rơi lại ngay thì không mất thêm
   sink(q) {
     const b = q.b, h = b.p[P]; let L = null, bd = 1e9; for (const [x, s] of this.map.up) for (const k of [1, -1]) { const d = Math.abs(x * k - h.x); if (d < bd) { bd = d; L = [x * k, s * k]; } }
-    const lo = q.wet > 0 ? 0 : Math.min(this.wr, q.hp); q.hp -= lo; if (q.hp <= 0) { q.hp = 0; q.ko = 2; this.emit('fall', q.i, h.x, this.map.kill); this.emit('ko', q.i, h.x, this.map.kill, 1); return; }
+    const lo = q.wet > 0 ? 0 : Math.min(this.wr, this.tap ? q.hp - 1 : q.hp); q.hp -= lo; if (q.hp <= 0) { q.hp = 0; q.ko = 2; this.emit('fall', q.i, h.x, this.map.kill); this.emit('ko', q.i, h.x, this.map.kill, 1); return; }
     this.emit('dip', q.i, h.x, this.map.sea, lo); q.dip = 1; q.dn = 18 + (bd / 24 | 0); q.dx = L[0]; q.ds = L[1]; q.dash = null; q.hold = 0; q.jc = 0; q.sh = q.ct = 0; q.guard = 0; b.guard = 0; b.act = null; b.float = 0; b.stun = 0; b.ix = b.iy = 0; b.drive = 0; q.inv = Math.max(q.inv, q.dn + 45); q.ghost = Math.max(q.ghost, q.dn + 30);
   }
   dipping(q) {

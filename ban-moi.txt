@@ -1,4 +1,4 @@
-b19fe580e6fe
+de7df865541f
 index.html
 quytich.html
 js/ai/bot.js
@@ -64,6 +64,7 @@ js/net/room.js
 js/net/signal.js
 js/net/voice.js
 js/quytich/art8.js
+js/quytich/bai.js
 js/quytich/bot.js
 js/quytich/chars.js
 js/quytich/cuoi-ve.js
@@ -82,6 +83,7 @@ js/quytich/sim.js
 js/quytich/snd.js
 js/quytich/stage.js
 js/quytich/stage2.js
+js/quytich/tap.js
 js/quytich/touch.js
 js/quytich/ui.js
 js/ui/admin.js

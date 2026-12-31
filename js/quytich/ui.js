@@ -26,7 +26,7 @@ const net = () => { const s = h('span'); s.innerHTML = `<svg class="qnet" viewBo
 // ---------- cách đánh ----------
 const K = (app, k, t) => (app.isTouch ? h('kbd', null, t) : keycap(app, k));
 export function basics(app, c) { const t = app.isTouch, r = (k, s) => h('li', null, k, ' ', s); return h('ul.basic', { style: vars(G(c)) }, r(t ? h('kbd', null, 'Cần ←→') : [K(app, 'L'), K(app, 'R')], 'đi lại, đang bay thì lái'), r(t ? h('kbd', null, 'Cần ↑') : K(app, 'U'), 'giữ cho đầy thanh trên đầu rồi nhảy, giữ tiếp để lơ lửng, đang bay nhả ra rồi gạt lên là nhảy tiếp, chạm tường thì đạp bật ra'), r(t ? h('kbd', null, 'Cần ↓') : K(app, 'D'), 'đỡ đòn'), r(K(app, 'W', 'ĐÁNH'), 'bấm là đánh nhanh, giữ rồi thả là đánh văng, đòn đi về phía đang đẩy cần'), r(t ? h('kbd', null, '1 2 3') : [K(app, 'S1'), K(app, 'S2'), K(app, 'S3')], t ? 'kéo để ngắm rồi thả, bấm nhanh thì tự ngắm' : 'ra chiêu, tự ngắm về phía đối thủ')); }
-const qicon = (c, k, px) => { const e = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); e.width = e.height = Math.round(px * d); e.className = 'mic'; drawIcon(e, c, k, PAL[G(c)], e.width); return e; };
+export const qicon = (c, k, px) => { const e = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); e.width = e.height = Math.round(px * d); e.className = 'mic'; drawIcon(e, c, k, PAL[G(c)], e.width); return e; };
 const card = (app, c, k, hot) => h('article.mv', { style: vars(G(c)), cls: hot ? 'hot' : '' }, h('div.mvh', null, qicon(c, k, 44), h('div', null, h('b', null, CHARS[c].n[k]), h('small', null, k === 3 ? 'Chiêu cuối · cần 100 năng lượng' : `Chiêu ${k + 1} · hồi ${String(Math.round(CD[c][k] / 6) / 10).replace('.', ',')} giây`))), h('p', null, CHARS[c].mv[k]));
 // nhân vật chưa tới ngày mở: ô là bóng đen, tên và chiêu đều là ???
 export const theKhoa = (c, on) => h('button.card.khoa', { type: 'button', 'data-mute': 1, style: HV, 'aria-label': `Nhân vật chưa mở, mở khoá ${ngayMo(c)}`, on: { click: on } }, bong(G(c), 96), h('b', null, '???'), h('i.mo', null, ngayMo(c)));
@@ -63,9 +63,9 @@ export const play = (app, ch, map = mem.mp) => startQT(app, { ch: ch.slice(), ma
 const toPick = (app, m) => app.leaveMatch('qpick', { sel: m.o.ch.slice() }).then(() => fixStack(app));
 
 // ---------- tạm dừng ----------
-export function qpause(app, m) {
+export function qpause(app, m, ve) {
   const c = m.o.ch[Math.max(0, m.o.you)], S = m.S, resume = () => { m.pause(0); app.showPad(app.isTouch ? 1 : 0); }; let M; const cl = (f) => () => { M.closing = 1; M.close(); f(); }; m.pause(1); m.pads(0); app.snd.ui('page');
-  M = app.modal(h('div.paper.pause', null, h('div.pcol', null, h('h3', null, 'Tạm dừng'), btn('Đấu tiếp', () => M.close(), 'main def', { 'data-snd': 'page' }), btn('Đấu lại từ đầu', cl(() => m.again()), ''), btn('Cách chơi', () => qhelp(app, c), ''), app.isTouch ? null : btn('Phím bấm', () => phimBang(app), ''), btn('Cài đặt', () => { const s = settings(app); app.modal(h('div.paper.sheet', null, h('div.row.seth', null, h('h3', null, 'Cài đặt'), s.rs), s.body), { dismiss: 1, cls: 'big' }); }, ''), S.need === VH ? btn(`Kết thúc, xem điểm (${S.w[0]} : ${S.w[1]})`, cl(() => qdiem(app, m, resume)), '') : btn('Đổi nhân vật', cl(() => toPick(app, m)), ''), btn('Về trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' })), h('div.pmv', null, h('div.pl', null, basics(app, c), cards(app, c)))), { pause: 1, cls: 'dim', onClose: () => { if (!M.closing) resume(); } });
+  M = app.modal(h('div.paper.pause', null, h('div.pcol', null, h('h3', null, 'Tạm dừng'), btn('Đấu tiếp', () => M.close(), 'main def', { 'data-snd': 'page' }), btn('Đấu lại từ đầu', cl(() => m.again()), ''), btn('Cách chơi', () => qhelp(app, c), ''), app.isTouch ? null : btn('Phím bấm', () => phimBang(app), ''), btn('Cài đặt', () => { const s = settings(app); app.modal(h('div.paper.sheet', null, h('div.row.seth', null, h('h3', null, 'Cài đặt'), s.rs), s.body), { dismiss: 1, cls: 'big' }); }, ''), ve ? btn('Danh sách bài', cl(ve), '') : S.need === VH ? btn(`Kết thúc, xem điểm (${S.w[0]} : ${S.w[1]})`, cl(() => qdiem(app, m, resume)), '') : btn('Đổi nhân vật', cl(() => toPick(app, m)), ''), btn('Về trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' })), h('div.pmv', null, h('div.pl', null, basics(app, c), cards(app, c)))), { pause: 1, cls: 'dim', onClose: () => { if (!M.closing) resume(); } });
 }
 
 // ---------- kết quả ----------
@@ -79,3 +79,6 @@ export function qdiem(app, m, resume) {
   const S = m.S, w = S.w[0] > S.w[1] ? 0 : S.w[1] > S.w[0] ? 1 : -1, was = m.over; let M; const cl = (f) => () => { M.closing = 1; M.close(); f(); }; m.over = 1; m.pads(0); app.snd.ui('stamp');
   M = app.modal(h('div.paper.res', null, h('h3', { cls: 'win' }, w < 0 ? 'Bằng điểm!' : w === m.o.you ? 'Bạn nhiều điểm hơn' : 'Máy nhiều điểm hơn'), h('p.sub', null, `Bạn ${S.w[0]} : ${S.w[1]} Máy`), h('div.resb', null, stats(m, w)), h('div.row', null, btn('Chơi tiếp', () => M.close(), 'main def'), btn('Đấu lại từ đầu', cl(() => m.again()), ''), btn('Đổi nhân vật', cl(() => toPick(app, m)), ''), btn('Trang đầu', cl(() => app.leaveMatch()), '', { 'data-snd': 'back' }))), { cls: 'side', onClose: () => { if (!M.closing) { m.over = was; resume(); } } });
 }
+
+// ---------- luyện tập ----------
+export { qlearn } from './tap.js';

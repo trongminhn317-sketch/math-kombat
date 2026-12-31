@@ -10,6 +10,7 @@ import { Touch } from './touch.js';
 import { CHARS } from './chars.js';
 import { daMo } from './khoa.js';
 import { snd } from './snd.js';
+import { vao } from './bai.js';
 
 export const LV = ['Dễ', 'Vừa', 'Khó'], MUS = ['stage0', 'stage6', 'stage2', 'stage5', 'stage1', 'stage4'];
 // phần nhớ trong máy: nhân vật, mức máy, map, số hiệp
@@ -30,10 +31,14 @@ export class QMatch {
   // ---------- mở, dừng ----------
   build() {
     const o = this.o, first = o.first ?? (o.seed * 7 + 3) % MAPS.length; this.S = this.net ? this.net.g : new Sim(o.ch, first, o.map, o.need, o.wr ? 20 : 0); this.bot = [0, 1].map((i) => (i === o.you || this.net ? null : new Bot(i, o.lv, o.seed + i))); if (this.net) this.net.o.pre = (S) => this.v.fix(S); this.dmg = [0, 0]; this.dm0 = [0, 0]; this.ults = [0, 0]; this.acc = this.slow = this.odd = this.dr = 0; this.av = 16.7; this.al = 0; this.over = 0; this.cap = 0; this.n = this.sum = 0;
+    if (o.tap) { vao(this.S, o.tap.at()); o.tap.dung(this); }   // luyện tập: vào đánh luôn, bấm nút và chấm bài do js/quytich/tap.js
     this.v.hudk.names = o.names; this.v.hudk.hide = 0; this.v.hudk.reset(); this.v.load(o.ch); this.round();
   }
   round() { const S = this.S; this.rd = S.round; this.v.setMap(S.mi, (S.round - 1) % 3); this.v.reset(S); }
   start() { const a = this.app; this.build(); if (this.net) this.bg(); this.pad.setChar(Math.max(0, this.o.ch[Math.max(0, this.o.you)])); if (mem.done) this.pad.used = { up: 1, aim: 1 }; this.run = 1; a.input.on = 1; a.input.clear(); this.pad.play(1); this.mus(); this.v.update(this.S, 0, 1, false); this.v.draw(this.S, 1, 1); this.last = 0; this.raf = requestAnimationFrame(this.loop); }
+  // luyện tập: đưa hai người về chỗ; doi là đổi sàn hay đổi người tập giữa chừng
+  datLai() { this.build(); this.v.update(this.S, 0, 1, false); }
+  doi(o) { Object.assign(this.o, o); this.o.c = this.o.ch.map((c) => CHARS[c].g); this.build(); this.mus(); this.v.update(this.S, 0, 1, false); this.v.draw(this.S, 1, 1); }
   mus() { this.app.snd.music(MUS[this.S.mi]); }   // một bài nhạc cho cả trận, đổi map giữa chừng thì nhạc vẫn chạy liền
   stop() { this.run = 0; if (this.offBg) this.offBg(); if (this.net) this.net.close(); cancelAnimationFrame(this.raf); clearTimeout(this.xt); this.pad.destroy(); this.x.remove(); this.x.width = this.x.height = 0; this.app.input.on = 0; this.app.snd.duck(1); this.v.fx.clear(); if (this.o.onStop) this.o.onStop(this); }
   pause(v) { this.paused = v ? 1 : 0; this.app.input.on = v ? 0 : 1; this.app.input.clear(); this.pad.play(!v); this.app.snd.duck(v ? 0.35 : 1); this.last = 0; }
@@ -52,7 +57,7 @@ export class QMatch {
   }
   // ---------- một bước luật ----------
   tick() {
-    const S = this.S, o = this.o; let ev = S.ev; if (this.net) { ev = this.net.advance(() => this.pad.read(S, o.you)); if (!ev) return false; } else S.step([0, 1].map((i) => (i === o.you ? this.pad.read(S, i) : this.bot[i].input(S))));
+    const S = this.S, o = this.o; let ev = S.ev; if (this.net) { ev = this.net.advance(() => this.pad.read(S, o.you)); if (!ev) return false; } else if (o.tap) { const I = o.tap.bam(S, () => this.pad.read(S, 0)), nut = { ...I[0] }; S.step(I); this.v.snap(S); this.show(S.ev); o.tap.sau(S, nut); return this.S === S; } else S.step([0, 1].map((i) => (i === o.you ? this.pad.read(S, i) : this.bot[i].input(S))));
     if (S.round !== this.rd) { this.rd = S.round; this.dm0 = this.dmg.slice(); this.flip(() => this.round()); return !!this.net; } S.p.forEach((q, i) => { this.dmg[1 - i] = this.dm0[1 - i] + 100 - q.hp; }); if (!this.hold && !(this.net && document.hidden)) { this.v.snap(S); this.show(ev); }
     if (S.over && S.pt >= 125 && !this.over) this.end(); return true;
   }
@@ -67,7 +72,7 @@ export class QMatch {
     // nhịp màn hình báo về hay lệch một hai phần nghìn giây: lấy nhịp trung bình rồi bù dần phần lệch, nên bước nào cũng đều
     if (Math.abs(d - this.av) < 4.5) { this.av += (d - this.av) * 0.06; this.dr += d - this.av; const z = Math.max(-1.2, Math.min(1.2, this.dr * 0.08)); this.dr -= z; d = this.av + z; } else { if (++this.odd > 6) { this.av = d; this.odd = 0; } this.dr = 0; } d /= 1000 / 60;
     if (net) d *= net.rate; if (this.slow > 0 && !net) { this.slow -= d; d *= 0.32; } const fz = S.fz > 0; this.acc += d; let k = 0; while (this.acc >= 1 && k++ < (net ? 6 : 5)) { this.acc -= 1; if (!this.tick()) { this.acc = net ? 0.999 : 0; break; } } if (net && this.onFrame) this.onFrame(this); if (this.hold || sc.g.lost) return; if (this.acc > 1) this.acc = net ? Math.min(12, this.acc) : 0;   // chơi mạng: máy vừa khựng thì chạy bù cho kịp bạn
-    this.al = S.fz > 0 ? Math.min(1, this.al + d * 0.3) : Math.min(1, this.acc); sc.update(S, d, this.al, fz); this.pad.paint(S, Math.max(0, this.o.you), !mem.done && S.round === 1); sc.draw(S, this.al, 1); if (S.ph === 2 && S.pt >= 130 && !S.over) this.grabLast();
+    this.al = S.fz > 0 ? Math.min(1, this.al + d * 0.3) : Math.min(1, this.acc); sc.update(S, d, this.al, fz); this.pad.paint(S, Math.max(0, this.o.you), !mem.done && S.round === 1 && !this.o.tap); sc.draw(S, this.al, 1); if (S.ph === 2 && S.pt >= 130 && !S.over) this.grabLast();
   }
   // chơi mạng mà chuyển sang thẻ khác: trình duyệt ngừng vẽ, nhờ một luồng nhỏ đếm nhịp để trận của bạn kia không phải chờ
   bg() {

@@ -1,10 +1,10 @@
 // Học chơi: danh sách bài của từng nhân vật, thẻ bài có mẫu chạy bên cạnh, rồi tập với dải nhắc và nút sáng lên cho tới khi làm được.
 import { h, btn } from './dom.js';
-import { Stand, face, fm, vars, moveIcon, keycap, full, look, nameOf, DUCK, PICK } from './parts.js';
+import { Stand, seg, face, fm, vars, moveIcon, keycap, full, look, nameOf, DUCK, PICK } from './parts.js';
 import { INFO } from '../data/info.js';
 import { lessonsOf, GROUPS, FOE, HALL } from '../data/lessons.js';
 import { fresh, play, passed, Foe, Watch, gapOf } from '../game/lesson.js';
-import { startAI } from './screens.js';
+import { startAI, moTap } from './screens.js';
 import { S, PH } from '../core/const.js';
 import { keyName } from '../game/input.js';
 
@@ -37,12 +37,14 @@ const say = (v) => (v && v.touch !== undefined ? v : null);
 const text = (app, v) => (say(v) ? (app.isTouch ? v.touch : v.key) : v);
 
 // ---------- danh sách bài ----------
-const SIGN = { move: 'M3 12h18M7 7l-5 5 5 5M17 7l5 5-5 5', up: 'M12 21V4M5 11l7-7 7 7', dash: 'M4 5l7 7-7 7M13 5l7 7-7 7', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9.500-4.500-1.500-8-4.500-8-9.500V6z', throw: 'M4 17C4 7 18 4 20 13M20 13l-4.500-2M20 13l2-4.500M3 21h18', burst: 'M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.500 3.500M15.500 15.500L19 19M19 5l-3.500 3.500M8.500 15.500L5 19' };
-function sign(k) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'sgn'); p.setAttribute('d', SIGN[k]); s.append(p); return s; }
+export const SIGN = { move: 'M3 12h18M7 7l-5 5 5 5M17 7l5 5-5 5', up: 'M12 21V4M5 11l7-7 7 7', dash: 'M4 5l7 7-7 7M13 5l7 7-7 7', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9.500-4.500-1.500-8-4.500-8-9.500V6z', throw: 'M4 17C4 7 18 4 20 13M20 13l-4.500-2M20 13l2-4.500M3 21h18', burst: 'M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.500 3.500M15.500 15.500L19 19M19 5l-3.500 3.500M8.500 15.500L5 19' };
+export function sign(k) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'sgn'); p.setAttribute('d', SIGN[k]); s.append(p); return s; }
 function badge(c, L, px = 34) { return L.k !== undefined && L.k >= 0 ? moveIcon(c, L.k, px) : h('span.pasi', null, L.grp === 2 ? '∑' : SIGN[L.sign] ? sign(L.sign) : L.sign || '★'); }
+// nút chuyển giữa hai chế độ, g() là nhân vật đang chọn (hai chế độ xếp nhân vật cùng thứ tự)
+export function cheDo(app, v, g) { const e = seg([[0, 'Đối kháng'], [1, 'Quỹ Tích']], v, async (n) => { if (n === v) return; if (!(await moTap(app, n, { ch: g() }, { replace: 1 }))) e.put(v); }, 'ltc'); return e; }
 export function learn(app, q) {
   let c = q.ch ?? Math.max(0, app.set.last[0]); if (!(c >= 0)) c = 0; const st = new Stand(app, { face: 1, idle: 1, lo: 1 }), tabs = full().map((i) => h('button.tab', { cls: i === DUCK ? 'mamt' : '', type: 'button', style: vars(i), 'data-snd': 'page', 'aria-label': nameOf(i), on: { click: () => { c = i; paint(1); } } }, look(i, 40), h('span', null, nameOf(i))));
-  const left = h('div.lhl'), list = h('div.lhr'), foot = h('footer.lhf'); const el = h('section', null, h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, 'Luyện tập'), h('div.tabs', null, tabs)), h('div.lh', null, left, list), foot);
+  const left = h('div.lhl'), list = h('div.lhr'), foot = h('footer.lhf'); const el = h('section', null, h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, 'Luyện tập'), cheDo(app, 0, () => c), h('div.tabs', null, tabs)), h('div.lh', null, left, list), foot);
   function paint(pop) {
     q.ch = c; const I = INFO[c], L = lessonsOf(c), [a, n] = progress(app, c), nx = nextOf(app, c); tabs.forEach((t, i) => t.classList.toggle('on', full()[i] === c)); for (const [k, v] of Object.entries(vars(c))) el.style.setProperty(k, v); app.sketch.show(c); st.set(c, 0, pop ? PICK[c].slice(0, 2) : null);
     left.replaceChildren(st.cv, h('div.lhn', null, h('b', null, I.name), h('small', null, I.style)), h('p', null, I.how));
