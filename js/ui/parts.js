@@ -68,6 +68,9 @@ const PORT = new Map(); export function face(ch, px, ex = 0, alt = 0) { const k 
 // ---------- nhân vật bí ẩn ----------
 // chưa gặp thì ô là bóng đen: chỉ thấy đường viền và cặp kính sáng. Gặp rồi thì vẫn ô tối đó, hiện mặt thật có viền tròn
 export function shade(px) { const e = face(DUCK, px); e.classList.add('kin'); const c = e.getContext('2d'), z = e.width / 72; c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#12141c'; c.fillRect(0, 0, e.width, e.height); c.setTransform(z, 0, 0, z, e.width / 2, e.height / 2); c.strokeStyle = '#ffd23f'; c.lineWidth = 2; c.shadowColor = '#ffd23f'; c.shadowBlur = 8 * z; for (const x of [-10.4, 10.4]) { c.beginPath(); c.moveTo(x - 8, -2.4); c.bezierCurveTo(x - 9, 7, x - 5, 10.6, x, 10.6); c.bezierCurveTo(x + 5, 10.6, x + 9, 7, x + 8, -2.4); c.closePath(); c.stroke(); } return e; }
+// ô của nhân vật chưa mở ở Quỹ Tích: chỉ còn bóng đen, chưa có tên
+const TRONG = { m: '#0000', l: '#0000', d: '#0000' };   // không vẽ nền và viền, chỉ lấy hình người
+export function bong(ch, px) { const e = portrait(ch, Math.round(px * Math.min(2, devicePixelRatio || 1)), 0, 0, TRONG), c = e.getContext('2d'); e.className = 'face kin'; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#171922'; c.fillRect(0, 0, e.width, e.height); return e; }
 export const hid = (v) => v === DUCK && !SEC.open, HV = { '--m': '#2b2e38', '--l': '#c9cbd3', '--d': '#12141c' }, nameOf = (v) => (hid(v) ? '???' : INFO[v].name), look = (v, px) => (hid(v) ? shade(px) : face(v, px));
 // vào trận có nhân vật bí ẩn: từ đây xem được bài học và bảng chiêu
 export function reveal(app, c) { if (SEC.open || !c.includes(DUCK)) return 0; SEC.open = 1; app.set.duck = 1; app.save(); return 1; }

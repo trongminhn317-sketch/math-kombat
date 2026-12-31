@@ -64,7 +64,7 @@ export class Figure {
 }
 
 // Chân dung tròn thành ảnh dùng cho thẻ chọn
-export function portrait(ch, size, ex = 0, alt = 0) {
-  const s = sheet(ch, alt), c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), k = size / 72; x._res = k; x.translate(size / 2, size / 2); x.scale(k, k); facePic(x, s.map, 'a', ch, ex, alt ? ALT[ch] : PAL[ch]); return c;
+export function portrait(ch, size, ex = 0, alt = 0, p = null) {
+  const s = sheet(ch, alt), c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), k = size / 72; x._res = k; x.translate(size / 2, size / 2); x.scale(k, k); facePic(x, s.map, 'a', ch, ex, p || (alt ? ALT[ch] : PAL[ch])); return c;
 }
 export { PAL, ALT, SKEL, B };
