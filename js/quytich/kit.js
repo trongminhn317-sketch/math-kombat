@@ -36,7 +36,7 @@ function slide(S, z) {
 }
 export function extras(S) {
   for (const z of S.X) {
-    z.t++; if (z.fl > 0) z.fl--; if (z.sl) slide(S, z); if (z.hp <= 0 || z.t > z.life + 12) { z.dead = 1; S.emit(z.hp <= 0 ? 'brk' : 'sink', z.ow, z.x, z.y, z.w, z.solid ? z.H : 0, z.k === 'wal' ? 1 : z.k === 'bri' ? 2 : 0); continue; }
+    z.t++; if (z.fl > 0) z.fl--; if (z.sl) { S.tu = 1; slide(S, z); S.tu = 0; } if (z.hp <= 0 || z.t > z.life + 12) { z.dead = 1; S.emit(z.hp <= 0 ? 'brk' : 'sink', z.ow, z.x, z.y, z.w, z.solid ? z.H : 0, z.k === 'wal' ? 1 : z.k === 'bri' ? 2 : 0); continue; }
     let vx = 0, y = z.by; if (z.solid) { const w = S.W[z.on]; z.by = w.y; vx = w.x + z.dx - z.x; z.x = w.x + z.dx; const u = z.t < z.r ? z.t / z.r : z.t > z.life ? 1 - (z.t - z.life) / 13 : 1; z.u = u; y = z.by - z.H * u; } const vy = z.t > 1 ? y - z.y : 0; z.y = y;
     S.W.push({ k: z.k, i: 100 + z.id, w: z.w, h: z.solid ? Math.max(4, z.by - y) : 22, thin: z.solid ? 0 : 1, x: z.x, y, vx, vy, ex: z });
   }

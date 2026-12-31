@@ -27,8 +27,8 @@ const MEO = {
 };
 // mỗi combo: các đòn nối nhau và khoảng cách đứng. Chọn từ kết quả cho máy dò mọi cách nối
 export const CO = [
-  [['S3 G', 180], ['S2 S3 G', 260]], [['S2 G', 180], ['S3 W', 180]], [['S3 S1', 180], ['S2 S3 W', 260]], [['S3 S1', 180], ['S3 W G', 180]],
-  [['S2 S1', 180], ['S2 W G', 180]], [['S1 S2', 180], ['S2 S1 W', 180]], [['S3 S1', 180], ['S3 W G', 260]], [['S3 S1', 260], ['S3 S2 W', 180]],
+  [['S3 G', 180], ['S2 S3 G', 260]], [['W S2', 140], ['W S2 S3', 140]], [['S3 S1', 180], ['S2 S3 S1', 200]], [['S3 S1', 200], ['S3 W S1', 280]],
+  [['S2 S1', 200], ['S3 S2', 200]], [['S1 S2', 280], ['S2 S1 W', 140]], [['S3 S1', 200], ['S3 W S1', 180]], [['S3 S1', 260], ['S3 S2 W', 180]],
 ];
 const TEN = (c, k) => (k === 'W' ? 'Đánh nhanh' : k === 'G' ? 'Đánh văng' : CHARS[c].n[+k[1] - 1]);
 export function baiCua(c) {
@@ -81,24 +81,23 @@ export class Mau {
 export class Cham {
   constructor(L, S) { this.L = L; this.done = 0; this.moi(S); }
   // bắt đầu một lượt
-  moi(S) { this.j = 0; this.s = 0; this.sT = 0; this.jc = 0; this.hd = this.vg = 0; this.lo = this.hi = S.p[0].b.p[P].x; this.x0 = this.lo; this.a = this.b = 0; }
+  moi(S) { this.j = 0; this.jc = 0; this.lo = this.hi = S.p[0].b.p[P].x; this.x0 = this.lo; this.a = this.b = 0; }
   // I: nút người tập vừa bấm. Trả về 'ok' khi xong một lượt, 'hut' khi đứt combo
   xem(S, I) {
-    const L = this.L, q = S.p[0], e = S.p[1], E = S.ev, jc = this.jc; this.jc = q.jc; // đòn thường chỉ tính khi chính người tập nạp rồi thả tay; nhát chém tự động của chiêu vẫn là của chiêu
-    if (E.some((v) => v.k === 'swing' && v.i === 0) && this.hd > 0) { this.s = 0; this.vg = 1; } this.hd = q.hold; if (this.sT > 0 && --this.sT === 0) this.s = 0; let r = '';
-    for (const v of E) if (v.k === 'cast' && v.i === 0) { this.s = v.a; this.sT = 300; this.vg = 0; }
-    const hit = E.some((v) => v.k === 'hit' && v.i === 1);
+    const L = this.L, q = S.p[0], e = S.p[1], E = S.ev, jc = this.jc; this.jc = q.jc; let r = '';
+    // tu của cú trúng cho biết nó từ chiêu nào ra, 0 là đòn thường; quệt nhẹ vũ khí (lực dưới 0,5) thì không tính
+    const tr = E.filter((v) => v.k === 'hit' && v.i === 1 && v.a >= (v.tu ? 0 : 0.5)), thuong = tr.some((v) => !v.tu);
     if (L.id === 'di') { const x = q.b.p[P].x; if (I.x < -40 && Math.abs(q.b.p[P].vx) > 2) this.a++; if (I.x > 40 && Math.abs(q.b.p[P].vx) > 2) this.b++; this.j = this.a > 25 ? 1 : 0; void x; if (this.a > 25 && this.b > 25) r = 'ok'; }
     else if (L.id === 'nhay') { if (E.some((v) => v.k === 'jump' && v.i === 0 && !v.a) && jc > 0.9) r = 'ok'; }
     else if (L.id === 'bat') { this.j = q.b.gr > 0 && q.jl <= 0 ? 0 : 1 + q.aj; if (q.aj >= 2) r = 'ok'; }
     else if (L.id === 'do') { if (E.some((v) => v.k === 'block' && v.i === 0) && q.sh <= 0) r = 'ok'; }
-    else if (L.id === 'nhanh') { if (hit && this.vg && q.pwr === 0) r = 'ok'; }
-    else if (L.id === 'vang') { if (hit && this.vg && q.pwr >= 0.6) r = 'ok'; }
+    else if (L.id === 'nhanh') { if (thuong && q.pwr === 0) r = 'ok'; }
+    else if (L.id === 'vang') { if (thuong && q.pwr >= 0.6) r = 'ok'; }
     else if (L.combo) {
       if (this.j > 0 && e.comboT === 0) { this.j = 0; return 'hut'; }
-      if (hit) { const k = L.seq[this.j]; if (k[0] === 'S' ? this.s === +k[1] : this.vg && !this.s && (k === 'G' ? q.pwr >= 0.3 : q.pwr === 0)) { if (++this.j >= L.seq.length) r = 'ok'; } }
-    } else if (hit && this.s === L.k + 1) r = 'ok';
-    else if (L.k === 0 && q.ch === 1 && this.s === 1 && q.b.gr > 0) { const w = S.W[q.b.on]; if (w && w.ex && w.k === 'bri') r = 'ok'; }
+      if (tr.length) { const k = L.seq[this.j]; if (k[0] === 'S' ? tr.some((v) => v.tu === +k[1]) : thuong && (k === 'G' ? q.pwr >= 0.3 : q.pwr === 0)) { if (++this.j >= L.seq.length) r = 'ok'; } }
+    } else if (tr.some((v) => v.tu === L.k + 1)) r = 'ok';
+    else if (L.k === 0 && q.ch === 1 && q.b.gr > 0) { const w = S.W[q.b.on]; if (w && w.ex && w.k === 'bri') r = 'ok'; }
     if (r) this.done++; return r;
   }
 }

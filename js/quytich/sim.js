@@ -13,19 +13,20 @@ export const blank = () => ({ x: 0, y: 0, hit: 0, s: 0, ax: 0, ay: 0 });   // s:
 function angTo(dx, dy) { const l = len(dx, dy) || 1, s = dx / l, c = dy / l; let a = 0, b = 3.14159265; for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (cs(m) > c) a = m; else b = m; } return s < 0 ? -(a + b) / 2 : (a + b) / 2; }
 export class Sim {
   // wr: rơi xuống nước mất bao nhiêu máu rồi được bật lên; 0 là luật cũ, rơi là thua hiệp. Chơi qua mạng thì theo máy chủ phòng
-  constructor(ch = [0, 1], first = 0, lock = -1, need = WIN, wr = 0) { this.need = need; this.wr = wr; this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.tap = 0; this.next(); }   // tap: đang luyện tập, đánh mấy cũng không hết máu
+  constructor(ch = [0, 1], first = 0, lock = -1, need = WIN, wr = 0) { this.need = need; this.wr = wr; this.ch = ch; this.w = [0, 0]; this.round = 0; this.first = first; this.lock = lock; this.tick = 0; this.over = 0; this.p = []; this.tap = 0; this.tu = 0; this.next(); }   // tu: cú trúng này từ chiêu số mấy ra, 0 là đòn thường; phần luyện tập dựa vào đây để chấm
+    // tap: đang luyện tập, đánh mấy cũng không hết máu
   next() {
     this.round++; this.mi = this.lock >= 0 ? this.lock : (this.first + this.round - 1) % MAPS.length; this.map = MAPS[this.mi]; this.t = 0; this.ph = 0; this.pt = 0; this.fz = 0; this.o = []; this.X = []; this.xid = 0; this.ev = []; this.dips = this.map.P.map(() => ({ y: 0, v: 0 })); this.W = plats(this.map, 0, this.dips);
     this.p = [0, 1].map((i) => { const f = i ? -1 : 1, x = this.map.spawn[i], b = new Body(this.ch[i], x, f, this.top(x)); b.edge = this.map.edge || 0; const en = this.p[i] ? this.p[i].en : 0; return { b, i, ch: this.ch[i], hp: 100, en, cd: [0, 0, 0], inv: 0, ghost: 0, hold: 0, wk: 0, wj: 3, jc: 0, jx: 0, dr: 0, jl: 0, combo: 0, comboT: 0, touch: 0, hitDone: 0, ko: 0, dash: null, guard: 0, last: 0, pwr: 0, wasGr: 0, vy0: 0, free: 0, sh: 0, ab: 0, shc: 0, ct: 0, hb: 0, noi: 0, pn: 0, tn: 0, up: 0, down: 0, aj: 0, hu: 0, dip: 0, dn: 0, dx: 0, ds: 0, wet: 0, lx: 0, ly: 0 }; });
     this.emit('round', -1, 0, 0, this.round);
   }
   top(x) { let y = 1e9; for (const q of this.W) if (!q.slab && Math.abs(x - q.x) < q.w / 2) y = Math.min(y, q.y); return y; }
-  emit(k, i, x, y, a = 0, b = 0, c = 0) { this.ev.push({ k, i, x, y, a, b, c }); }
+  emit(k, i, x, y, a = 0, b = 0, c = 0) { this.ev.push({ k, i, x, y, a, b, c, tu: this.tu }); }
   hurt(v, dmg, dx, dy, kn, x, y, o = {}) {   // v: người bị đánh; (dx, dy) hướng; kn lực
     if (v.inv > 0 || v.ko || this.ph !== 1) return 0; const a = this.p[1 - v.i], b = v.b, gd = v.guard && !o.pierce ? 0.35 : 1, l = len(dx, dy) || 1; dx /= l; dy /= l; dmg *= KT[v.ch].tk;
     if (v.sh > 0 && !o.pierce) { if (v.shc <= 0) { v.ab++; v.shc = 10; } this.emit('block', v.i, x, y, o.pw ?? 1, angTo(dx, dy), 0); return 1; }   // khiên đa diện
     if (v.ct > 0 && !o.pierce) {   // thế phản đòn: lao tới đấm trả
-      v.ct = 0; v.inv = 16; v.touch = 40; const X = a.b.p[N].x - b.p[N].x, Y = a.b.p[N].y - b.p[N].y, d = len(X, Y) || 1, u = X / d, w = Y / d; b.f = u >= 0 ? 1 : -1; b.act = { n: 'strong', t: 5, W: 9, end: 42, pw: 1, dx: u, dy: w, an: angTo(Math.max(0.05, u * b.f), w) }; v.pwr = 1; v.hitDone = 0; const k = Math.min(20, 5 + Math.max(0, d - 130) * 0.09); b.push(u * k, w * k * 0.8); this.fz = Math.max(this.fz, 9); this.emit('block', v.i, x, y, 2, angTo(dx, dy), 0); this.emit('swing', v.i, x, y, 1); return 1;
+      v.ct = 0; v.inv = 16; v.touch = 40; const X = a.b.p[N].x - b.p[N].x, Y = a.b.p[N].y - b.p[N].y, d = len(X, Y) || 1, u = X / d, w = Y / d; b.f = u >= 0 ? 1 : -1; b.act = { n: 'strong', t: 5, W: 9, end: 42, pw: 1, tu: 2, dx: u, dy: w, an: angTo(Math.max(0.05, u * b.f), w) }; v.pwr = 1; v.hitDone = 0; const k = Math.min(20, 5 + Math.max(0, d - 130) * 0.09); b.push(u * k, w * k * 0.8); this.fz = Math.max(this.fz, 9); this.emit('block', v.i, x, y, 2, angTo(dx, dy), 0); this.emit('swing', v.i, x, y, 1); return 1;
     }
     v.hp = Math.max(this.tap ? 1 : 0, v.hp - dmg * gd); const low = 1 - v.hp / 100, K = KB * kn * (0.9 + 0.8 * low) * gd; a.en = Math.min(100, a.en + dmg * gd * EN[0]); v.en = Math.min(100, v.en + dmg * gd * EN[1]);
     if (!o.keep) { b.act = null; b.path = 0; v.dash = null; b.float = 0; v.hold = 0; }
@@ -41,7 +42,7 @@ export class Sim {
     const W = (this.W = plats(this.map, this.t, this.dips)); void W0; extras(this);
     for (let i = 0; i < 2; i++) this.control(this.p[i], this.p[1 - i], this.ph === 1 ? I[i] : blank());
     for (const q of this.p) { q.vy0 = q.b.p[P].vy; q.wasGr = q.b.gr; q.b.step(W); if (q.b.wh > 8 && this.ph > 0) this.emit('wall', q.i, q.b.p[N].x, q.b.p[N].y, q.b.wh); if (q.wasGr <= 0 && q.b.gr > 0) { const v = q.vy0; if (v > 6) { this.emit('land', q.i, q.b.p[P].x, q.b.gy, v); const d = this.dips[q.b.on]; if (d) d.v += Math.min(7, v * 0.35); q.b.p[P].vy += v * 0.16; if (v > 20 && q.b.stun > 0) for (const z of q.b.p) z.vy = -Math.abs(z.vy) * 0.3 - v * 0.22; } } }
-    this.solid(); this.weapons(); this.objs();
+    this.solid(); this.tu = 0; this.weapons(); this.objs(); this.tu = 0;
     if (this.ph === 1) for (const q of this.p) { if (this.wr && !q.ko && !q.dip && this.map.up && q.b.p[P].vy > 0 && q.b.p[P].y > this.map.sea + 90) this.sink(q); if (!q.ko && !q.dip && (q.b.p[P].y > this.map.kill || !this.wr && Math.abs(q.b.p[P].x) > this.map.wall + 500)) { q.ko = 2; q.hp = 0; this.emit('fall', q.i, q.b.p[P].x, this.map.kill); this.emit('ko', q.i, q.b.p[P].x, this.map.kill, 1); } }
     if (this.ph === 1 && (this.p[0].ko || this.p[1].ko)) { this.ph = 2; this.pt = 0; const a = this.p[0].ko, b = this.p[1].ko; this.res = a && b ? -1 : a ? 1 : 0; this.last = this.res; if (this.res >= 0) { this.w[this.res]++; } this.emit('end', this.res, 0, 0, a === 2 || b === 2 ? 1 : 0); if (this.need !== VH && (this.w[0] >= this.need || this.w[1] >= this.need)) { this.over = 1; this.emit('match', this.res, 0, 0); } }
     if (this.ph === 2) { this.pt++; const w = this.p[this.res]; if (w && !w.ko && this.pt === 40 && w.b.gr > 0) w.b.act = { n: 'win', t: 0 }; if (!this.over && this.pt > 135) this.next(); }
@@ -89,12 +90,12 @@ export class Sim {
           { let X = I.x / 127, Y = I.y / 127; const t = e.b.p[N], o = b.p[N], ex = t.x - o.x, ey = t.y + 20 - o.y, ed = len(ex, ey) || 1, m = len(X, Y); if (m < 0.3 || ed < 330 && (X * ex + Y * ey) / (m * ed) > 0.1) { X = ex / ed; Y = ey / ed; if (m < 0.3 && ed > 420) { X = b.f; Y = 0.25; } } else { X /= m; Y /= m; } if (Math.abs(X) > 0.2) b.f = X > 0 ? 1 : -1; a.dx = X; a.dy = Y; a.an = angTo(Math.max(0.05, X * b.f), Y); }
           const l = (pw > 0 ? 9 + 6 * pw + (q.noi ? 8 : 0) : 5.5) * (b.gr > 0 ? 1 : 0.5); b.push(a.dx * l, b.gr > 0 ? -1 : a.dy * l * 0.8); this.emit('swing', q.i, pe.x, pe.y, pw); } q.hold = 0; } }
     q.last = I.hit;
-    if (I.s && !q.hold && !(act && act.n !== 'win')) this.skill(q, e, I);
+    if (I.s && !q.hold && !(act && act.n !== 'win')) { this.skill(q, e, I); this.tu = 0; }
   }
   jump(q, v, ax, air = 0) { const b = q.b, pl = this.W[b.on]; for (const z of b.p) z.vy = -v + (z.vy - b.p[P].vy) * 0.3 + (pl && !air ? Math.min(0, pl.vy) : 0); b.push(ax * 3.2, 0); if (pl && !air) { const d = this.dips[b.on]; if (d) d.v += 3.4; } b.gr = 0; b.leg ^= 1; b.fly = 0; q.jl = 9; this.emit('jump', q.i, b.p[P].x, air ? b.p[P].y + 70 : b.gy, air); }
   aim(q, e, I) { const o = q.b.p[N], t = e.b.p[N]; let x = I.ax / 127, y = I.ay / 127, m = len(x, y), auto = 0; if (m < 0.2) { x = t.x - o.x; y = t.y - o.y; m = len(x, y) || 1; auto = 1; const d = m; return { x: x / d, y: y / d, m: 1, d, auto }; } return { x: x / m, y: y / m, m: Math.min(1, m), d: 0, auto }; }
   skill(q, e, I) {
-    const s = I.s, b = q.b, o = b.p[N], A = this.aim(q, e, I), t = e.b.p; if (s === 4) { if (q.en < 100) return; q.en = 0; } else { if (q.cd[s - 1] > 0) return; q.cd[s - 1] = KT[q.ch].cd[s - 1]; } if (Math.abs(A.x) > 0.12) b.f = A.x > 0 ? 1 : -1; const an = angTo(A.x * b.f, A.y), cx = (b.p[P].x + o.x) / 2, cy = (b.p[P].y + o.y) / 2; this.emit('cast', q.i, o.x, o.y, s, A.x, A.y); q.hitDone = 0;
+    this.tu = I.s; const s = I.s, b = q.b, o = b.p[N], A = this.aim(q, e, I), t = e.b.p; if (s === 4) { if (q.en < 100) return; q.en = 0; } else { if (q.cd[s - 1] > 0) return; q.cd[s - 1] = KT[q.ch].cd[s - 1]; } if (Math.abs(A.x) > 0.12) b.f = A.x > 0 ? 1 : -1; const an = angTo(A.x * b.f, A.y), cx = (b.p[P].x + o.x) / 2, cy = (b.p[P].y + o.y) / 2; this.emit('cast', q.i, o.x, o.y, s, A.x, A.y); q.hitDone = 0;
     if (s === 4) { b.act = { n: 'raise', t: 0, end: 46 }; this.fz = q.ch && q.ch !== 7 ? 36 : 14; q.inv = Math.max(q.inv, 24); this.emit('ult', q.i, o.x, o.y); if (UL[q.ch]) ult(this, q, e); else if (q.ch === 0) this.add('sq', q.i, { n: 0, x: t[P].x, y: -760, st: 0 }); else { let x = t[N].x - o.x, y = t[N].y - o.y; const d = len(x, y) || 1, r = Math.min(d, 560); this.add('tri', q.i, { x: o.x + x / d * r, y: Math.min(o.y + y / d * r, this.gy(o.x + x / d * r, o.y + y / d * r) - 120), a: 0, r: UR + 60 }); } return; }
     if (SK[q.ch]) { SK[q.ch][s - 1](this, q, e, A, an); return; }
     if (q.ch === 0) {
@@ -108,17 +109,17 @@ export class Sim {
     }
   }
   gy(x, y) { let g = 2000; for (const q of this.W) if (Math.abs(x - q.x) < q.w / 2 && q.y > y - 10 && q.y < g) g = q.y; return g; }
-  add(k, ow, o) { this.o.push({ k, ow, t: 0, dead: 0, ...o }); }
+  add(k, ow, o) { this.o.push({ k, ow, t: 0, dead: 0, tu: this.tu, ...o }); }
   dashing(q, e) {
     const b = q.b, d = q.dash, o = b.p; d.t++; const cx = (o[P].x + o[N].x) / 2, cy = (o[P].y + o[N].y) / 2;
-    if (d.k === 3) { const u = Math.min(1, d.t / d.n), s = u * u * (3 - 2 * u), X = d.x0 + (d.X - d.x0) * s, Y = d.y0 + (d.Y - d.y0) * s; b.path = [X - o[P].x, Y - o[P].y]; if (d.t >= d.n) { q.dash = null; b.path = 0; b.slow(0.1); b.tone = 1; const dx = e.b.p[P].x - o[P].x; b.f = dx > 0 ? 1 : -1; this.emit('ghost', q.i, o[P].x, o[P].y, 1); if (d.back) { b.act = { n: 'strong', t: 5, W: 8, end: 40, pw: 0.45, noi: 1 }; q.pwr = 0.45; q.hitDone = 0; this.emit('swing', q.i, o[P].x, o[P].y, 0.45); } } return; }
+    if (d.k === 3) { const u = Math.min(1, d.t / d.n), s = u * u * (3 - 2 * u), X = d.x0 + (d.X - d.x0) * s, Y = d.y0 + (d.Y - d.y0) * s; b.path = [X - o[P].x, Y - o[P].y]; if (d.t >= d.n) { q.dash = null; b.path = 0; b.slow(0.1); b.tone = 1; const dx = e.b.p[P].x - o[P].x; b.f = dx > 0 ? 1 : -1; this.emit('ghost', q.i, o[P].x, o[P].y, 1); if (d.back) { b.act = { n: 'strong', t: 5, W: 8, end: 40, pw: 0.45, noi: 1, tu: 3 }; q.pwr = 0.45; q.hitDone = 0; this.emit('swing', q.i, o[P].x, o[P].y, 0.45); } } return; }
     if (q.ch === 0) b.path = [d.vx, d.vy]; else { const u = d.t / d.n, X = d.x0 + d.dx * u, Y = d.y0 + d.dy * u + d.h * 4 * u * (1 - u); b.path = [(X - d.px), (Y - d.py)]; d.px = X; d.py = Y; b.act.an = angTo(b.path[0] * b.f, b.path[1]); }
     this.dashHit(q, e);
     // đụng nền thì dừng
     if (d.t >= d.n || (b.path[1] > 4 && o[P].y > this.gy(o[P].x, o[P].y - 60) - 40 && o[P].y < this.gy(o[P].x, o[P].y - 60) + 60)) { q.dash = null; b.path = 0; b.slow(0.3); }
   }
   dashHit(q, e, near = 0) {
-    if (q.hitDone || !q.b.path) return; const o = q.b.p, t = e.b.p, w = q.ch === 7 ? 32 : 26; let at = segHit(o[HF], o[T], e.b, w); if (at < 0) at = segHit(o[P], o[N], e.b, w + 10); if (at < 0 && near) at = N; if (at < 0) return;
+    if (q.hitDone || !q.b.path) return; this.tu = 1; const o = q.b.p, t = e.b.p, w = q.ch === 7 ? 32 : 26; let at = segHit(o[HF], o[T], e.b, w); if (at < 0) at = segHit(o[P], o[N], e.b, w + 10); if (at < 0 && near) at = N; if (at < 0) return;
     const [vx, vy] = q.b.path, l = len(vx, vy) || 1; if (this.hurt(e, q.ch === 7 ? 10 : 14, vx / l, vy / l - 0.5, q.ch === 7 ? 17 : 19, t[at].x, t[at].y, { stun: 26, fz: 8, pw: 2, at })) q.hitDone = 1;
   }
   // thân đặc: chạm là dừng, muốn sang bên kia thì nhảy qua đầu; chỉ chiêu dịch chuyển (ghost) mới xuyên. Cả người cùng dời một khối nên không rung
@@ -140,7 +141,7 @@ export class Sim {
   }
   weapons() {
     for (const q of this.p) {
-      const e = this.p[1 - q.i], b = q.b, a = b.act; if (q.ko || e.ko) continue;
+      const e = this.p[1 - q.i], b = q.b, a = b.act; if (q.ko || e.ko) continue; this.tu = a && a.tu || 0;
       if (a && (a.n === 'tap' || a.n === 'strong') && a.t >= a.W && a.t < a.W + 11 && !q.hitDone) { const k = KT[q.ch], tp = b.p[T], hp = b.p[HF]; if (!a.br) for (const z of this.W) if (z.ex && z.ex.ow !== q.i && (Math.abs(tp.x - z.x) < z.w / 2 + 26 && tp.y > z.y - 26 && tp.y < z.y + z.h + 26 || Math.abs(hp.x - z.x) < z.w / 2 + 30 && hp.y > z.y - 26 && hp.y < z.y + z.h + 26)) { a.br = 1; bash(this, z, q.i, 1 + 2 * (a.pw || 0)); } const h = caneHit(b, e.b, k.rw, 1); if (h >= 0) { const pw = q.pwr = a.pw || 0, t = e.b.p[h], ty = (a.dy ?? 0) * 0.8 - (pw > 0 ? 0.55 : 0.32); if (this.hurt(e, k.tap + k.hv * pw, a.dx ?? b.f, ty, 8 + 14 * pw, t.x, t.y, { stun: 13 + 14 * pw, fz: pw > 0.3 ? 8 : 4, pw: pw > 0.6 ? 2.4 : pw > 0 ? 1.6 : 0.9, at: h })) { q.hitDone = 1; b.push(b.f * 1.5, 0); } } }
       else if (!q.touch && b.stun <= 0) { const t = b.p[T], v = len(t.vx - e.b.p[N].vx, t.vy - e.b.p[N].vy); if (v > 17) { const h = caneHit(b, e.b, 0); if (h >= 0 && !(a && a.W && a.t >= a.W)) { const z = e.b.p[h]; if (this.hurt(e, q.ch === 7 ? 2.4 : 3.2, t.vx, -6, 7, z.x, z.y, { stun: 8, pw: 0.4, fz: 2, at: h, keep: 1, nhe: 1 })) { q.touch = 50; b.push(t.vx > 0 ? -1.6 : 1.6, -0.6); } } } }
     }
@@ -149,7 +150,7 @@ export class Sim {
   near(e, x, y, r) { const o = { x, y }; return segHit(o, o, e.b, r); }
   objs() {
     for (const o of this.o) {
-      o.t++; const e = this.p[1 - o.ow], q = this.p[o.ow], t = e.b.p; if (OB[o.k]) { OB[o.k](this, o, q, e); continue; }
+      o.t++; this.tu = o.tu; const e = this.p[1 - o.ow], q = this.p[o.ow], t = e.b.p; if (OB[o.k]) { OB[o.k](this, o, q, e); continue; }
       if (o.k === 'wave') {
         // dây đàn rung: tiến theo hướng bắn mà lượn sóng, biên độ rộng dần, xuyên qua bệ và tường. vx, vy là vận tốc thật của khung này
         const X = o.x, Y = o.y, v = o.hits ? 9 : 14, w = sn(o.t * 0.2) * Math.min(105, 14 + o.t * 2.1); o.bx += o.dx * v; o.by += o.dy * v; o.x = o.bx - o.dy * w; o.y = o.by + o.dx * w; o.vx = o.x - X; o.vy = o.y - Y; const tu = this.inBox(o.x, o.y, 20); if (tu && tu.ex && tu.k === 'wal' && tu.ex.ow !== o.ow) { o.dead = 1; this.emit('puff', o.ow, o.x, o.y); bash(this, tu, o.ow, 1); continue; }   // tủ ngăn kéo chặn được sóng

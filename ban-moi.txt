@@ -1,4 +1,4 @@
-95cfc463237b
+a4deeab0ed31
 index.html
 quytich.html
 js/ai/bot.js
