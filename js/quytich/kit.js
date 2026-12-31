@@ -1,10 +1,11 @@
 // Bảng nhân vật của chế độ này: số đo, tốc độ, đòn tay và chiêu riêng. Thêm người mới: thêm một dòng K và ba chiêu SK, một chiêu cuối UL.
 import { sn, cs, len, P, N, H, HF, T, FF, FB } from './phys.js';
+import { INIT, OB5 } from './cuoi.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), PI = 3.14159265;
 export const K = [
   { n: 'Pythagoras', sp: 7.7, cd: [170, 220, 240], tap: 8, hv: 11, rw: 13, tk: 0.96 },
   { n: 'Euler', sp: 7.3, cd: [170, 210, 330], tap: 6, hv: 10, rw: 10, tk: 1 },
-  { n: 'Gauss', sp: 6.7, cd: [200, 210, 330], tap: 6.5, hv: 12, rw: 12, tk: 0.95 },
+  { n: 'Gauss', sp: 6.7, cd: [180, 200, 320], tap: 6.5, hv: 12, rw: 12, tk: 0.95 },
   { n: 'Cauchy', sp: 7.1, cd: [170, 230, 230], tap: 9, hv: 14, rw: 22, tk: 0.84 },
   { n: 'Dirichlet', sp: 7.0, cd: [240, 180, 150], tap: 6, hv: 10, rw: 18, tk: 1.05 },
   { n: 'Fermat', sp: 7.3, cd: [95, 210, 260], tap: 4.5, hv: 8, rw: 10, tk: 1.05 },
@@ -20,9 +21,14 @@ export function raise(S, k, ow, X, Y, o) {   // dựng vật đặc đứng trê
   return put(S, k, ow, { solid: 1, on: j, dx: X - w.x, x: X, by: w.y, ...o });
 }
 export function put(S, k, ow, o) { const z = { k, ow, id: S.xid++, t: 0, hp: 3, life: 300, r: 10, x: 0, y: o.by, H: 0, dead: 0, fl: 0, ...o }; const my = S.X.filter((q) => q.k === k && q.ow === ow && q.t < q.life); if (my.length >= LIM[k]) my[0].life = my[0].t; S.X.push(z); S.emit('rise', ow, z.x, z.by, k === 'bri' ? 2 : k === 'wal' ? 1 : 0, z.w, z.H); return z; }
+// ngăn kéo bật ra: tường trượt dọc sàn, húc ai thì đẩy người ấy đi theo, tới mép bệ hoặc hết đà thì đứng lại
+function slide(S, z) {
+  if (z.t < 9) return; const w = S.W[z.on], m = Math.max(0, w.w / 2 - z.w / 2 - 6), s = z.sl > 0 ? 1 : -1; if (z.sn-- <= 0) { z.sl = 0; return; } const d = clamp(z.dx + z.sl, -m, m), x = w.x + d, E = S.map.edge; if (d === z.dx || E && Math.abs(x) > E - 120) { z.sl = 0; return; } z.dx = d; const e = S.p[1 - z.ow], t = e.b.p[P], u = (t.x - x) * s;
+  if (u > -20 && u < z.w / 2 + 44 && t.y > z.by - z.H - 50 && t.y < z.by + 20 && !e.ko && e.inv <= 0) { if (!z.hs) { z.hs = 1; S.hurt(e, 8, s, -0.3, 15, t.x, t.y, { stun: 20, fz: 5, pw: 1.4, at: N }); } const g = z.w / 2 + 46 - u; if (g > 0 && !(E && Math.abs(t.x + s * g) > E - 34)) e.b.move(s * Math.min(g, 16), 0); }
+}
 export function extras(S) {
   for (const z of S.X) {
-    z.t++; if (z.fl > 0) z.fl--; if (z.hp <= 0 || z.t > z.life + 12) { z.dead = 1; S.emit(z.hp <= 0 ? 'brk' : 'sink', z.ow, z.x, z.y, z.w, z.solid ? z.H : 0, z.k === 'wal' ? 1 : z.k === 'bri' ? 2 : 0); continue; }
+    z.t++; if (z.fl > 0) z.fl--; if (z.sl) slide(S, z); if (z.hp <= 0 || z.t > z.life + 12) { z.dead = 1; S.emit(z.hp <= 0 ? 'brk' : 'sink', z.ow, z.x, z.y, z.w, z.solid ? z.H : 0, z.k === 'wal' ? 1 : z.k === 'bri' ? 2 : 0); continue; }
     let vx = 0, y = z.by; if (z.solid) { const w = S.W[z.on]; z.by = w.y; vx = w.x + z.dx - z.x; z.x = w.x + z.dx; const u = z.t < z.r ? z.t / z.r : z.t > z.life ? 1 - (z.t - z.life) / 13 : 1; z.u = u; y = z.by - z.H * u; } const vy = z.t > 1 ? y - z.y : 0; z.y = y;
     S.W.push({ k: z.k, i: 100 + z.id, w: z.w, h: z.solid ? Math.max(4, z.by - y) : 22, thin: z.solid ? 0 : 1, x: z.x, y, vx, vy, ex: z });
   }
@@ -51,7 +57,7 @@ export const SK = {
       const t = e.b.p; if (Math.abs(t[P].x - X) < 185 && Math.abs(t[P].y - Y) < 110) S.hurt(e, 7, t[P].x - X, -190, 15, t[P].x, t[P].y, { stun: 18, fz: 4, pw: 1.2, at: P });
     },
     (S, q, e, A, an) => { cast(q, an, 16); S.o = S.o.filter((o) => !(o.k === 'pen' && o.ow === q.i)); S.add('pen', q.i, { x: q.b.p[N].x, y: q.b.p[N].y, a: 0, n: 0, last: -99 }); },
-    (S, q) => { cast(q, 0, 58, 'stance'); q.sh = 60; q.ab = 0; S.add('ply', q.i, { x: q.b.p[N].x, y: q.b.p[N].y }); },
+    (S, q) => { cast(q, 1.9, 9, 'raise'); q.sh = 60; q.ab = 0; S.add('ply', q.i, { x: q.b.p[N].x, y: q.b.p[N].y }); },
   ],
   2: [
     (S, q, e, A, an) => {   // cột
@@ -68,8 +74,8 @@ export const SK = {
   ],
   4: [
     (S, q, e, A, an) => {   // tường ngăn kéo
-      const pe = q.b.p[P], t = e.b.p, d = A.auto ? clamp(Math.abs(t[P].x - pe.x) * 0.5, 150, 330) : 130 + 270 * A.m; let X = pe.x + (A.x >= 0 ? 1 : -1) * d, Y = pe.y - 60; if (base(S, X, Y) < 0) X = pe.x + (A.x >= 0 ? 1 : -1) * 110; if (base(S, X, Y) < 0) { q.cd[0] = 30; return; } cast(q, 1.6, 22);
-      const z = raise(S, 'wal', q.i, X, Y, { w: 92, H: 235, r: 9, life: 460, hp: 4 }); if (z && Math.abs(t[P].x - z.x) < 100 && Math.abs(t[P].y - z.by + 100) < 170) S.hurt(e, 7, t[P].x - pe.x, -80, 15, t[P].x, t[P].y, { stun: 18, fz: 4, pw: 1.2, at: N });
+      const pe = q.b.p[P], t = e.b.p, s = A.x >= 0 ? 1 : -1; let X = pe.x + s * 135, Y = pe.y - 60; if (base(S, X, Y) < 0) X = pe.x + s * 90; if (base(S, X, Y) < 0) { q.cd[0] = 30; return; } cast(q, 1.6, 22);
+      const z = raise(S, 'wal', q.i, X, Y, { w: 92, H: 235, r: 9, life: 400, hp: 4 }); if (z) { z.sl = s * 9; z.sn = A.auto ? 48 : 20 + Math.round(34 * A.m); z.hs = 0; }
     },
     (S, q, e, A, an) => { cast(q, an, 20); const o = q.b.p[N]; for (const s of [-1, 1]) S.add('dov', q.i, { x: o.x + A.x * 40, y: o.y - 20 + s * 12, vx: A.x * 9 - A.y * s * 5, vy: A.y * 9 + A.x * s * 5 - 2, s }); },
     (S, q, e, A, an) => { const o = q.b.p[P], my = S.o.filter((z) => z.k === 'min' && z.ow === q.i && !z.dead); if (my.length >= 4) my[0].dead = 1; cast(q, an, 14); const [vx, vy] = toss(q.b.f, A.auto ? e.b.p[P].x - o.x : 0, A); S.add('min', q.i, { x: o.x + q.b.f * 30, y: o.y, vx, vy, on: -1, dx: 0, ar: 0, pr: [3, 7, 11, 19, 23, 31][q.pn++ % 6] }); },
@@ -88,20 +94,13 @@ export const SK = {
     (S, q, e, A, an) => { cast(q, an, 26); S.add('fla', q.i, { x: q.b.p[HF].x, y: q.b.p[HF].y, dx: A.x, dy: A.y }); },
   ],
 };
-// chiêu cuối loại khóa: [lúc bắt, lúc xong, các nhịp [khung, sát thương, lực]]
+// chiêu cuối: tên vật thể của từng người. Luật của năm người đầu ở cuoi.js, của Duck Sin ở OB.duk bên dưới
 export const UL = { 1: 'br7', 2: 'eur', 3: 'eql', 4: 'cag', 5: 'flt', 6: 'duk' };
-export const HOLD = {
-  br7: { r: 225, end: 112, h: [[24, 3, 2], [32, 3, 2], [40, 3, 2], [48, 3, 2], [56, 3, 2], [64, 3, 2], [72, 3, 2], [90, 13, 25]] },
-  eur: { r: 215, end: 112, h: [[32, 8, 3], [56, 9, 3], [86, 17, 26]] },
-  eql: { r: 215, end: 98, h: [[36, 11, 2], [68, 23, 28]] },
-  cag: { r: 225, end: 112, h: [[24, 4, 2], [36, 4, 2], [48, 4, 2], [60, 4, 2], [86, 18, 25]] },
-  flt: { r: 235, end: 112, h: [[30, 4, 2], [44, 4, 2], [58, 4, 2], [86, 22, 26]] },
-};
-export function ult(S, q, e) { const k = UL[q.ch], o = q.b.p[N], t = e.b.p[N]; if (k === 'duk') { S.add(k, q.i, { x: o.x, y: o.y, n: 0, D: [] }); return; } let x = t.x - o.x, y = t.y - o.y; const d = len(x, y) || 1, r = Math.min(d, 620); x = o.x + x / d * r; y = o.y + y / d * r; S.add(k, q.i, { x, y: Math.min(y, S.gy(x, y) - 110), got: 0, n: 0 }); }
+export function ult(S, q, e) { const k = UL[q.ch], o = q.b.p[N]; S.add(k, q.i, INIT[k] ? INIT[k](S, q, e) : { x: o.x, y: o.y, n: 0, D: [] }); }
 // ---- vật thể mỗi khung
 export const OB = {
   pen(S, o, q, e) { o.x = q.b.p[N].x; o.y = q.b.p[N].y + 24; o.a += 0.125; if (q.ko || o.t > 150) { o.dead = 1; return; } const x = o.x + cs(o.a) * 122, y = o.y + sn(o.a) * 112, h = S.near(e, x, y, 22); if (h >= 0 && o.t - o.last > 24) { o.last = o.t; const t = e.b.p[h]; S.hurt(e, 4.5, t.x - o.x, t.y - o.y - 40, 9, t.x, t.y, { stun: 13, fz: 3, pw: 0.9, at: h }); if (++o.n >= 4) o.dead = 1; } for (const z of S.o) if (z.ow !== o.ow && (z.k === 'dov' || z.k === 'qil') && !z.dead && len(z.x - x, z.y - y) < 44) { z.dead = 1; S.emit('puff', z.ow, z.x, z.y); } },
-  ply(S, o, q, e) { o.x = q.b.p[N].x; o.y = q.b.p[N].y + 30; if (q.ko || q.b.stun > 0) { o.dead = 1; q.sh = 0; return; } if (o.t >= 58 || q.ab >= 3) { o.dead = 1; q.sh = 0; const t = e.b.p[N], d = len(t.x - o.x, t.y - o.y), R = 175 + 25 * q.ab; S.emit('burst', o.ow, o.x, o.y, R, q.ab); if (q.b.act && q.b.act.n === 'stance') q.b.act = null; if (d < R + 20) S.hurt(e, 7 + 5 * q.ab, t.x - o.x, t.y - o.y - 60, 17 + 3 * q.ab, t.x, t.y, { stun: 22, fz: 7, pw: 1.8 }); } },
+  ply(S, o, q, e) { o.x = q.b.p[N].x; o.y = q.b.p[N].y + 30; if (q.ko || q.b.stun > 0) { o.dead = 1; q.sh = 0; return; } if (o.t >= 58 || q.ab >= 3) { o.dead = 1; q.sh = 0; const t = e.b.p[N], d = len(t.x - o.x, t.y - o.y), R = 175 + 25 * q.ab; S.emit('burst', o.ow, o.x, o.y, R, q.ab); if (d < R + 20) S.hurt(e, 5 + 4 * q.ab, t.x - o.x, t.y - o.y - 60, 17 + 3 * q.ab, t.x, t.y, { stun: 22, fz: 7, pw: 1.8 }); } },
   col(S, o, q, e) { if (o.t < 15) return; o.dead = 1; const z = raise(S, 'col', o.ow, o.x, o.Y, { w: 108, H: 215, r: 9, life: 330, hp: 3 }); if (!z) return; for (const v of S.p) { const p = v.b.p[P]; if (Math.abs(p.x - z.x) < 92 && p.y < z.by + 20 && p.y > z.by - 250) { if (v === e) S.hurt(e, 9, (p.x - z.x) * 0.5, -100, 25, p.x, p.y, { stun: 24, fz: 6, pw: 1.8, at: P }); else { for (const c of v.b.p) c.vy = -24; v.b.gr = 0; v.jl = 9; } } } },
   whl(S, o, q, e) {
     const R = 46; o.vy += 0.8; o.x += o.vx; o.y += o.vy; o.a += o.vx / R; const g = S.gy(o.x, o.y - 30); if (o.y > g - R && o.y < g + 40) { if (o.vy > 5) S.emit('bounce', o.ow, o.x, g); o.y = g - R; o.vy = o.vy > 5 ? -o.vy * 0.35 : 0; }
@@ -130,9 +129,4 @@ export const OB = {
     if (o.t === 134) { S.emit('son', o.ow, o.x, o.y); const X = t.x - o.x, Y = t.y - o.y; if (len(X, Y) < 760) S.hurt(e, 9, X, Y - 180, 28, t.x, t.y, { stun: 34, fz: 12, pw: 2.6 }); } if (o.t > 160) o.dead = 1;
   },
 };
-for (const k in HOLD) OB[k] = (S, o, q, e) => {
-  const D = HOLD[k], t = e.b.p[N], L = D.h.length; if (o.t < 14) { o.x += clamp((t.x - o.x) * 0.12, -7, 7); o.y += clamp((t.y - o.y) * 0.12, -7, 7); } if (o.t === 18) { o.got = !e.ko && e.inv <= 0 && len(t.x - o.x, t.y - o.y) < D.r ? 1 : 0; S.emit('lock', o.ow, o.x, o.y, o.got); }
-  if (o.got && !e.ko && o.t < D.h[L - 1][0]) { e.b.float = [o.x, o.y + 40, 0.05]; e.b.stun = Math.max(e.b.stun, 9); }
-  for (let i = 0; i < L; i++) if (o.t === D.h[i][0]) { o.n = i + 1; const z = i === L - 1; S.emit(z ? 'ufin' : 'ubeat', o.ow, o.x, o.y, i, o.got); if (o.got) { if (z) e.b.float = 0; S.hurt(e, D.h[i][1], z ? t.x - q.b.p[N].x || 1 : i % 2 ? 1 : -1, z ? -160 : -0.4, D.h[i][2], t.x, t.y, { stun: z ? 40 : 10, fz: z ? 13 : 4, pw: z ? 2.6 : 0.9, pierce: 1, keep: z ? 0 : 1 }); } }
-  if (o.t > D.end) { o.dead = 1; if (o.got) e.b.float = 0; }
-};
+Object.assign(OB, OB5);

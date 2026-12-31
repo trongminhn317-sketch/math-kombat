@@ -1,5 +1,6 @@
 // Máy: bấm đúng những nút người bấm. lv 0 dễ, 1 vừa, 2 khó.
 import { P, N, blank } from './sim.js';
+import { CG, FL } from './cuoi.js';
 // chiêu nào kéo mình về sàn khi rơi
 const RC = { 0: [1, 3], 1: [1], 2: [3], 3: [3], 5: [3], 7: [1] };
 // lúc nào nên dùng chiêu 1, 2, 3: (dx, dy, |dx|, địch, trận, địch đang vung)
@@ -31,6 +32,13 @@ export class Bot {
     if (hard && gr && FAR[q.ch] && ad < FAR[q.ch] * 0.55 && !open && this.hold <= 0) { const s = -Math.sign(dx) || 1; if (safe(p.x + s * 170)) this.mx = s; }
     if (gr) for (const o of S.o) if (o.k === 'min' && o.ow !== q.i && o.on >= 0) { const X = o.x - p.x; if (Math.abs(X) < 190 && Math.abs(o.y - p.y) < 160 && X * this.mx > 0) { if (this.up <= 0) { this.up = 30; this.lvl = 0.5; } if (q.jc < 0.4 && Math.abs(X) < 150) this.mx = 0; break; } }
   }
+  // tránh chiêu cuối: chạy vào chuồng trống, nhảy qua sóng số tam giác, nhảy khỏi chùm sáng. Mức Dễ không biết tránh
+  ne(S, q, b, mx, gr) {
+    const o = S.o.find((z) => z.ow !== this.i && (z.k === 'cag' || z.k === 'eur' || z.k === 'flt')); if (!o || !this.lv) return mx; if (this.uo !== o || o.k === 'cag' && this.ur !== o.r) { this.uo = o; this.ur = o.r; this.ud = this.r() < (this.lv > 1 ? 0.62 : 0.35) ? 1 : 0; } if (!this.ud) return mx;
+    if (o.k === 'cag') { if (o.r < 0) return mx; const X = o.x + (o.safe - 1.5) * CG.w - b.x; this.hold = 0; this.dn = 0; return Math.abs(X) > 45 ? Math.sign(X) : 0; }
+    if (o.k === 'eur') { if (gr && this.up <= 0 && o.K.some((c) => c.t < 3 && Math.abs(c.x - b.x) < 330 && Math.abs(c.x - b.x) > 60)) { this.up = 22; this.lvl = 0.45; } return mx; }
+    if (gr && this.up <= 0 && o.t > FL.on - 6) { this.up = 30; this.lvl = 0.8; } return mx || (b.x > o.x ? 1 : -1);
+  }
   input(S) {
     const I = this.I, q = S.p[this.i], e = S.p[1 - this.i], b = q.b.p[P], lv = this.lv, dc = lv < 2 && S.o.find((o) => o.k === 'dec' && o.ow !== this.i), t = dc || e.b.p[P]; this.t++; I.s = 0; I.ax = I.ay = 0; if (S.ph !== 1) { I.x = I.y = I.hit = 0; return I; }
     const vx = b.vx, gr = q.b.gr > 0, look = b.x + vx * 14, safe = (x) => S.gy(x, b.y - 40) < 900; const dx = t.x - b.x, dy = t.y - b.y, ad = Math.abs(dx);
@@ -50,6 +58,7 @@ export class Bot {
     if (gr && Math.abs(this.mx) > 0.3 && Math.abs(vx) < 1.2 && !q.b.act && ad > 110) { if (++this.bk > 16) { this.bk = 0; this.up = 40; this.lvl = 0.7; } } else this.bk = 0;   // bị cột hay tường chắn thì nhảy qua
     if (this.hold > 0) { this.hold--; I.hit = this.hold > 0 ? 1 : 0; } else I.hit = 0;
     let mx = this.mx; if (gr && mx && !safe(b.x + Math.sign(mx) * 90 + vx * 8)) { let ok = 0; for (let k = 2; k < 6; k++) if (safe(b.x + Math.sign(mx) * 90 * k)) { ok = 1; break; } if (ok && this.up <= 0 && this.r() < 0.12) this.up = 40; if (ok && this.up > 0) this.lvl = 0.6; if (ok && (this.up <= 0 || q.jc < 0.8)) mx = safe(look) ? 0 : -Math.sign(vx); else if (!ok || this.up <= 0) mx = safe(look) ? 0 : -Math.sign(vx) * 1; }
+    mx = this.ne(S, q, b, mx, gr);
     if (q.jc > 0 && this.dn <= 0) this.up = q.jc >= this.lvl && gr ? 0 : Math.max(this.up, 2);
     I.x = Math.round(mx * 110); I.y = this.up > 0 ? -127 : this.dn > 0 ? 100 : 0; if (!gr) I.y = dy > 130 ? 70 : dy < -230 && lv > 0 && q.aj < 1 && !q.hu && b.vy > 0 && safe(look) || q.jc > 0 ? -127 : dy < -60 || q.b.wt > 0 ? -58 : 0; else if (this.off) { I.x = this.off * 110; I.y = 0; } if (this.up > 0) this.up--; if (this.dn > 0) { this.dn--; if (this.dn > 4) I.x = 0; } return I;
   }

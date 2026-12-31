@@ -42,6 +42,8 @@ export function snd(so, sc, S, e) {
     case 'flash': f.duck({ a: 9 }, P); break;
     case 'quack': f.duck({ a: 11, b: e.a % 5 }, P); break;
     case 'son': f.duck({ a: 14, b: 0 }, P); break;
+    case 'coo': f.boomy(0.5 + 0.12 * e.a, P); f.harp([330, 415, 494][e.a], 0.34, P); f.slap(900, 0.09, 0.5, P); break;
+    case 'beam': f.boomy(1, P); f.whoosh(500, 5200, 0.9, 0.55, P); s.drum('crash', { g: 0.45, pan: P }); break;
     case 'lock': if (e.a) { f.whoosh(300, 2400, 0.3, 0.5, P); s.drum('school', { g: 0.5, pan: P }); } else f.whoosh(1600, 300, 0.3, 0.3, P); break;
     case 'ubeat': if (e.b) { f.boomy(0.35 + 0.05 * Math.min(8, e.a), P); f.harp([294, 330, 392, 440, 523, 587, 659, 784][e.a & 7], 0.34, P); f.slap(1300, 0.07, 0.4, P); } break;
     case 'ufin': if (e.b) { f.boomy(1, 0); s.nz({ f: 260, f1: 5600, q: 0.5, a: 0.02, d: 0.5, g: 0.5 }); s.drum('crash', { g: 0.7, rate: 0.85, rev: 0.5 }); s.note('gong', 98, { g: 0.5, rev: 0.4 }); const q = [0, [294, 440, 587, 740], [392, 494, 587, 784], [196, 294, 392, 392], [330, 415, 494, 659, 831], [440, 587, 880, 1175], [523, 659, 784, 1047]][S.p[e.i].ch] || []; q.forEach((z, j) => setTimeout(() => f.harp(z, 0.42, P), 70 * j)); } break;

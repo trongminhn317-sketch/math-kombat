@@ -1,4 +1,4 @@
-91e41324ab69
+4f1921f5be72
 index.html
 quytich.html
 js/ai/bot.js
@@ -66,6 +66,8 @@ js/net/voice.js
 js/quytich/art8.js
 js/quytich/bot.js
 js/quytich/chars.js
+js/quytich/cuoi-ve.js
+js/quytich/cuoi.js
 js/quytich/hud.js
 js/quytich/icons.js
 js/quytich/khoa.js
