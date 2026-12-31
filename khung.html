@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{border:0;display:block}</style><body><script>
+const q=new URLSearchParams(location.search),f=document.createElement('iframe');f.width=q.get('w')||667;f.height=q.get('h')||375;f.src='index.html';document.body.append(f);
+f.addEventListener('load',()=>{const W=f.contentWindow,d=q.get('ngay');if(d){const l=Date.parse(d+'T12:00:00+07:00')-Date.now(),g=W.Date.now;W.Date.now=()=>g()+l;}const k=setInterval(()=>{const a=W.app;if(a&&a.scr){clearInterval(k);if(q.get('t')){a.isTouch=true;a.layout();}a.set.chao=1;if(!q.get('m'))a.set.moi=99;a.modals.slice().forEach(m=>m.close());if(!q.get('m'))setTimeout(()=>a.SC?a.SC.openQT(a):0,1200);}},100);});
+</script></body>
