@@ -8,12 +8,13 @@ import { Bot } from './bot.js';
 import { MAPS } from './maps.js';
 import { Touch } from './touch.js';
 import { CHARS } from './chars.js';
+import { daMo } from './khoa.js';
 import { snd } from './snd.js';
 
 export const LV = ['Dễ', 'Vừa', 'Khó'], MUS = ['stage0', 'stage6', 'stage2', 'stage5', 'stage1', 'stage4'];
 // phần nhớ trong máy: nhân vật, mức máy, map, số hiệp
 export const mem = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem('mk-vl') || '{}') || {}; } catch (e) { /* không nhớ được thì thôi */ } if (v.v !== 8) { if (v.ch === 1) v.ch = 7; v.v = 8; }   // bản cũ chỉ có hai người, số 1 là Lagrange
-  return { ...v, ch: v.ch >= 0 && v.ch < CHARS.length ? v.ch | 0 : 0, lv: [0, 1, 2].includes(v.lv) ? v.lv : 0, mp: v.mp >= 0 && v.mp < MAPS.length ? v.mp | 0 : -1, wn: [1, 2, 3, VH].includes(v.wn) ? v.wn : 3, wr: v.wr === 0 ? 0 : 1 }; })();
+  return { ...v, ch: v.ch >= 0 && v.ch < CHARS.length && daMo(v.ch | 0) ? v.ch | 0 : 0, lv: [0, 1, 2].includes(v.lv) ? v.lv : 0, mp: v.mp >= 0 && v.mp < MAPS.length ? v.mp | 0 : -1, wn: [1, 2, 3, VH].includes(v.wn) ? v.wn : 3, wr: v.wr === 0 ? 0 : 1 }; })();
 export const keep = () => { try { localStorage.setItem('mk-vl', JSON.stringify(mem)); } catch (e) { /* như trên */ } };
 export const startQT = (app, o) => app.startMatch({ mode: 'qt', ...o, make: (a, q) => new QMatch(a, q) });
 

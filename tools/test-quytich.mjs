@@ -1,5 +1,5 @@
 // Chế độ Quỹ Tích: máy đấu máy trên cả 6 map. Trận phải kết thúc, không có số hỏng, chạy lại y hệt.
-import { Sim, P, blank } from '../js/quytich/sim.js'; import { Bot } from '../js/quytich/bot.js'; import { CHARS } from '../js/quytich/chars.js'; import { K } from '../js/quytich/kit.js';
+import { Sim, P, blank } from '../js/quytich/sim.js'; import { Bot } from '../js/quytich/bot.js'; import { CHARS } from '../js/quytich/chars.js'; import { MO, daMo, homNay } from '../js/quytich/khoa.js'; import { K } from '../js/quytich/kit.js';
 const run = (sd, map, ch) => {
   const S = new Sim(ch, sd & 1, map, 3, sd & 2 ? 20 : 0), B = [new Bot(0, 1, sd * 77 + 1), new Bot(1, 1, sd * 991 + 5)]; let n = 0, h = 0;
   while (!S.over && n < 30000) {
@@ -25,5 +25,11 @@ for (let a = 0; a < NC; a++) for (let b = a + 1; b < NC; b++) { const m = nt++ %
     S.p[0].en = 100; let xa = 0, tr = g(); for (let n = 0; n < 200; n++) { S.step([{ ...blank(), x: 127, s: n === 1 ? k : 0 }, { ...blank() }]); const z = g(); if (z < 0 && tr >= 0) xa = Math.abs(S.p[1].b.p[P].y - S.p[0].b.p[P].y); tr = z; } if (Math.abs(g()) < 40 && S.ph === 1 && S.p[1].b.gr > 0 && S.p[0].b.gr > 0) { bad++; console.log('SAI đứng lọt vào nhau: nhân vật', c, 'chiêu', k, g() | 0); } if (g() < 0 && xa < 110 && !(c === 0 && k === 3 || c === 2 && k === 3 || c === 7 && k === 1 || c === 5 && k === 3 || c === 1 && k === 1)) { bad++; console.log('SAI xuyên qua người: nhân vật', c, 'chiêu', k, g() | 0); }
   }
   const T = go(0, -1300), t = T.p[0]; let n = 0; while (!t.ko && n < 1500) { st(T, t.hu ? 0 : -127); n++; } if (n < 120 || n >= 900) { bad++; console.log('SAI lơ lửng trên vực', n, 'bước'); }
+}
+// ngày mở: truyền ngày vào chứ không chờ tới ngày; tới 6/1 là đủ tám người
+{
+  const n = (d) => CHARS.filter((_, c) => daMo(c, d)).length, D = [['2026-12-30', 2], ['2026-12-31', 2], ['2027-01-01', 3], ['2027-01-02', 4], ['2027-01-03', 5], ['2027-01-04', 6], ['2027-01-05', 7], ['2027-01-06', 8], ['2027-06-01', 8]];
+  for (const [d, k] of D) if (n(d) !== k) { bad++; console.log('SAI ngày mở', d, n(d), 'phải là', k); }
+  if (MO.length !== NC || homNay(Date.UTC(2026, 11, 31, 16, 59, 59)) !== '2026-12-31' || homNay(Date.UTC(2026, 11, 31, 17)) !== '2027-01-01') { bad++; console.log('SAI giờ mở: phải đúng 0 giờ Việt Nam'); }
 }
 console.log(bad ? `Quỹ Tích: ${bad} lỗi` : `Quỹ Tích: ${nt} trận của ${NC} nhân vật trên 6 map, đều kết thúc và chạy lại y hệt`); process.exit(bad ? 1 : 0);

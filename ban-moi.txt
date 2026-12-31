@@ -1,4 +1,4 @@
-3ca50f11db08
+68358fccb031
 index.html
 quytich.html
 js/ai/bot.js
@@ -68,6 +68,7 @@ js/quytich/bot.js
 js/quytich/chars.js
 js/quytich/hud.js
 js/quytich/icons.js
+js/quytich/khoa.js
 js/quytich/kit.js
 js/quytich/maps.js
 js/quytich/mode.js
