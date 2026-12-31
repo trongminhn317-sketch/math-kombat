@@ -14,6 +14,8 @@ export const NUOC = {
   nhayToi: giu(26, (t, d) => (t < 14 ? L(d * 100, -U) : L(d * U))), nhayLui: giu(26, (t, d) => (t < 14 ? L(-d * 100, -U) : L(-d * U))), nhayCao: giu(40, (t, d) => (t < 34 ? L(d * 40, -U) : L(d * U))),
   danh: giu(20, (t, d) => L(t < 3 ? 0 : d * U, 0, t < 3 ? 1 : 0)), toiDanh: giu(28, (t, d) => L(t < 9 || t > 13 ? d * U : 0, 0, t >= 9 && t < 12 ? 1 : 0)),
   vang: giu(56, (t, d) => L(d * U, 0, t < 30 ? 1 : 0)), vangNhe: giu(36, (t, d) => L(d * U, 0, t < 17 ? 1 : 0)), nhayDanh: giu(40, (t, d) => L(d * U, t < 9 ? -U : 0, t >= 16 && t < 19 ? 1 : 0)),
+  // dồn: đuổi sát người đang choáng, tới nơi là đánh liền tay; họ ở trên cao thì nhảy theo
+  don: giu(58, (t, d, S, i) => { const a = S.p[i].b.p[P], b = S.p[1 - i].b.p[P], X = Math.abs(b.x - a.x), cao = b.y < a.y - 150; return X < 185 && !cao ? L(X > 95 ? d * U : 0, 0, t % 24 < 4 ? 1 : 0) : L(X > 60 ? d * U : 0, cao && t % 22 < 12 ? -U : 0); }),
   s1: giu(8, (t, d) => L(0, 0, 0, t < 3 ? 1 : 0)), s2: giu(8, (t, d) => L(0, 0, 0, t < 3 ? 2 : 0)), s3: giu(8, (t, d) => L(0, 0, 0, t < 3 ? 3 : 0)), cuoi: giu(8, () => L(0, 0, 0, 4)),
   ne1: giu(8, (t, d) => L(-d * U, 0, 0, t < 3 ? 1 : 0, -d * 90, -90)), ne3: giu(8, (t, d) => L(-d * U, 0, 0, t < 3 ? 3 : 0, -d * 110, -60)),
 };
@@ -27,7 +29,7 @@ function diem(S, i, R) {
 }
 // trả về tên nước đi. dang: nước đang đi và khung thứ mấy của nó; sd: hạt giống; muc: hết bao nhiêu mili giây thì thôi (0: không giới hạn)
 export function nghi(S0, i, dang, sd, muc = 0, im = 0, body = S0.p[0].b.constructor.prototype) {
-  const T0 = muc ? performance.now() : 0, R = S0.round, q0 = S0.p[i], C = ['']; for (const n of TEN) { const c = CHIEU[n]; if (c !== undefined && q0.cd[c] > TRE + 4 || n === 'cuoi' && q0.en < 99) continue; if (n === 'ne3' && q0.ch !== 0 && q0.ch !== 5) continue; if (n === 'ne1' && q0.ch !== 0 && q0.ch !== 7) continue; C.push(n); }
+  const T0 = muc ? performance.now() : 0, R = S0.round, q0 = S0.p[i], C = ['']; for (const n of TEN) { const c = CHIEU[n]; if (c !== undefined && q0.cd[c] > TRE + 4 || n === 'cuoi' && q0.en < 99) continue; if (n === 'ne3' && q0.ch !== 0 && q0.ch !== 5) continue; if (n === 'ne1' && q0.ch !== 0 && q0.ch !== 7) continue; if (n === 'don' && S0.p[1 - i].b.stun < 4 && !S0.o.some((o) => o.ow === i && o.tu === 4)) continue; C.push(n); }
   const e0 = S0.p[1 - i], act = e0.b.act, thay = { x: Math.abs(e0.b.drive) > 1 ? (e0.b.drive > 0 ? U : -U) : 0, y: e0.guard ? U : 0, hit: e0.hold > 0 ? 1 : 0 }; void act;
   // hai kiểu đối thủ: đánh theo bản năng, và cứ làm tiếp việc đang làm rồi thấy gần là đánh
   const doi = [(b) => (S, t) => b.input(S), () => (S, t) => { const q = S.p[1 - i], d = huong(S, 1 - i), a = Math.abs(S.p[i].b.p[P].x - q.b.p[P].x); if (t < 14) return { ...blank(), ...thay }; const k = t % 26; if (im) return { ...blank(), y: thay.y }; return a < 230 ? L(d * 60, 0, k < 3 ? 1 : 0) : L(d * U); }];

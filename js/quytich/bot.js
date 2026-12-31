@@ -57,6 +57,7 @@ export class Bot {
     }
     if (lv > 0) this.sharp(S, q, e, I, dx, dy, ad, gr, safe);
     if (q.ch === 6 && lv > 0 && S.o.some((o) => o.k === 'cry' && o.ow === this.i)) { this.hold = 0; if (I.s === 4) I.s = 0; if (ad > 130) this.mx = Math.sign(dx); }   // đang hét thì đừng đánh, đánh là nín
+    if (lv > 1 && e.b.stun > 3 && q.b.stun <= 0 && S.o.some((o) => o.tu === 4 && o.ow === this.i)) { this.dn = 0; this.mx = ad > 95 ? Math.sign(dx) : 0; if (!q.b.act && this.hold <= 0 && ad < 200 && Math.abs(dy) < 170) this.hold = 3; }   // chiêu cuối đang khống chế đối thủ thì chạy vào đánh dồn
     if (gr && Math.abs(this.mx) > 0.3 && Math.abs(vx) < 1.2 && !q.b.act && ad > 110) { if (++this.bk > 16) { this.bk = 0; this.up = 40; this.lvl = 0.7; } } else this.bk = 0;   // bị cột hay tường chắn thì nhảy qua
     if (this.hold > 0) { this.hold--; I.hit = this.hold > 0 ? 1 : 0; } else I.hit = 0;
     let mx = this.mx; if (gr && mx && !safe(b.x + Math.sign(mx) * 90 + vx * 8)) { let ok = 0; for (let k = 2; k < 6; k++) if (safe(b.x + Math.sign(mx) * 90 * k)) { ok = 1; break; } if (ok && this.up <= 0 && this.r() < 0.12) this.up = 40; if (ok && this.up > 0) this.lvl = 0.6; if (ok && (this.up <= 0 || q.jc < 0.8)) mx = safe(look) ? 0 : -Math.sign(vx); else if (!ok || this.up <= 0) mx = safe(look) ? 0 : -Math.sign(vx) * 1; }
