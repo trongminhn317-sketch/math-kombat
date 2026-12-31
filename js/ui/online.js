@@ -111,7 +111,7 @@ export function online(app, q) {
     R.mams.replaceChildren(band.el, ...(qt ? [] : [mam(cards[ids.indexOf(DUCK)])])); Object.assign(R, { qt, band, lane, sans, SL, cards, all, vi: undefined, cf: '' });
   }
   function lobby() {
-    live = 1; T.key = null; const ms = seg(MODES, S.cfg.m, (v) => { S.mode(v); up(); }); if (!S.isHost) { ms.classList.add('xem'); for (const b of ms.children) { b.disabled = true; b.title = 'Chủ phòng chọn chế độ'; } } hm.replaceChildren(ms);
+    live = 1; T.key = null; const ms = seg(MODES, S.cfg.m, (v) => { S.mode(v); up(); }); if (!S.isHost) { ms.classList.add('xem'); for (const b of ms.children) { b.disabled = true; b.title = 'Chủ phòng chọn chế độ'; } } hm.replaceChildren(h('b.cd', null, S.isHost ? 'Đổi chế độ' : 'Chế độ'), ms);
     const slot = (s, i) => h('div.side', { cls: i ? 'r' : 'l' }, h('div.slot', null, h('em'), s.cv, h('div.bubble', { hidden: true }), h('div.nm', null, h('b'), h('small')))); const L = slot(A, 0), Rr = slot(D, 1), rd = btn('Sẵn sàng', () => { S.me.ready = S.me.ready ? 0 : 1; S.push(); up(); S.try(); }, 'main big def'); const cfg = h('div.cfg'), mams = h('div.mams'), info = h('div.detail');
     const bub = (e) => (t) => { const b = e.querySelector('.bubble'); b.textContent = t; b.hidden = false; clearTimeout(b.t); b.t = setTimeout(() => { b.hidden = true; }, 2600); }; S.bub = bub(Rr); S.bubMe = bub(L);
     const inl = h('div.cinl', null, S.chat.body().el); body.replaceChildren(h('div.pk.lob', null, L, h('div.mid', null, mams, info, cfg, inl, h('div.row.rdy', null, S.chat.bar(), h('div.sp'), rd)), Rr)); R = { ms, mams, L, Rr, rd, cfg, info }; bands(); up();
