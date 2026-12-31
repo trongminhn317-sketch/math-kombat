@@ -7,7 +7,7 @@ export { P, N, H, HF, T, NP };
 export const JV = 27.6, JC = 32, JM = 0.16, WV = 21, WX = 8.5, KB = 0.6, AJ = [1, 0.8, 0.6, 0.4];   // WV, WX: đạp tường bật lên và ra; KB: hệ số lực văng   // JM: phần thanh ít nhất khi chỉ gạt nhẹ;   // lực bật và số khung để thanh nhảy đầy, dưới đất hay trên không đều như nhau
 export const KIND = KT.map((k) => k.n), CD = KT.map((k) => k.cd), SPD = KT.map((k) => k.sp);   // tên, hồi chiêu (khung) và tốc độ từng người, lấy ở kit.js
 export const WIN = 3, VH = 99, UR = 215;
-export const EN = [0.7, 0.45, 0.025];   // năng lượng chiêu cuối: đánh trúng, bị trúng (mỗi điểm sát thương), và mỗi khung
+export const EN = [0.42, 0.27, 0.012];   // năng lượng chiêu cuối: đánh trúng, bị trúng (mỗi điểm sát thương), và mỗi khung
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const blank = () => ({ x: 0, y: 0, hit: 0, s: 0, ax: 0, ay: 0 });   // s: 1..3 chiêu, 4 chiêu cuối (gửi một khung lúc thả nút)
 // góc tay cho một hướng, tính bằng tìm nhị phân trên sin tự viết: 0 là xuống, PI là lên, dương là phía trước
@@ -29,7 +29,7 @@ export class Sim {
     if (v.ct > 0 && !o.pierce) {   // thế phản đòn: lao tới đấm trả
       v.ct = 0; v.inv = 16; v.touch = 40; const X = a.b.p[N].x - b.p[N].x, Y = a.b.p[N].y - b.p[N].y, d = len(X, Y) || 1, u = X / d, w = Y / d; b.f = u >= 0 ? 1 : -1; b.act = { n: 'strong', t: 5, W: 9, end: 42, pw: 1, tu: 2, dx: u, dy: w, an: angTo(Math.max(0.05, u * b.f), w) }; v.pwr = 1; v.hitDone = 0; const k = Math.min(20, 5 + Math.max(0, d - 130) * 0.09); b.push(u * k, w * k * 0.8); this.fz = Math.max(this.fz, 9); this.emit('block', v.i, x, y, 2, angTo(dx, dy), 0); this.emit('swing', v.i, x, y, 1); return 1;
     }
-    v.hp = Math.max(this.tap ? 1 : 0, v.hp - dmg * gd); const low = 1 - v.hp / 100, K = KB * kn * (0.9 + 0.8 * low) * gd; a.en = Math.min(100, a.en + dmg * gd * EN[0]); v.en = Math.min(100, v.en + dmg * gd * EN[1]);
+    v.hp = Math.max(this.tap ? 1 : 0, v.hp - dmg * gd); const low = 1 - v.hp / 100, K = KB * kn * (0.9 + 0.8 * low) * gd; if (this.tu !== 4) a.en = Math.min(100, a.en + dmg * gd * EN[0]); v.en = Math.min(100, v.en + dmg * gd * EN[1]);
     if (!o.keep) { b.act = null; b.path = 0; v.dash = null; b.float = 0; v.hold = 0; }
     b.slow(o.keep ? 0.9 : 0.35); b.push(dx * K, dy * K, o.at ?? H, 0.35); const st = Math.round((o.stun ?? 16) * gd * (0.8 + 0.7 * low)); if (st > b.stun && !(o.nhe && v.hold > 0)) b.stun = st; v.guard = 0; if (b.gr > 0 && dy < 0) b.gr = 0; if (gd === 1 && (K > 9 || v.hp <= 0)) b.spin((dx < 0 ? -1 : 1) * Math.min(0.16, 0.05 + K * 0.0038));
     if (o.fz) this.fz = Math.max(this.fz, o.fz); v.comboT = 80; v.combo++; this.emit(gd < 1 ? 'block' : 'hit', v.i, x, y, o.pw ?? 1, angTo(dx, dy), Math.round(dmg * gd * 10) / 10);

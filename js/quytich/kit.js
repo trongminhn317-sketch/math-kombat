@@ -3,12 +3,12 @@ import { sn, cs, len, P, N, H, HF, T, FF, FB } from './phys.js';
 import { INIT, OB5 } from './cuoi.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), PI = 3.14159265;
 export const K = [
-  { n: 'Pythagoras', sp: 7.7, cd: [200, 230, 280], tap: 7, hv: 11, rw: 13, tk: 1.04 },
-  { n: 'Euler', sp: 7.3, cd: [170, 190, 300], tap: 6, hv: 10, rw: 10, tk: 0.98 },
-  { n: 'Gauss', sp: 6.7, cd: [180, 300, 320], tap: 6.5, hv: 12, rw: 12, tk: 0.95 },
+  { n: 'Pythagoras', sp: 7.7, cd: [200, 230, 280], tap: 7, hv: 11, rw: 13, tk: 1.1 },
+  { n: 'Euler', sp: 7.3, cd: [170, 190, 300], tap: 6.8, hv: 11, rw: 12, tk: 0.85 },
+  { n: 'Gauss', sp: 6.7, cd: [180, 300, 320], tap: 6.5, hv: 12, rw: 12, tk: 1.0 },
   { n: 'Cauchy', sp: 7.5, cd: [150, 200, 180], tap: 9, hv: 14, rw: 26, tk: 0.74 },
-  { n: 'Dirichlet', sp: 7.0, cd: [200, 180, 150], tap: 6, hv: 10, rw: 18, tk: 1.05 },
-  { n: 'Fermat', sp: 7.3, cd: [95, 210, 260], tap: 4.5, hv: 8, rw: 10, tk: 1.05 },
+  { n: 'Dirichlet', sp: 7.0, cd: [200, 180, 150], tap: 6, hv: 10, rw: 18, tk: 0.97 },
+  { n: 'Fermat', sp: 7.3, cd: [95, 210, 260], tap: 4.5, hv: 8, rw: 10, tk: 0.94 },
   { n: 'Duck Sin', sp: 8.0, cd: [330, 300, 480], tap: 7.5, hv: 12, rw: 18, tk: 0.8 },
   { n: 'Lagrange', sp: 6.9, cd: [240, 270, 340], tap: 6, hv: 11, rw: 12, tk: 1.04 },
 ];

@@ -8,7 +8,7 @@ import { CHARS } from './chars.js';
 import { daMo, ngayMo } from './khoa.js';
 import { MAPS } from './maps.js';
 import { startQT, mem, LV } from './mode.js';
-import { Bot } from './bot.js';
+import { May } from './nghi.js';
 import { baiCua, san, vao, Hoi, Ban, Mau, Cham, DOI, SAN, blank } from './bai.js';
 import { qicon, cards, qpause } from './ui.js';
 
@@ -87,10 +87,10 @@ const AI = [['yen', 'Đứng yên'], [0, 'Máy dễ'], [1, 'Máy vừa'], [2, 'M
 const nho = { d: 'yen', nl: 1, chieu: 1, mau: 1, map: SAN, foe: -1 };
 export function tuDo(app, c) {
   const root = h('div.trn'), nums = h('div.trs'), bar = h('div.trb'), pan = h('div.trp'); root.append(nums, bar, pan); let m, F, H = new Hoi(nho), cu = 0, n = 0, d = 0, top = 0, last = null, t0 = 0; const foe = nho.foe >= 0 && daMo(nho.foe) ? nho.foe : DOI(c);
-  const chon = (v) => { nho.d = v; F = typeof v === 'number' ? new Bot(1, v, 7 + (cu += 13)) : new Ban(v); ban.put(v); };
+  const chon = (v) => { nho.d = v; if (F && F.stop) F.stop(); F = typeof v === 'number' ? new May(1, v, 7 + (cu += 13)) : new Ban(v); ban.put(v); };
   const o = (s, v, k) => h('span', { cls: k || '' }, h('small', null, s), h('b', null, v)), so = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
   const ve = () => nums.replaceChildren(last === null ? h('span', null, h('small', null, 'Đánh trúng để xem sát thương')) : o('Đòn vừa trúng', so(last)), o('Combo', `${n} đòn, ${so(d)}`), o('Cao nhất', so(top)));
-  const T = { at: () => 420, dung: (mm) => { m = mm; if (!F) chon(nho.d); }, bam: (S, doc) => [doc(), F.input ? { ...F.input(S) } : F.bam(S)], sau: (S) => { H.sau(S); let v = 0; if (S.p[1].comboT === 0 && n && t0 === 0) { n = d = 0; v = 1; } for (const e of S.ev) if (e.k === 'hit' && e.i === 1) { last = e.c; n++; d += e.c; t0 = 1; top = Math.max(top, d); v = 1; } if (S.p[1].comboT === 0) t0 = 0; if (v) ve(); } };
+  const T = { at: () => 420, thoi: () => { if (F && F.stop) F.stop(); F = null; }, dung: (mm) => { m = mm; if (!F) chon(nho.d); }, bam: (S, doc) => [doc(), F.input ? { ...F.input(S) } : F.bam(S)], sau: (S) => { H.sau(S); let v = 0; if (S.p[1].comboT === 0 && n && t0 === 0) { n = d = 0; v = 1; } for (const e of S.ev) if (e.k === 'hit' && e.i === 1) { last = e.c; n++; d += e.c; t0 = 1; top = Math.max(top, d); v = 1; } if (S.p[1].comboT === 0) t0 = 0; if (v) ve(); } };
   const tb = (s, fn) => h('button.tb2', { type: 'button', 'data-snd': 'tick', tabindex: '-1', on: { click: (e) => { e.currentTarget.blur(); fn(); } } }, s), moB = (v) => { pan.classList.toggle('on', v); nut.classList.toggle('on', v); }, roi = (f) => () => { moB(false); f(); }, ban = seg(AI, nho.d, chon), nut = tb('☰ Bảng tập', () => moB(!pan.classList.contains('on')));
   const bang = (el, big) => { m.pause(1); m.pads(0); return app.modal(el, { dismiss: 1, cls: big ? 'big' : '', onClose: () => { if (app.match === m) { m.pause(0); m.pads(app.isTouch ? 1 : 0); } } }); };
   function chonThem() {

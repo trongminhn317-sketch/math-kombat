@@ -1,4 +1,4 @@
-d99aa8941ea1
+adb426cb33cb
 index.html
 quytich.html
 js/ai/bot.js
@@ -77,6 +77,8 @@ js/quytich/kit.js
 js/quytich/maps.js
 js/quytich/mode.js
 js/quytich/net8.js
+js/quytich/nghi-tho.js
+js/quytich/nghi.js
 js/quytich/phys.js
 js/quytich/prig.js
 js/quytich/scene.js

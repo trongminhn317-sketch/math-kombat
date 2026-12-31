@@ -4,7 +4,7 @@
 // Chơi qua mạng: truyền net (js/net/rollback-qt.js), trận chạy đúng bản luật của net, net tự lấy nút của máy mình và đoán nút của bạn. Phần phòng, chat, mic ở js/ui/online.js.
 import { Scene } from './scene.js';
 import { Sim, VH } from './sim.js';
-import { Bot } from './bot.js';
+import { May } from './nghi.js';
 import { MAPS } from './maps.js';
 import { Touch } from './touch.js';
 import { CHARS } from './chars.js';
@@ -31,7 +31,7 @@ export class QMatch {
   labels() { const k = this.pad.bind(); this.v.hudk.keys = this.app.isTouch ? null : [0, 1].map((i) => (i === this.o.you ? k : null)); }
   // ---------- mở, dừng ----------
   build() {
-    const o = this.o, first = o.first ?? (o.seed * 7 + 3) % MAPS.length; this.S = this.net ? this.net.g : new Sim(o.ch, first, o.map, o.need, o.wr ? 20 : 0, o.rd); this.bot = [0, 1].map((i) => (i === o.you || this.net ? null : new Bot(i, o.lv, o.seed + i))); if (this.net) this.net.o.pre = (S) => this.v.fix(S); this.dmg = [0, 0]; this.dm0 = [0, 0]; this.ults = [0, 0]; this.acc = this.slow = this.odd = this.dr = 0; this.av = 16.7; this.al = 0; this.over = 0; this.cap = 0; this.n = this.sum = 0;
+    const o = this.o, first = o.first ?? (o.seed * 7 + 3) % MAPS.length; this.S = this.net ? this.net.g : new Sim(o.ch, first, o.map, o.need, o.wr ? 20 : 0, o.rd); this.thoi(); this.bot = [0, 1].map((i) => (i === o.you || this.net || o.tap ? null : new May(i, o.lv, o.seed + i))); if (this.net) this.net.o.pre = (S) => this.v.fix(S); this.dmg = [0, 0]; this.dm0 = [0, 0]; this.ults = [0, 0]; this.acc = this.slow = this.odd = this.dr = 0; this.av = 16.7; this.al = 0; this.over = 0; this.cap = 0; this.n = this.sum = 0;
     if (o.tap) { vao(this.S, o.tap.at()); o.tap.dung(this); }   // luyện tập: vào đánh luôn, bấm nút và chấm bài do js/quytich/tap.js
     this.v.hudk.names = o.names; this.v.hudk.hide = 0; this.v.hudk.reset(); this.v.load(o.ch); this.round();
   }
@@ -42,7 +42,8 @@ export class QMatch {
   datLai() { this.build(); this.v.update(this.S, 0, 1, false); }
   doi(o) { Object.assign(this.o, o); this.o.c = this.o.ch.map((c) => CHARS[c].g); this.build(); this.mus(); this.v.update(this.S, 0, 1, false); this.v.draw(this.S, 1, 1); }
   mus() { this.app.snd.music(MUS[this.S.mi]); }   // một bài nhạc cho cả trận, đổi map giữa chừng thì nhạc vẫn chạy liền
-  stop() { this.run = 0; if (this.offBg) this.offBg(); if (this.net) this.net.close(); cancelAnimationFrame(this.raf); clearTimeout(this.xt); this.pad.destroy(); this.x.remove(); this.x.width = this.x.height = 0; this.app.input.on = 0; this.app.snd.duck(1); this.v.fx.clear(); if (this.o.onStop) this.o.onStop(this); }
+  thoi() { for (const b of this.bot || []) if (b) b.stop(); }
+  stop() { this.run = 0; this.thoi(); if (this.o.tap && this.o.tap.thoi) this.o.tap.thoi(); if (this.offBg) this.offBg(); if (this.net) this.net.close(); cancelAnimationFrame(this.raf); clearTimeout(this.xt); this.pad.destroy(); this.x.remove(); this.x.width = this.x.height = 0; this.app.input.on = 0; this.app.snd.duck(1); this.v.fx.clear(); if (this.o.onStop) this.o.onStop(this); }
   pause(v) { this.paused = v ? 1 : 0; this.app.input.on = v ? 0 : 1; this.app.input.clear(); this.pad.play(!v); this.app.snd.duck(v ? 0.35 : 1); this.last = 0; }
   // bảng menu lúc chơi mạng: trận vẫn chạy, chỉ ngừng nhận nút của máy mình
   hands(v) { this.app.input.on = v ? 1 : 0; this.app.input.clear(); this.pad.play(v); }
