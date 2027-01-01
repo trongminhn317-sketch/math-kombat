@@ -4,7 +4,7 @@
 import { B, S, M, K, PH, HB, CELL, SW, EMAX, EU, DIRS, ROUND_T } from '../core/const.js';
 import { CH, UNI } from '../core/data.js';
 import { newState, copyState, copyFighter, NO } from '../core/state.js';
-import { step } from '../core/sim.js';
+import { step, vai } from '../core/sim.js';
 
 export const A = {
   WAIT: 0, BACK: 1, FWD: 2, DASH: 3, BDASH: 4, JFE: 5, JFW: 6, JNE: 7, JB: 8, JF0: 9, W: 10, E: 11, D: 12, THR: 13,
@@ -113,28 +113,28 @@ export function busy(p) {
   if (p.st === S.LAND) return max(0, p.sp - p.sf); if (p.st === S.BDASH) return 18 - p.sf;
   if (p.st === S.GRAB) return p.mph === 0 && p.mf > UNI.throwS + UNI.throwA ? UNI.throwS + UNI.throwA + UNI.throwR - p.mf : 0;
   if (p.st !== S.ATK) return 0;
-  const d = CH[p.ch], f = p.mf;
+  const d = CH[vai(p)], f = p.mf;
   const nm = (n) => (f > n.s + n.a || p.hit === 2 ? n.s + n.a + n.r - f : 0);
   switch (p.mv) {
     case M.W: return nm(d.W); case M.E: return nm(d.E); case M.D: return nm(d.D);
-    case M.S1: switch (p.ch) {
-      case 8: return p.sai === 2 ? d.chep.s + d.chep.r - f : p.mvv === 0 ? (f > d.s1.s ? d.s1.s + d.s1.r - f : 0) : p.mph === 1 ? (p.hit === 1 ? d.s1.rE : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
+    case M.S1: switch (vai(p)) {
+      case 8: return p.mvv === 0 ? (f > d.s1.s ? d.s1.s + d.s1.r - f : 0) : p.mph === 1 ? (p.hit === 1 ? d.s1.rE : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
       case 7: return p.mvv === 0 ? (p.mph === 1 && f > d.s1.gap + 4 ? d.s1.gap + 4 + (p.hit === 1 ? d.s1.r : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0) : p.mph === 1 ? (p.hit === 1 ? d.s1.r - 3 : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
       case 6: return p.mvv || f <= d.s1.s ? 0 : d.s1.s + d.s1.r - f;
       case 0: return p.mph === 2 ? (p.hit === 1 ? d.s1.hit : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
       case 1: return f > d.s1.s ? d.s1.s + d.s1.r - f : 0; case 2: return d.s1.s + d.s1.r - f;
       case 3: return p.mph === 8 ? (p.hit === 0 ? 22 : d.s1.blk) - f : 0; case 5: return f > d.s1.s ? d.s1.s + d.s1.r - f : 0; default: return d.s1.s + d.s1.r - f;
     }
-    case M.S2: switch (p.ch) {
+    case M.S2: switch (vai(p)) {
       case 6: return p.mvv ? (f > d.s2.s + 3 * d.s2.gE + d.s2.tt ? d.s2.s + 3 * d.s2.gE + d.s2.tt + d.s2.tf + d.s2.rE - f : 0) : p.mph === 2 ? d.s2.r - f : 0;
       case 0: return f > d.s2.s ? d.s2.s + d.s2.r - f : 0; case 1: return f > d.s2.s ? d.s2.s + d.s2.r - f : 0;
       case 2: return (p.mvv ? d.s2.sE : d.s2.sW) + d.s2.r - f; case 3: return p.mph === 0 && f >= 26 ? 44 - f : 0; case 5: case 7: { const s = p.mvv ? d.s2.sE : d.s2.sW; return f > s ? s + d.s2.r - f : 0; } default: return d.s2.s + d.s2.r - f;
     }
-    case M.S3: switch (p.ch) {
+    case M.S3: switch (vai(p)) {
       case 6: case 8: { const s = p.mvv ? d.s3.sE : d.s3.sW || d.s3.s; return f > s ? s + d.s3.a + d.s3.r - f : 0; }
       case 0: return p.mph === 0 && f >= 26 ? 46 - f : 0; case 1: return (p.mvv ? d.s3.sE : d.s3.sW) + d.s3.r - f; case 5: return p.mph === 1 && f > d.s3.g + d.s3.a ? d.s3.g + d.s3.a + (p.hit === 0 ? d.s3.miss : d.s3.blk) - f : 0; default: return d.s3.s + d.s3.r - f;
     }
-    case M.U: switch (p.ch) {
+    case M.U: switch (vai(p)) {
       case 6: return f > d.u.s + 2 * d.u.gap ? d.u.s + 3 * d.u.gap + d.u.r - f : 0;
       case 0: return f > d.u.s + 16 ? d.u.s + 16 + d.u.r - f : 0; case 1: return p.mph === 4 ? d.u.miss - f : p.mph === 3 ? d.u.r - f : 0;
       case 2: return f > d.u.s + 32 ? d.u.s + 32 + d.u.r - f : 0; case 3: return p.mph === 0 && f > d.u.s + 4 ? d.u.s + 4 + d.u.miss - f : 0; case 5: return f > d.u.s ? d.u.s + d.u.r - f : 0; default: return d.u.s + d.u.r - f;
@@ -151,7 +151,7 @@ function chase(p, o, gap) { // nối đòn khi vừa đánh trúng
     case 1: if (p.cd2 === 0 && gap < 3000) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 2: if (p.cd2 === 0) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 6: if (p.cd3 === 0 && gap < 3 * CELL && p.mv !== M.S3) return B.S3W; if (p.cd1 === 0) return B.S1W; if (p.cd2 === 0) return B.S2W; return 0;
-    case 8: if (p.hoc && p.cd4 === 0) return B.S4; if (p.cd1 === 0) return gap < 4 * CELL ? B.S1E : B.S1W; if (p.cd3 === 0 && gap < 2.4 * CELL) return B.S3W; if (p.cd2 === 0) return B.S2W; return 0;
+    case 8: if (p.hoc && p.hoc !== 2 && p.hoc !== 5 && p.cd4 === 0) return B.S4; if (p.cd1 === 0) return gap < 4 * CELL ? B.S1E : B.S1W; if (p.cd3 === 0 && gap < 2.4 * CELL) return B.S3W; if (p.cd2 === 0) return B.S2W; return 0;
     case 5: if (p.cd3 === 0 && gap < 3 * CELL && o.lau === 0) return B.S3W; if (p.cd2 === 0) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 3: if (p.cd3 === 0 && o.orbT === 0) return B.S3W; if (p.cd1 === 0 && gap < d.s1.rg) return B.S1W; return 0;
     default: if (p.cd2 === 0) return B.S2W; return 0;

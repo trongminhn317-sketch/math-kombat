@@ -2,6 +2,7 @@
 // Tay: đích của bàn tay so với vai (x tới trước, y xuống dưới). Chân: đích của bàn chân so với chỗ đứng (y âm là nhấc lên).
 import { S, M, K } from '../core/const.js';
 import { CH, UNI } from '../core/data.js';
+import { vai } from '../core/sim.js';
 
 // hx hy: hông lệch; ta: nghiêng thân; hd: nghiêng đầu; f/b: tay trước, tay sau; f1 f2, g1 g2: chân trước, chân sau; a1 a2: góc bàn chân
 // pa: góc đồ cầm tay; px: độ kéo dài đồ; rr: xoay cả người quanh hông; sx sy: co giãn; ex: nét mặt; cl: áo choàng/tủ; rate: tốc độ hòa vào tư thế này
@@ -219,7 +220,7 @@ const WIN = [
 ];
 
 export function targetPose(p, o, g, t, i) {
-  const c = p.ch, d = CH[c], f = p.mf, st = p.st;
+  const c = vai(p), d = CH[c], f = p.mf, st = p.st;
   const breathe = Math.sin(t * 0.075 + i * 2) * 2.2;
   switch (st) {
     case S.IDLE: case S.INTRO: { const a = c === 5 && g && quillOut(g, i) === 2 ? D(5, { bx: 74, by: -44 }) : ST[c]; return { ...a, hy: a.hy + breathe, fy: a.fy + breathe * 0.9, by: a.by - breathe * 0.7, ta: a.ta + breathe * 0.006, rate: 0.22 }; }

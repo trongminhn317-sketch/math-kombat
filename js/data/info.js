@@ -138,7 +138,7 @@ export const INFO = [
     how: 'Ném đề ra chặn đường, ai dẫm phải thì đứng giải. Dán chữ ez cho đòn sau đau hơn. Nhớ nhìn dấu ? trên đầu: chiêu kế tiếp sẽ là chiêu sai đề.',
     bars: { 'Tốc độ': 3, 'Sức đánh': 4, 'Tầm xa': 4, 'Chịu đòn': 3, 'Dễ dùng': 3 },
     W: 'Chọc viên phấn', E: 'Quẹt phấn một vòng', D: 'Hất phấn lên trời', dash: 'Lướt, đề bay tứ tung', air: 'Gạch phấn xuống',
-    pas: { n: 'Sai đề', fk: 'wd0', t: () => `Cứ ${DA.wrong} chiêu thì có một chiêu sai đề, dấu ? hiện trên đầu để báo trước và chiêu đó chạy ngược. Thầy còn sợ hình: đối thủ ra chiêu hình cách dưới ${DA.fear.near / 1200} ô là kêu “Thôi chết, hình!”, trúng thì khựng lại và đau thêm ${DA.fear.up}%. Đủ ${DA.fear.max} lần thì thuộc hết các hình đã gặp, cả trận hết sợ, và có thêm Chiêu 4: mỗi lần bấm tung một hình, lần lượt.`,
+    pas: { n: 'Sai đề', fk: 'wd0', t: () => `Cứ ${DA.wrong} chiêu thì có một chiêu sai đề, dấu ? hiện trên đầu để báo trước và chiêu đó chạy ngược. Thầy còn sợ hình: đối thủ ra chiêu hình cách dưới ${DA.fear.near / 1200} ô là kêu “Thôi chết, hình!”, trúng thì khựng lại và đau thêm ${DA.fear.up}%. Đủ ${DA.fear.max} lần thì thuộc hết các hình đã gặp, cả trận hết sợ, và có thêm Chiêu 4: mỗi lần bấm ra một hình, lần lượt, y như chiêu gốc của họ.`,
       th: 'Từ một giả thiết sai, suy ra được mọi điều.', w: 'Mệnh đề “nếu P thì Q” luôn đúng khi P sai. Nên đề sai thì chứng minh gì cũng xong.', x: 'Chiêu Hình là các chiêu vẽ hình của Pythagoras, Euler và Gauss.' },
     mv: [
       { n: '⇒ ez', fk: 'wd1', c: 'wd1', t: () => `Viết dấu suy ra rồi phóng đi. Trúng thì dán chữ ez lên người họ trong ${s(DA.s1.ez)}, đòn kế tiếp của thầy đau thêm. Đánh trượt thì chữ ez dính ngược vào thầy.`,

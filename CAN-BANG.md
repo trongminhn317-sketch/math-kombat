@@ -263,3 +263,7 @@ Theo ý chủ game: Chiêu 4 hồi 7 giây, sát thương để cao. Đo máy m�
 ## 1.31.0: Wang Đạt sợ hình tới năm lần
 
 Theo ý chủ game: phải gặp chiêu hình 5 lần mới thuộc (trước là 3), chưa thuộc thì trúng hình đau thêm 30%. Khi thuộc thì chép hết các chiêu hình đã gặp; Chiêu 4 tung lần lượt từng hình, hồi 7 giây chia cho số hình, ít nhất 2 giây.
+
+## 1.32.0: Chiêu 4 của Wang Đạt ra y như chiêu gốc
+
+Trước đó hình chép nào cũng thành một quả đạn ném ra. Nay thầy chạy nguyên chiêu của người bị chép, cùng bản W hoặc E vừa thấy, cùng tầm và sát thương. Riêng ba hình vuông vốn là chiêu cuối nên chỉ còn nửa sát thương.

@@ -142,7 +142,7 @@ function hitCore(g, ai, vi, h) {
   const full = h.full > 0 ? h.full : h.raw;
 
   // Căn hai vô tỉ: đỡ được mọi đòn trừ Vật, lướt chéo ra sau lưng rồi đánh trả
-  if (v.ch === 0 && st === S.ATK && v.mv === M.S3 && v.mph === 0 && v.mf >= 2 && v.mf < 2 + CH[0].s3.act) {
+  if (vai(v) === 0 && st === S.ATK && v.mv === M.S3 && v.mph === 0 && v.mf >= 2 && v.mf < 2 + CH[0].s3.act) {
     const near = abs(v.x - a.x) - 2 * HB <= CH[0].s3.reach;
     v.mph = near ? 1 : 2; v.mf = 0; v.inv = near ? 16 : 10; v.nomul = CH[0].s3.buff; v.stop = 0;
     if (near && a.st !== S.THROWN) a.stop = Math.max(a.stop, 13);
@@ -377,7 +377,7 @@ const LATE = [0, 0], POP = [0, 0];
 // ---------- ra đòn ----------
 function toIdle(p) { p.st = S.IDLE; p.sf = 0; p.mv = 0; p.mf = 0; p.mph = 0; p.vx = 0; p.hit = 0; p.wc = 0; p.sp = 0; }
 
-function startMove(g, i, p, o, mv, v, bon = 0) {   // bon: chiêu thứ tư của Wang Đạt, mượn khung của chiêu 1
+function startMove(g, i, p, o, mv, v, bon = 0) {   // bon: chiêu thứ tư của Wang Đạt, từ đây trở đi chạy nguyên chiêu gốc của người kia
   const wc = mv === M.W ? p.wc + 1 : 0;
   // lướt rồi đánh thì còn đà trượt thêm một chút
   if (p.st === S.DASH && mv <= M.D) { p.kv = p.cdir * 130; p.kf = 7; } else p.kf = 0;
@@ -385,10 +385,14 @@ function startMove(g, i, p, o, mv, v, bon = 0) {   // bon: chiêu thứ tư củ
   if (p.y === 0) { p.vx = 0; const ox = OX[1 - i]; if (ox !== p.x) p.face = ox > p.x ? 1 : -1; }
   p.buf = 0; p.aux = p.x; p.auy = p.y;
   if (mv >= M.S1) {
+    if (bon) { p.bon = p.hoc; p.sai = 2; p.mv = HG[p.bon][1]; p.mvv = p.hv >> p.bon & 1; }
     ev(g, EV.CAST, i, mv, bon ? 2 : v);
     const d = CH[p.ch];
-    if (bon) { if (g.noCd === 0 || (g.noCd === 2 && i === 1)) p.cd4 = hoiHinh(p.hm); p.sai = 2; return; }
-    if (o.ch === 8 && abs(OX[1 - i] - p.x) - 2 * HB <= CH[8].fear.near) soHinh(g, 1 - i, hinh(p.ch, mv === M.U ? 'dU' : mv === M.S1 ? 'd1' : mv === M.S2 ? 'd2' : 'd3'), p.aid);
+    if (bon) { if (g.noCd === 0 || (g.noCd === 2 && i === 1)) p.cd4 = hoiHinh(p.hm); ev(g, EV.WDT, i, 12, p.bon, p.x); p.hoc = hinhKe(p.hm, p.bon); return; }
+    if (o.ch === 8) {
+      const q = hinh(p.ch, mv === M.U ? 'dU' : mv === M.S1 ? 'd1' : mv === M.S2 ? 'd2' : 'd3');
+      if (q !== 0) { o.hv = v ? o.hv | 1 << q : o.hv & ~(1 << q); if (abs(OX[1 - i] - p.x) - 2 * HB <= CH[8].fear.near) soHinh(g, 1 - i, q, p.aid); }   // hv: lần gần nhất thấy bản W hay bản E thì chép đúng bản đó
+    }
     if (g.noCd === 0 || (g.noCd === 2 && i === 1)) {      // 1: cả hai, 2: chỉ người chơi 1 (tập với máy)
       if (mv === M.S1) p.cd1 = d.s1.cd; else if (mv === M.S3) p.cd3 = d.s3.cd;
       else if (mv === M.S2) { if (p.ch === 0) { p.ch2--; if (p.ch2t === 0) p.ch2t = d.s2.cd; } else p.cd2 = d.s2.cd; }
@@ -502,6 +506,10 @@ function airNormal(g, i, p, n) {
 }
 function fall(p) { p.vy -= GRAV; p.y += p.vy; p.x += p.vx; if (p.y <= 0) { p.y = 0; p.vy = 0; p.vx = 0; return true; } return false; }
 
+// chiêu Hình thứ q là chiêu nào của ai
+export const HG = [null, [0, M.S1], [0, M.S3], [0, M.U], [1, M.S2], [1, M.S3], [2, M.S2]];
+// đang ra chiêu của ai: Wang Đạt ra chiêu thứ tư thì đóng đúng vai người bị chép
+export const vai = (p) => (p.sai === 2 && p.st === S.ATK && p.mv >= M.S1 && p.bon > 0 ? HG[p.bon][0] : p.ch);
 const SPEC = [
   // ===== PYTHAGORAS =====
   {
@@ -932,7 +940,6 @@ const SPEC = [
   // ===== WANG ĐẠT =====
   {
     s1(g, i, p, o, d) {                       // ⇒ ez
-      if (p.sai === 2) { chep(g, i, p, d); return; }
       const c = d.s1;
       if (p.mvv === 0) {
         if (p.mf === c.s) {                   // sai đề: mũi tên viết ngược, bay từ sau lưng đối thủ về phía thầy
@@ -957,7 +964,6 @@ const SPEC = [
       if (p.mf >= (p.hit === 1 ? c.rE : p.hit === 0 ? c.miss : c.blk)) toIdle(p);
     },
     s2(g, i, p, o, d) {                       // đề ai chế
-      if (p.sai === 2) { chep(g, i, p, d); return; }
       const c = d.s2;
       if (p.mf === c.s) {
         killOwn(g, i, K.DE); const n = spawn(g, K.DE, i, p.x + p.face * 1200, 3000);
@@ -966,7 +972,6 @@ const SPEC = [
       if (p.mf >= c.s + c.r) toIdle(p);
     },
     s3(g, i, p, o, d) {                       // chuyên đã đỗ tôi
-      if (p.sai === 2) { chep(g, i, p, d); return; }
       const c = d.s3, s = p.mvv ? c.sE : c.s, f = p.mf;
       if (p.hit === 1 && p.sp === 0) {
         p.sp = 1; o.swp = c.swp; if (p.sai) p.swp = c.swp;
@@ -988,12 +993,6 @@ const SPEC = [
 ];
 // chữ "ez" dán lên người p[w]: đòn kế tiếp họ phải nhận đau hơn
 function stick(g, w, t, self) { g.p[w].ezT = t; ev(g, EV.WDT, w, 1, self, g.p[w].x); }
-// tung lại chiêu hình đã thuộc
-function chep(g, i, p, d) {
-  const c = d.chep;
-  if (p.mf === c.s) { const n = spawn(g, K.CHEP, i, p.x + p.face * 1700, 0); n.v = p.hoc; n.vx = p.face * c.list[p.hoc].v; n.aid = p.aid; ev(g, EV.WDT, i, 12, p.hoc, n.x); p.hoc = hinhKe(p.hm, p.hoc); }
-  if (p.mf >= c.s + c.r) toIdle(p);
-}
 // thầy gặp một chiêu hình: kêu lên, đủ số lần thì thuộc. Mỗi lần ra chiêu chỉ tính một lần
 function soHinh(g, w, q, aid) { const v = g.p[w]; if (q === 0) return; const moi = (v.hm >> q & 1) === 0; v.hm |= 1 << q;
   if (v.so >= CH[8].fear.max) { if (moi) { v.soA = aid; ev(g, EV.WDT, w, 13, q, v.hm); } return; }
@@ -1025,7 +1024,7 @@ function sq(g, i, p, n) {
   q.v = n; q.a = n === 5 ? p.sqm : n * n; q.c = w; q.vx = p.face * CH[0].u.v; q.aid = p.aid; q.d = p.face; if (n === 5) q.aid2 = 1;
   ev(g, EV.SPAWN, i, K.SQ, n, q.x, q.a);
 }
-function reroll(g, p, o, i) {
+function reroll(g, p, o, i) { if (p.ch !== 2) return;   // người khác mượn chiêu thì không đổi số nguyên tố
   p.prime = rnd(g, 5); o.prime = (p.prime + 1 + rnd(g, 4)) % 5;
   ev(g, EV.PRIME, i, PRIMES[p.prime], PRIMES[o.prime]);
 }
@@ -1094,10 +1093,10 @@ function updateFighter(g, i) {
         case M.E: if (p.mf <= 4 && p.buf === C.ULT && p.en >= EMAX) { tryCmd(g, i, p, o, 1); return; } normalTick(g, i, p, o, d.E, 'dE'); return;
         case M.D: normalTick(g, i, p, o, d.D, 'dD'); return;
         case M.JW: case M.JE: { const n = p.mv === M.JW ? d.JW : d.JE; airNormal(g, i, p, n); if (fall(p)) land(g, i, p, p.mv === M.JW ? 4 : 6); return; }
-        case M.S1: SPEC[p.ch].s1(g, i, p, o, d); return;
-        case M.S2: SPEC[p.ch].s2(g, i, p, o, d); return;
-        case M.S3: if (p.ch === 0 && p.mph === 1) { LATE[i] = 1; return; } SPEC[p.ch].s3(g, i, p, o, d); return;
-        case M.U: if (p.ch === 1 || p.ch === 3) { LATE[i] = 1; return; } SPEC[p.ch].u(g, i, p, o, d); return;
+        case M.S1: SPEC[vai(p)].s1(g, i, p, o, CH[vai(p)]); return;
+        case M.S2: SPEC[vai(p)].s2(g, i, p, o, CH[vai(p)]); return;
+        case M.S3: if (vai(p) === 0 && p.mph === 1) { LATE[i] = 1; return; } SPEC[vai(p)].s3(g, i, p, o, CH[vai(p)]); return;
+        case M.U: if (p.ch === 1 || p.ch === 3) { LATE[i] = 1; return; } SPEC[vai(p)].u(g, i, p, o, CH[vai(p)]); return;
         default: toIdle(p); return;
       }
     }
@@ -1140,7 +1139,7 @@ function late(g, i) {
   if (POP[i]) { POP[i] = 0; if (o.orbT > 0) popOrb(g, 1 - i, i); }
   if (!LATE[i]) return;
   LATE[i] = 0;
-  if (p.st === S.ATK) { if (p.mv === M.U) SPEC[p.ch].u(g, i, p, o, d); else if (p.mv === M.S3) SPEC[p.ch].s3(g, i, p, o, d); return; }
+  if (p.st === S.ATK) { const c = vai(p); if (p.mv === M.U) SPEC[c].u(g, i, p, o, CH[c]); else if (p.mv === M.S3) SPEC[c].s3(g, i, p, o, CH[c]); return; }
   if (p.st !== S.GRAB || p.mph !== 1) return;
   // đang nắm: 8 khung đầu đối thủ còn thoát được
   if (p.mf <= UNI.tech && o.eT > g.f - p.mf - 1) { tech(g, i, p, o); return; }
@@ -1187,7 +1186,7 @@ function doBurst(g, i, p, o) {
 // ---------- hai người không đi xuyên nhau ----------
 function ghost(p) {
   if (p.st === S.DASH && CH[p.ch].dash.hide && p.sf >= 4 && p.sf <= 16) return true;
-  if (p.st === S.ATK) { if (p.ch === 0 && p.mv === M.S3 && p.mph === 1) return true; if (p.ch === 5 && p.mv === M.S3 && p.mph === 0 && p.mvv === 1) return true; if (p.ch === 1 && p.mv === M.U && p.mph >= 1 && p.mph <= 2) return true; if (p.ch === 6 && p.mv === M.S1 && p.y > 0) return true; }
+  if (p.st === S.ATK) { if (vai(p) === 0 && p.mv === M.S3 && p.mph === 1) return true; if (p.ch === 5 && p.mv === M.S3 && p.mph === 0 && p.mvv === 1) return true; if (p.ch === 1 && p.mv === M.U && p.mph >= 1 && p.mph <= 2) return true; if (p.ch === 6 && p.mv === M.S1 && p.y > 0) return true; }
   if (p.st === S.DOWN || p.st === S.RISE) return p.st === S.DOWN;
   return p.st === S.AIRHIT && p.y > 1500;
 }
@@ -1233,7 +1232,7 @@ function objTick(g, k) {
       if (b.aid2 > 0) { if (b.t < 24) return; if (b.t === 24) ev(g, EV.BOOM, i, 5, b.x, 0); }
       b.x += b.vx;
       if (abs(b.x - v.x) < HB + (b.c >> 1) - 200 && v.y < b.c - 200) {
-        rst(h, b.a * c.per, 2, 'dU', b.aid); h.full = b.a * c.per; h.hs = 34; h.bs = 22; h.kv = 90; h.kf = 8; h.stop = 9; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.nochip = 1; h.x = b.x; h.y = b.c >> 1;
+        const per = a.ch === 8 ? CH[8].chep.per : c.per; rst(h, b.a * per, 2, 'dU', b.aid); h.full = b.a * per; h.hs = 34; h.bs = 22; h.kv = 90; h.kf = 8; h.stop = 9; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.nochip = 1; h.x = b.x; h.y = b.c >> 1;
         if (b.v === 5) { h.unb = 1; h.kd = 1; h.nochip = 0; } else if (b.v === 4 && a.sqm === 0) h.kd = 1;
         const r = hitFighter(g, i, vi, h);
         if (r !== 0) { sqDone(g, i, b, r === 1 || r === 4 || r === 3); clearObj(b); return; }
@@ -1549,15 +1548,6 @@ function objTick(g, k) {
         if (hitFighter(g, 1 - w, w, h) !== 0) { b.c = b.t; ev(g, EV.WDT, w, 4, b.v, b.x, b.aid); return; }
       }
       if (b.t >= b.d + c.life) clearObj(b);
-      return;
-    }
-    case K.CHEP: {
-      const c = CH[8].chep.list[b.v]; b.x += b.a > 0 && b.a < c.n ? b.vx >> 2 : b.vx;
-      if (b.a < c.n && b.t - b.d >= 7 && abs(b.x - v.x) < HB + 1100 && inY(v, 0, c.h)) {
-        const last = b.a === c.n - 1; rst(h, c.d, 1, 'd2', b.aid); h.hs = c.hs; h.bs = 16; h.kv = last ? c.kv : 20; h.kf = 7; h.stop = last ? 9 : 4; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.x = b.x; h.y = 2600; if (last && c.lvy) { h.lvy = c.lvy; h.lvx = 60; }
-        if (hitFighter(g, i, vi, h) !== 0) { b.a++; b.d = b.t; if (b.a >= c.n) { clearObj(b); return; } }
-      }
-      if (b.x < -2 * CELL || b.x > SW + 2 * CELL || b.t > 120) clearObj(b);
       return;
     }
     case K.THO: {

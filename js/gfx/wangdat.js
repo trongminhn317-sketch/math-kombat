@@ -62,7 +62,6 @@ export const WANGDAT = {
       case K.DE: { const c = C.s2, D = DETU[o.aid % DETU.length]; if (o.c > 0) return true; if (o.t <= o.d) { toDe(sc, G, x, y, t * 0.3, 1.25, o.v); return true; }
         // tờ đề dựng trên sàn, đọc được đề, chờ người dẫm vào
         const k = o.t - o.d, arm = k >= c.arm, rr = c.rad / 20 + 24, a = cl((c.life - k) / 20), up = ez.back ? ez.back(cl(k / 12)) : cl(k / 12), h = 74, yy = -6 - h * 0.5 * up; sc.floorQuad(x - rr, x + rr, arm ? RED : 0x8d93a6, (0.34 + (arm ? 0.14 * Math.sin(t * 0.2) : 0)) * a); deTo(sc, G, x, yy, 0.62, Math.sin(t * 0.06) * 0.03, D, a * up, 0, 0); return true; }
-      case K.CHEP: { const d = o.vx > 0 ? 1 : -1; comet(G, x - d * 30, -140, d > 0 ? 0 : Math.PI, 220, 110, P, 0.7); hinhVe(G, o.v, x, -140, 64, t, P); return true; }
       case K.THO: tho(sc, G, o, P); return true;
       default: return false;
     }
@@ -125,7 +124,7 @@ export const WANGDAT = {
       default: break;
     } return true;
   },
-  tick(sc, g, o, P) { const F = sc.fx; if (!F || !F.p) return; if ((o.k === K.EZ || o.k === K.CHEP) && (o.t & 1) === 0) F.p(X(o.x), (o.k === K.EZ ? Y(o.y) : -140) + R(-16, 16), R(-1.4, 1.4), R(-1.6, 1.2), { k: 2, c: o.t & 2 ? (o.k === K.CHEP ? P.m : RED) : P.l, s: R(3, 6), g: 0.14, life: 20 }); },
+  tick(sc, g, o, P) { const F = sc.fx; if (!F || !F.p) return; if (o.k === K.EZ && (o.t & 1) === 0) F.p(X(o.x), Y(o.y) + R(-16, 16), R(-1.4, 1.4), R(-1.6, 1.2), { k: 2, c: o.t & 2 ? RED : P.l, s: R(3, 6), g: 0.14, life: 20 }); },
 };
 
 // ================= CẮT CẢNH CHIÊU CUỐI =================

@@ -4,7 +4,7 @@ import { COL } from './gl.js';
 import { TAU, ez, cl, lerp, R, shade, tint, strip, dash, hoop, node, danger, polyPts, kite, crescent } from './fx.js';
 import { S, M, K, NC } from '../core/const.js';
 import { CH, SV, PRIMES } from '../core/data.js';
-import { guardOff } from '../core/sim.js';
+import { guardOff, vai } from '../core/sim.js';
 import { NO } from '../core/state.js';
 import { EXTRA } from './extra.js';
 
@@ -168,8 +168,10 @@ function shield(sc, G, p, f, P, back) {
   Q.e.forEach(([i, j], k) => { const A = V[i], B = V[j], zz = A[2] + B[2]; if ((zz < 0) !== back) return; if (gone.has(k)) { dash(G, A[0], A[1], B[0], B[1], 2, P.l, 0.55 * al, 0, 12); return; } if (back) { G.line(A[0], A[1], B[0], B[1], 9, COL(BK, 0.6 * al)); G.line(A[0], A[1], B[0], B[1], 5, COL(P.l, al)); } else { G.line(A[0] + 3, A[1] + 5, B[0] + 3, B[1] + 5, 13, COL(SH, 0.22 * al)); G.line(A[0], A[1], B[0], B[1], 14, COL(BK, 0.95 * al)); G.line(A[0], A[1], B[0], B[1], 9, COL(P.m, al), 10, COL(P.m, 0.6 * al)); G.line(A[0], A[1], B[0], B[1], 3.6, COL(WH, al)); } });
   V.forEach((A) => { if ((A[2] < 0) === back) node(G, A[0], A[1], back ? 5 : 9, P.d, al); }); if (!back) sc.math(`V−E+F = ${p.shV ? 8 : 4}−${(p.shV ? 12 : 6) - lost}+${(p.shV ? 6 : 4) - lost} = 2`, f.x, sc.top(cy - z - 40, 146), 21 + 11 * cl((f.eq || 0) / 14), { a: 0.95 * al, c: f.eq > 0 ? '#1f5fa8' : '#22252b' });
 }
+// Wang Đạt ra chiêu hình chép được thì vẽ như người gốc, màu vẫn của mình
+const muon = (p) => { const c = vai(p); return c === p.ch ? p : Object.assign({}, p, { ch: c }); };
 export function selfBack(sc, G, g, i) {
-  const p = g.p[i], f = sc.fig[i], P = sc.pal[i], y = -f.y; if (p.sh > 0) shield(sc, G, p, f, P, true);
+  const p = muon(g.p[i]), f = sc.fig[i], P = sc.pal[i], y = -f.y; if (p.sh > 0) shield(sc, G, p, f, P, true);
   if (p.flick > 0) aura(sc, G, f, P, ((p.flickN + 1) & 1) === 1, p.flick, false); if (p.tog > 0) aura(sc, G, f, sc.pal[1 - i], guardOff(p), p.tog, true);
   if (p.nomul > 0) { const a = cl(p.nomul / 20), r = 66 + 4 * Math.sin(sc.t * 0.1); G.rect(f.x, y - 104, r * 2, r * 2, COL(P.m, 0.55 * a), 2, 3, sc.t * 0.012); const c = Math.cos(sc.t * 0.012 + 0.785), s = Math.sin(sc.t * 0.012 + 0.785); dash(G, f.x - c * r * 1.41, y - 104 - s * r * 1.41, f.x + c * r * 1.41, y - 104 + s * r * 1.41, 3, P.m, 0.8 * a, sc.t, 14); }
   if (p.st === S.ATK && p.ch === 0 && p.mv === M.S1) tri345(sc, G, p, f, P);
@@ -186,7 +188,7 @@ function tri345(sc, G, p, f, P) {
 const arrow = (G, x0, y0, x1, y1, w, hex, a = 1, gl = 6) => { const d = Math.hypot(x1 - x0, y1 - y0) || 1, u = (x1 - x0) / d, v = (y1 - y0) / d, h = w * 2.6, ex = x1 - u * h, ey = y1 - v * h; strip(G, x0, y0, ex, ey, w, hex, a, gl); G.tri(x1 + 3, y1 + 4, ex - v * h * 0.72 + 3, ey + u * h * 0.72 + 4, ex + v * h * 0.72 + 3, ey - u * h * 0.72 + 4, COL(0x12141c, 0.2 * a)); G.tri(x1 + u * 5, y1 + v * 5, ex - v * h * 0.9 - u * 3, ey + u * h * 0.9 - v * 3, ex + v * h * 0.9 - u * 3, ey - u * h * 0.9 - v * 3, COL(WH, a)); G.tri(x1, y1, ex - v * h * 0.66, ey + u * h * 0.66, ex + v * h * 0.66, ey - u * h * 0.66, COL(hex, a)); };
 export { arrow };
 export function selfFront(sc, G, g, i) {
-  const p = g.p[i], o = g.p[1 - i], f = sc.fig[i], P = sc.pal[i], Q = sc.pal[1 - i], fc = p.face, y = -f.y, hy = y + f.rig.headAt[1] - (p.ch === 2 ? 92 : 44), t = sc.t; if (p.sh > 0) shield(sc, G, p, f, P, false); if (EXTRA[p.ch] && EXTRA[p.ch].self) EXTRA[p.ch].self(sc, G, g, i, p, f, P);
+  const p = muon(g.p[i]), o = g.p[1 - i], f = sc.fig[i], P = sc.pal[i], Q = sc.pal[1 - i], fc = p.face, y = -f.y, hy = y + f.rig.headAt[1] - (p.ch === 2 ? 92 : 44), t = sc.t; if (p.sh > 0) shield(sc, G, p, f, P, false); if (EXTRA[p.ch] && EXTRA[p.ch].self) EXTRA[p.ch].self(sc, G, g, i, p, f, P);
   if (p.st === S.ATK) {
     if (p.ch === 0 && p.mv === M.S1 && p.mph === 0 && p.mf > CH[0].s1.s) { const lv = p.mf - CH[0].s1.s, v = p.mvv ? Math.atan2(-240, 180 * fc) : lv <= 9 ? (fc > 0 ? 0 : Math.PI) : -Math.PI / 2, cx = f.x, cy = y - 112, ux = Math.cos(v), uy = Math.sin(v); for (const [h, l, w] of [[-62, 170, 22], [0, 240, 40], [58, 190, 24]]) comet(G, cx - uy * h - ux * 26, cy + ux * h - uy * 26, v, l, w, P, 0.85); bow(G, cx + ux * 14, cy + uy * 14, v, 104, P, t, 1, 2); } // sao chổi bay theo cạnh tam giác
     if (p.ch === 0 && p.mv === M.S3 && p.mph === 0) { const c = CH[0].s3, on = p.mf >= 2 && p.mf < 2 + c.act, a = on ? 1 : cl(1 - (p.mf - 2 - c.act) / 10) * 0.6, r = 92, x0 = f.x - r, y0 = y - 104 - r; if (a > 0) { if (on) { const q = [x0, y0, x0 + 2 * r, y0, x0 + 2 * r, y0 + 2 * r, x0, y0 + 2 * r]; G.poly(q, COL(P.l, 0.28)); bold(G, q, 13, P, 1, true); } dash(G, x0, y0 + 2 * r, x0 + 2 * r, y0, 5, P.d, a, t, 15); sc.math('1', f.x, y0 + 2 * r + 20, 24, { a }); sc.math('1', x0 - 16, y - 104, 24, { a }); sc.fm('rt2', f.x + 18, y - 136, 26, { a }); } }

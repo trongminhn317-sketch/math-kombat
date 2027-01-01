@@ -5,6 +5,7 @@ import { COL } from './gl.js';
 import { TAU, ez, cl, lerp, R, shade, strip, polyPts, kite, crescent, own } from './fx.js';
 import { S, M, K, EV, NC } from '../core/const.js';
 import { CH } from '../core/data.js';
+import { HG } from '../core/sim.js';
 import { arrow, GV } from './moves.js';
 import { EXTRA } from './extra.js';
 
@@ -127,7 +128,8 @@ export const CAP = [
 // số khung khởi động của chiêu, để nét lấy đà khép lại đúng lúc chiêu bung ra
 const startup = (p, mv, v) => { const c = CH[p.ch], q = mv === M.S1 ? c.s1 : mv === M.S2 ? c.s2 : mv === M.S3 ? c.s3 : c.u; return q.s ?? (v ? q.sE : q.sW) ?? 8; };
 function cast(sc, F, g, e, p, f, P) {
-  const k = CAP[p.ch][e.a], y = -f.y, d = f.face, s = startup(p, e.a, e.b); if (e.a !== M.U && e.b !== 2 && k && !(p.ch === 1 && e.a === M.S3)) { const key = k[e.b]; F.add(46, (G, t, q) => { const a = q < 0.12 ? q / 0.12 : q > 0.75 ? (1 - q) / 0.25 : 1; sc.tag(key, f.x - 104 * d, sc.top(y - 236 - 12 * ez.out3(q), 222), 21, P.m, { a, rot: -0.05 * d }); }); }
+  if (e.b === 2 && p.bon > 0) { const [c, mv] = HG[p.bon]; p = Object.assign({}, p, { ch: c }); e = { ...e, a: mv, b: p.mvv }; }   // chiêu chép: lóe đúng hình của người gốc
+  const k = CAP[p.ch][e.a], y = -f.y, d = f.face, s = startup(p, e.a, e.b); if (e.a !== M.U && k && !(p.ch === 1 && e.a === M.S3)) { const key = k[e.b]; F.add(46, (G, t, q) => { const a = q < 0.12 ? q / 0.12 : q > 0.75 ? (1 - q) / 0.25 : 1; sc.tag(key, f.x - 104 * d, sc.top(y - 236 - 12 * ez.out3(q), 222), 21, P.m, { a, rot: -0.05 * d }); }); }
   if (s >= 6) F.gather(() => [f.x + f.rig.hand[0] * f.turn, -f.y + f.rig.hand[1]], P, s, 10, 126);
   if (p.y === 0) { F.ring(f.x, 6, 18, 128, P.m, 17, 14, { flat: 0.2, layer: 0 }); F.smoke(f.x, 5, dusty(sc), 0.75); F.crack(f.x, 0.35, { life: 50 }); } sc.punch(0.012, f.x, y - 110, 0, 3);
   // hình gốc của người ra chiêu lóe lên sau lưng: nét dày có viền mực

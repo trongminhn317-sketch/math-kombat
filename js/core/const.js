@@ -1,5 +1,5 @@
 // Hằng số chung của luật đấu. Mọi vị trí, tốc độ đều là SỐ NGUYÊN để hai máy không bao giờ tính lệch nhau.
-export const VER = '2.0';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
+export const VER = '2.1';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
 export const FPS = 60;
 export const CELL = 1200;          // 1 ô = 1200 đơn vị
 export const NC = 24;              // sàn 24 ô
@@ -67,7 +67,6 @@ export const K = {
   TRJ: 27,    // tam giác đều của ba thiên thể
   EZ: 28,     // mũi tên "⇒ ez" của Wang Đạt
   DE: 29,     // tờ đề nằm chờ trên sàn
-  CHEP: 30,   // chiêu Hình chép lại của đối thủ
   THO: 31,    // bài thơ của chiêu cuối: ba câu rơi như gạch rồi tới câu kết
 };
 
