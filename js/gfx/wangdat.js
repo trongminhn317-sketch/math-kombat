@@ -33,13 +33,15 @@ function hinhVe(G, v, x, y, r, t, P, a = 1) {
   if (v === 1) pa(ro([-1, 0.75, 0.9, 0.75, 0.9, -0.7], k), 8, P.m); else if (v === 2) { pa(ro([-0.8, -0.8, 0.8, -0.8, 0.8, 0.8, -0.8, 0.8], k), 8, P.m); pa(ro([-0.8, 0.8, 0.8, -0.8], k), 7, P.l, false); } else if (v === 3) { pa(ro([-0.95, 0.1, -0.05, 0.1, -0.05, 1, -0.95, 1], 0), 7, P.m); pa(ro([-0.05, -0.6, 0.65, -0.6, 0.65, 0.1, -0.05, 0.1], 0), 7, P.l); pa(ro([-0.95, 0.1, -0.05, -0.6, -0.75, -1.4, -1.65, -0.8], 0), 7, P.l); }
   else if (v === 4) { pa([x - r * 1.5, y + r * 0.6, x + r * 1.5, y - r * 0.6], 8, P.m, false); for (const u of [-1, -0.3, 1]) { G.circle(x + r * 1.3 * u, y - r * 0.52 * u, 13, COL(INK, a)); G.circle(x + r * 1.3 * u, y - r * 0.52 * u, 9, COL(P.l, a)); } } else if (v === 5) { const q = polyPts(x, y, r, 6, k), f = (i) => [q[2 * i], q[2 * i + 1]]; pa(q, 8, P.m); for (const i of [0, 2, 4]) pa([x, y, ...f(i)], 6, P.l, false); } else { const q = polyPts(x, y, r, 17, k); pa(q, 8, P.m); pa(polyPts(x, y, r * 0.6, 17, -k), 4, P.l); }
 }
-// mấy đề thầy tự chế. Đề nào cũng hỏng: số chính phương không dư 3 khi chia 4; 1 + 2 = 3 nên không thành tam giác; 57 = 3 · 19; số nguyên tố chẵn chỉ có 2
+// mấy đề thầy tự chế hỏng: số chính phương không dư 3 khi chia 4; 1 + 2 = 3 nên không thành tam giác; 57 = 3 · 19; số nguyên tố chẵn chỉ có 2
 const DETU = [['Tìm n để 4n + 3', 'là số chính phương'], ['Tam giác có ba cạnh', '1, 2, 3. Tính diện tích'], ['Chứng minh rằng', '57 là số nguyên tố'], ['Tìm số nguyên tố', 'chẵn lớn hơn 2']];
-// tờ đề to, đọc được chữ. dau: 0 tới 1, con dấu SAI ĐỀ! đóng xuống
-function deTo(sc, G, x, y, z, rot, D, a, dau, run) {
+// và mấy đề đúng: n = 2 cho 9; tam giác vuông 3-4-5; 59 là số nguyên tố; số nguyên tố chẵn là 2
+const DEDU = [['Tìm n để 4n + 1', 'là số chính phương'], ['Tam giác có ba cạnh', '3, 4, 5. Tính diện tích'], ['Chứng minh rằng', '59 là số nguyên tố'], ['Tìm số nguyên tố', 'chẵn duy nhất']], XANH = 0x23935a;
+// tờ đề to, đọc được chữ. dau: 0 tới 1, con dấu SAI ĐỀ! hoặc ĐÚNG ĐỀ! đóng xuống
+function deTo(sc, G, x, y, z, rot, D, a, dau, run, sai = 1) {
   x += run; G.rect(x + 6, y + 9, 262 * z, 126 * z, COL(SH, 0.3 * a), 7 * z, 0, rot); G.rect(x, y, 262 * z, 126 * z, COL(INK, a), 7 * z, 0, rot); G.rect(x, y, 252 * z, 116 * z, COL(PAPER, a), 4 * z, 0, rot);
   const T = (str, v, n, c) => sc.txt(str, sc.st('u', 46, c, '#ffffff', 0), x - Math.sin(rot) * v * z, y + Math.cos(rot) * v * z, n * z, { rot, a }); T('ĐỀ TỰ CHẾ', -40, 17, '#c4281f'); T(D[0], -10, 19.5, '#1d1f29'); T(D[1], 20, 19.5, '#1d1f29');
-  if (dau > 0) { const k = ez.out3(cl(dau)), q = z * (2.2 - 1.2 * k), e = rot - 0.16; G.rect(x, y + 4, 214 * q, 66 * q, COL(RED, a * k), 9 * q, 0, e); G.rect(x, y + 4, 202 * q, 54 * q, COL(WH, a * k), 6 * q, 0, e); G.rect(x, y + 4, 194 * q, 46 * q, COL(RED, a * k), 4 * q, 0, e); sc.txt('SAI ĐỀ!', sc.st('b', 90, '#ffffff', '#7a1410', 4), x, y + 3, 36 * q, { rot: e, a: a * k }); }
+  if (dau > 0) { const k = ez.out3(cl(dau)), q = z * (2.2 - 1.2 * k), e = rot - 0.16, m = sai ? RED : XANH, lg = (sai ? 214 : 236); G.rect(x, y + 4, lg * q, 66 * q, COL(m, a * k), 9 * q, 0, e); G.rect(x, y + 4, (lg - 12) * q, 54 * q, COL(WH, a * k), 6 * q, 0, e); G.rect(x, y + 4, (lg - 20) * q, 46 * q, COL(m, a * k), 4 * q, 0, e); sc.txt(sai ? 'SAI ĐỀ!' : 'ĐÚNG ĐỀ!', sc.st('b', 90, '#ffffff', sai ? '#7a1410' : '#0d4a2b', 4), x, y + 3, (sai ? 36 : 33) * q, { rot: e, a: a * k }); }
 }
 // câu thơ viết trên một tấm bảng, rơi như gạch
 function tam(sc, G, L, x, y, w, h, P, a = 1, rot = 0, o = {}) {
@@ -59,9 +61,9 @@ export const WANGDAT = {
   front(sc, G, g, o, P, x, y) {
     const t = sc.t; switch (o.k) {
       case K.EZ: { const d = o.vx > 0 ? 1 : -1; comet(G, x - d * 40, y, d > 0 ? 0 : Math.PI, 230, 84, P, 0.9); bienEz(sc, G, x - d * 20, y, 1.35 + 0.06 * Math.sin(t * 0.7), d * 0.05 * Math.sin(t * 0.5), o.v); return true; }
-      case K.DE: { const c = C.s2, D = DETU[o.aid % DETU.length]; if (o.c > 0) return true; if (o.t <= o.d) { toDe(sc, G, x, y, t * 0.3, 1.25, o.v); return true; }
+      case K.DE: { const c = C.s2, D = (o.v ? DETU : DEDU)[o.aid % 4]; if (o.c > 0) return true; if (o.t <= o.d) { toDe(sc, G, x, y, t * 0.3, 1.25, o.v); return true; }
         // tờ đề dựng trên sàn, đọc được đề, chờ người dẫm vào
-        const k = o.t - o.d, arm = k >= c.arm, rr = c.rad / 20 + 24, a = cl((c.life - k) / 20), up = ez.back ? ez.back(cl(k / 12)) : cl(k / 12), h = 74, yy = -6 - h * 0.5 * up; sc.floorQuad(x - rr, x + rr, arm ? RED : 0x8d93a6, (0.34 + (arm ? 0.14 * Math.sin(t * 0.2) : 0)) * a); deTo(sc, G, x, yy, 0.62, Math.sin(t * 0.06) * 0.03, D, a * up, 0, 0); return true; }
+        const k = o.t - o.d, arm = k >= c.arm, rr = c.rad / 20 + 24, a = cl((c.life - k) / 20), up = ez.back ? ez.back(cl(k / 12)) : cl(k / 12), h = 74, yy = -6 - h * 0.5 * up; sc.floorQuad(x - rr, x + rr, arm ? (o.v ? RED : P.m) : 0x8d93a6, (0.34 + (arm ? 0.14 * Math.sin(t * 0.2) : 0)) * a); deTo(sc, G, x, yy, 0.62, Math.sin(t * 0.06) * 0.03, D, a * up, 0, 0); return true; }
       case K.THO: tho(sc, G, o, P); return true;
       default: return false;
     }
@@ -107,9 +109,9 @@ export const WANGDAT = {
       case 1: big(e.b ? 'dính ngược ez!' : '⇒ ez', e.b ? '#ffd9d2' : '#fff27a', e.b ? '#8a1814' : '#0b4047', e.b ? 34 : 78, { tag: 'z' + e.p }); F.ring(f.x, -f.y - 100, 90, 26, 0xfff27a, 14, 10); break;
       case 2: { const x = X(e.b), y = Y(e.c); F.star(x, y, 74, 0xfff27a, { n: 9, life: 16 }); F.burst(x, y, 12, [0xfff27a, RED, WH], { v0: 4, v1: 12 }); big('quá ez!', '#fff27a', '#7a1410', 34, { tag: 'z' + e.p }); sc.shake(5); break; }
       case 3: F.smoke(X(e.c), 3, dust, 0.6); F.ring(X(e.c), 4, 14, 70, e.b ? RED : P.m, 13, 8, { flat: 0.2, layer: 0 }); break;
-      case 4: { const D = DETU[(e.d || 0) % DETU.length], x = X(e.c), life = 124, den = 46; F.ring(x, -60, 20, 130, RED, 16, 12); F.burst(x, -60, 9, [PAPER, WH, P.l], { k: 1, up: 4, v1: 8 });
-        // đề bay lên trước mặt người dẫm phải; họ ngồi nghĩ, rồi con dấu SAI ĐỀ! đóng xuống
-        F.add(life, (G, t) => { const a = cl((life - t) / 14), k = ez.out3(cl(t / 9)), y = sc.top(-f.y - 300, 200), dau = cl((t - den) / 6), run = t > den + 5 ? Math.sin(t * 2.7) * 7 * Math.exp(-(t - den - 5) / 7) : 0; deTo(sc, G, kep(G, f.x, 170), lerp(-60, y, k), 0.5 + 0.72 * k, -0.03, D, a, dau, run); if (t < den) for (let q = 0; q < 3; q++) sc.txt('?', sc.st('b', 70, '#fff27a', '#0b4047', 9), f.x + (q - 1) * 46, -f.y - 196 - Math.abs(Math.sin(t * 0.16 + q)) * 16, 34, { a: cl((t - 6 - q * 6) / 6), rot: (q - 1) * 0.2 }); }, 2);
+      case 4: { const D = (e.b ? DETU : DEDU)[(e.d || 0) % 4], x = X(e.c), life = 124, den = 46; F.ring(x, -60, 20, 130, e.b ? RED : P.m, 16, 12); F.burst(x, -60, 9, [PAPER, WH, P.l], { k: 1, up: 4, v1: 8 });
+        // đề bay lên trước mặt người dẫm phải; họ ngồi nghĩ, rồi con dấu đóng xuống: đề đúng hay sai
+        F.add(life, (G, t) => { const a = cl((life - t) / 14), k = ez.out3(cl(t / 9)), y = sc.top(-f.y - 300, 200), dau = cl((t - den) / 6), run = t > den + 5 ? Math.sin(t * 2.7) * 7 * Math.exp(-(t - den - 5) / 7) : 0; deTo(sc, G, kep(G, f.x, 170), lerp(-60, y, k), 0.5 + 0.72 * k, -0.03, D, a, dau, run, e.b); if (t < den) for (let q = 0; q < 3; q++) sc.txt('?', sc.st('b', 70, '#fff27a', '#0b4047', 9), f.x + (q - 1) * 46, -f.y - 196 - Math.abs(Math.sin(t * 0.16 + q)) * 16, 34, { a: cl((t - 6 - q * 6) / 6), rot: (q - 1) * 0.2 }); }, 2);
         F.add(den + 8, (G, t) => { if (Math.floor(t) === den + 5 && !f.dauT) { f.dauT = 1; sc.shake(8); } else if (t < den) f.dauT = 0; }, 2); break; }
       case 5: { F.ring(f.x, -f.y - 110, 30, 190, 0x8a4fd0, 20, 15); big(e.b ? 'ĐẢO CẢ CHỖ!' : 'ĐẢO NÚT!', '#ffffff', '#3d2360', 34, { life: 62 }); if (e.b) { sc.flash(0xe4d2ff, 0.3, 0.06); sc.punch(0.03, sc.cam.x, -120, 0, 0); for (const q of sc.fig) { F.ring(q.x, 4, 20, 130, 0x8a4fd0, 18, 12, { flat: 0.2, layer: 0 }); F.smoke(q.x, 4, dust, 0.8); } } break; }
       // sợ hình: "Thôi chết," nói nhanh, khựng nửa nhịp, rồi "HÌNH!" hét to

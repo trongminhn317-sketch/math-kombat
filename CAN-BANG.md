@@ -279,3 +279,5 @@ Bài thơ trong chiêu cuối đã đủ câu kết: “nhưng không ai sửa l
 Theo ý chủ game: thuộc mấy chiêu hình thì có bấy nhiêu nút riêng (4, 5, 6), mỗi nút hồi riêng. Đổi lại, chiêu chép chỉ còn 70% sát thương và hồi lâu hơn gốc: tam giác 7 giây, căn hai 10, ba hình vuông 15 (nửa sát thương chiêu cuối gốc), đường thẳng Euler 8, khiên 13, đa giác 7.
 
 Chiêu 2 không còn nằm trong lượt "ba chiêu một lần sai đề" nữa mà bốc thăm riêng, 25% sai.
+
+1.34.1: hình của đề ai chế trước đó lần nào cũng đóng dấu SAI ĐỀ dù luật tính là đúng. Nay đề đúng in đề giải được và đóng dấu ĐÚNG ĐỀ.
