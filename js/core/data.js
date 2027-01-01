@@ -131,7 +131,7 @@ export const CH = [
     // ⇒ ez. W: phóng mũi tên, E: lao theo mũi tên. Trúng thì đối thủ dính chữ ez trong ez khung, đòn kế tiếp đau hơn up%. Trượt thì chữ ez dính ngược vào thầy trong ezS khung
     s1: { s: 11, r: 15, cd: 215, d: 49, v: 430, run: o(13), rx: 620, ry: 620, hs: 22, bs: 15, far: o(4), ez: 300, ezS: 180, up: 40, sE: 9, lE: o(4.6), tE: 13, dE: 56, rgE: o(1.3), rE: 12, miss: 21, blk: 17 },
     // Đề ai chế: tờ đề nằm chờ, ai dẫm vào thì bị giữ chân ngồi giải. Đề sai thì giải lâu hơn, nhưng thầy dẫm cũng dính
-    s2: { s: 10, r: 14, cd: 330, xW: o(3), tW: 12, xE: o(7), tE: 24, arm: 16, life: 420, rad: 700, d: 33, hold: 42, holdS: 58 },
+    s2: { sai: 25, s: 10, r: 14, cd: 330, xW: o(3), tW: 12, xE: o(7), tE: 24, arm: 16, life: 420, rad: 700, d: 33, hold: 42, holdS: 58 },
     // Chuyên đã đỗ tôi: đảo nút chiêu 1 và chiêu 3 của đối thủ. E thì đổi luôn chỗ đứng của hai người
     s3: { s: 12, sE: 17, a: 4, r: 16, cd: 420, dW: 56, dE: 40, rgW: o(2.6), rgE: o(7), swp: 240, hsW: 25, hsE: 24, bs: 15 },
     // Ối dồi ôi. cut: cắt cảnh, at: lúc ba câu thơ rơi, lock: trước khi rơi bấy nhiêu khung thì thôi đuổi theo, end: câu kết rơi
@@ -139,7 +139,8 @@ export const CH = [
     wrong: 3,                       // cứ mấy chiêu thì một chiêu sai đề
     fear: { max: 5, near: o(7), hs: 15, kv: 130, up: 30 },   // đối thủ ra chiêu hình cách không quá near là sợ, trúng thì khựng thêm hs khung; chưa thuộc thì trúng hình đau thêm up phần trăm; đếm riêng từng chiêu, gặp đúng chiêu đó lần thứ max thì thuộc nó và ra được bằng chiêu thứ tư
     // chiêu hình chép được, ra y như chiêu gốc: 1 tam giác 3-4-5, 2 hình vuông và đường chéo, 3 ba hình vuông (chiêu cuối nên chép được thì nhẹ tay hơn: per), 4 đường thẳng Euler, 5 khối đa diện, 6 đa giác đều
-    chep: { cd: 420, min: 120, per: 4 },
+    // mỗi chiêu một ô riêng nên hồi lâu hơn gốc (cd theo thứ tự trên) và chỉ còn pc phần trăm sát thương
+    chep: { cd: [0, 420, 600, 900, 480, 780, 420], pc: 70, per: 4 },
   },
 ];
 export const DUCK = 6;            // nhân vật bí ẩn

@@ -4,14 +4,15 @@
 import { B, S, M, K, PH, HB, CELL, SW, EMAX, EU, DIRS, ROUND_T } from '../core/const.js';
 import { CH, UNI } from '../core/data.js';
 import { newState, copyState, copyFighter, NO } from '../core/state.js';
-import { step, vai } from '../core/sim.js';
+import { step, vai, oHinh } from '../core/sim.js';
 
 export const A = {
   WAIT: 0, BACK: 1, FWD: 2, DASH: 3, BDASH: 4, JFE: 5, JFW: 6, JNE: 7, JB: 8, JF0: 9, W: 10, E: 11, D: 12, THR: 13,
-  S1W: 14, S1E: 15, S2W: 16, S2E: 17, S3W: 18, S3E: 19, ULT: 20, ULTB: 21, DW: 22, DE: 23, DT: 24, FW: 25, FT: 26, AD: 27, BACKL: 28, DD: 29, FE: 30, IAD: 31, MASH: 32, HOV: 33, S4: 34,
+  S1W: 14, S1E: 15, S2W: 16, S2E: 17, S3W: 18, S3E: 19, ULT: 20, ULTB: 21, DW: 22, DE: 23, DT: 24, FW: 25, FT: 26, AD: 27, BACKL: 28, DD: 29, FE: 30, IAD: 31, MASH: 32, HOV: 33, S4: 34, S5: 35, S6: 36,
 };
+const CDH = ['cd4', 'cd5', 'cd6'];
 export const ANAME = Object.keys(A);
-const BITS = { [A.S1W]: B.S1W, [A.S1E]: B.S1E, [A.S2W]: B.S2W, [A.S2E]: B.S2E, [A.S3W]: B.S3W, [A.S3E]: B.S3E, [A.S4]: B.S4 };
+const BITS = { [A.S1W]: B.S1W, [A.S1E]: B.S1E, [A.S2W]: B.S2W, [A.S2E]: B.S2E, [A.S3W]: B.S3W, [A.S3E]: B.S3E, [A.S4]: B.S4, [A.S5]: B.S5, [A.S6]: B.S6 };
 const abs = Math.abs, min = Math.min, max = Math.max;
 
 // Mỗi người một thói quen: khoảng cách ưa thích (số ô giữa hai mép người) và độ gắn với khoảng cách đó
@@ -151,7 +152,7 @@ function chase(p, o, gap) { // nối đòn khi vừa đánh trúng
     case 1: if (p.cd2 === 0 && gap < 3000) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 2: if (p.cd2 === 0) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 6: if (p.cd3 === 0 && gap < 3 * CELL && p.mv !== M.S3) return B.S3W; if (p.cd1 === 0) return B.S1W; if (p.cd2 === 0) return B.S2W; return 0;
-    case 8: if (p.hoc && p.hoc !== 2 && p.hoc !== 5 && p.cd4 === 0) return B.S4; if (p.cd1 === 0) return gap < 4 * CELL ? B.S1E : B.S1W; if (p.cd3 === 0 && gap < 2.4 * CELL) return B.S3W; if (p.cd2 === 0) return B.S2W; return 0;
+    case 8: for (let k = 0; k < 3; k++) { const q = oHinh(p, k); if (q && q !== 2 && q !== 5 && p[CDH[k]] === 0) return B.S4 << k; } if (p.cd1 === 0) return gap < 4 * CELL ? B.S1E : B.S1W; if (p.cd3 === 0 && gap < 2.4 * CELL) return B.S3W; if (p.cd2 === 0) return B.S2W; return 0;
     case 5: if (p.cd3 === 0 && gap < 3 * CELL && o.lau === 0) return B.S3W; if (p.cd2 === 0) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 3: if (p.cd3 === 0 && o.orbT === 0) return B.S3W; if (p.cd1 === 0 && gap < d.s1.rg) return B.S1W; return 0;
     default: if (p.cd2 === 0) return B.S2W; return 0;
@@ -278,7 +279,7 @@ function options(g, i, out) {
   }
   if (p.cd1 === 0) out.push(A.S1W, A.S1E);
   if (p.ch === 0 ? p.ch2 > 0 : p.cd2 === 0) out.push(A.S2W, A.S2E);
-  if (p.cd3 === 0 || (p.ch === 3 && o.orbT > 0)) out.push(A.S3W, A.S3E); if (p.hoc && p.cd4 === 0) out.push(A.S4);
+  if (p.cd3 === 0 || (p.ch === 3 && o.orbT > 0)) out.push(A.S3W, A.S3E); if (p.ob) for (let k = 0; k < 3; k++) if (oHinh(p, k) && p[CDH[k]] === 0) out.push(A.S4 + k);
   if (p.en >= EMAX) { out.push(A.ULT); if (p.ch === 3 && p.hp < o.hp) out.push(A.ULTB); }
   return out;
 }
@@ -303,7 +304,7 @@ function cancels(g, i, out) {
   const p = g.p[i], o = g.p[1 - i], c = gapOf(p, o) / CELL; out.length = 0; out.push(-2);
   if (p.mv === M.W) { if (p.wc < 2 && c < 1.7) out.push(A.W); if (c < 2.8) out.push(A.E); if (c < 1.7) out.push(A.D); }
   if (p.cd1 === 0) out.push(A.S1W, A.S1E); if (p.ch === 0 ? p.ch2 > 0 : p.cd2 === 0) out.push(A.S2W, A.S2E);
-  if (p.cd3 === 0 || (p.ch === 3 && o.orbT > 0)) out.push(A.S3W, A.S3E); if (p.hoc && p.cd4 === 0) out.push(A.S4);
+  if (p.cd3 === 0 || (p.ch === 3 && o.orbT > 0)) out.push(A.S3W, A.S3E); if (p.ob) for (let k = 0; k < 3; k++) if (oHinh(p, k) && p[CDH[k]] === 0) out.push(A.S4 + k);
   if (p.en >= EMAX) { out.push(A.ULT); if (p.ch === 3 && p.hp < o.hp) out.push(A.ULTB); }
   return out;
 }
@@ -327,14 +328,15 @@ function solve(mat, n, m, iters) {
 const UX = new Float64Array(40), MAT = new Float64Array(40 * 12);
 
 // ---------- bộ điều khiển ----------
-const RING = 40, NA = 35;
+const RING = 40, NA = 37;
 // Thói quen: ở mỗi tầm (sát, vừa, xa, rất xa) đối thủ hay ra gì
 const zoneOf = (c) => (c < 1.6 ? 0 : c < 3.4 ? 1 : c < 6.5 ? 2 : 3);
 function actOf(q, c) { // đổi việc đối thủ vừa làm thành một cách đi
   if (q.st === S.GRAB) return A.THR; if (q.st !== S.ATK) return -1;
+  if (q.ch === 8 && q.sai === 2 && q.mv >= M.S1) return A.S4 + (oHinh(q, 0) === q.bon ? 0 : oHinh(q, 1) === q.bon ? 1 : 2);
   switch (q.mv) {
     case M.W: return c < 1.8 ? A.MASH : A.W; case M.E: return A.E; case M.D: return A.D; case M.JW: return A.JFW; case M.JE: return A.JFE;
-    case M.S1: return q.ch === 8 && q.sai === 2 ? A.S4 : q.mvv ? A.S1E : A.S1W; case M.S2: return q.mvv ? A.S2E : A.S2W; case M.S3: return q.mvv ? A.S3E : A.S3W; case M.U: return A.ULT; default: return -1;
+    case M.S1: return q.mvv ? A.S1E : A.S1W; case M.S2: return q.mvv ? A.S2E : A.S2W; case M.S3: return q.mvv ? A.S3E : A.S3W; case M.U: return A.ULT; default: return -1;
   }
 }
 export class Bot {
@@ -480,7 +482,7 @@ export class Bot {
 }
 const OPT = [], REP = [], HABW = new Float64Array(12);
 function ready(o, p, a) { // chiêu trong thói quen đã hồi xong chưa
-  switch (a) { case A.S1W: case A.S1E: return o.cd1 === 0; case A.S2W: case A.S2E: return o.ch === 0 ? o.ch2 > 0 : o.cd2 === 0; case A.S3W: case A.S3E: return o.cd3 === 0; case A.S4: return o.hoc > 0 && o.cd4 === 0; case A.ULT: return o.en >= EMAX; default: return true; }
+  switch (a) { case A.S1W: case A.S1E: return o.cd1 === 0; case A.S2W: case A.S2E: return o.ch === 0 ? o.ch2 > 0 : o.cd2 === 0; case A.S3W: case A.S3E: return o.cd3 === 0; case A.S4: case A.S5: case A.S6: return oHinh(o, a - A.S4) > 0 && o[CDH[a - A.S4]] === 0; case A.ULT: return o.en >= EMAX; default: return true; }
 }
 function objSig(g, ow) { let n = 0; for (let k = 0; k < NO; k++) { const b = g.o[k]; if (b.k !== 0 && b.ow === ow) n = (n * 31 + b.k + (b.aid & 255)) & 0xffff; } return n; }
 function rolloutBurst(base, i) {

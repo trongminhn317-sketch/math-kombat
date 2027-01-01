@@ -2,13 +2,13 @@
 // Chạm nút chiêu ra bản W, vuốt lên ra bản E. Giữ nút Chiêu 2 của Duck Sin thì hét tiếp. Nút chiêu cuối chỉ hiện khi dùng được, lúc bị đánh thì đổi thành Bung ra.
 import { B, S, EMAX, M } from '../core/const.js';
 import { CH } from '../core/data.js';
-import { hoiHinh } from '../core/sim.js';
+import { oHinh } from '../core/sim.js';
 import { C2, PAL, ALT } from '../gfx/c2d.js';
 import { icon, HINH } from '../gfx/icon.js';
 // tâm nút tính từ góc dưới bên phải, đơn vị là điểm ảnh của màn hình cao 375
-const SPOT = { W: [60, 54, 38], E: [141, 43, 33], S1: [209, 58, 27], S2: [151, 111, 27], S3: [86, 123, 27], S4: [32, 122, 24], ULT: [274, 66, 30], DASH: [214, 118, 23] };
+const SPOT = { W: [60, 54, 38], E: [141, 43, 33], S1: [209, 58, 27], S2: [151, 111, 27], S3: [86, 123, 27], S4: [32, 122, 24], S5: [33, 176, 24], S6: [88, 181, 24], ULT: [274, 66, 30], DASH: [214, 118, 23] };
 const BIT = { W: B.W, E: B.E, DASH: B.DASH };
-const VW = { S1: B.S1W, S2: B.S2W, S3: B.S3W, S4: B.S4 }, VE = { S1: B.S1E, S2: B.S2E, S3: B.S3E, S4: B.S4 };
+const VW = { S1: B.S1W, S2: B.S2W, S3: B.S3W, S4: B.S4, S5: B.S5, S6: B.S6 }, VE = { S1: B.S1E, S2: B.S2E, S3: B.S3E, S4: B.S4, S5: B.S5, S6: B.S6 }, SH = ['S4', 'S5', 'S6'];
 const inHurt = (p) => p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.HOLD;
 
 export class Touch {
@@ -43,7 +43,7 @@ export class Touch {
   setChar(ch, alt) {
     this.ch = ch; const P = alt ? ALT[ch] : PAL[ch]; this.root.style.setProperty('--m', P.m); this.root.style.setProperty('--d', P.d); this.root.style.setProperty('--l', P.l);
     ['S1', 'S2', 'S3'].forEach((k, i) => { const c = this.btn[k].querySelector('canvas'), z = 96; c.width = c.height = z; const g = new C2(c.getContext('2d')); g.cam(1, 0, 0); icon(g, ch, i, z / 2, z / 2, z * 0.29, 0xffffff); this.btn[k].querySelector('em').textContent = i + 1; });
-    this.btn.S4.querySelector('em').textContent = 4; this.hoc = 0; this.btn.S4.classList.remove('show');
+    this.ob = 0; SH.forEach((k, i) => { this.btn[k].querySelector('em').textContent = i + 4; this.btn[k].classList.remove('show'); });
     this.btn.W.querySelector('span').textContent = 'W'; this.btn.E.querySelector('span').textContent = 'E'; this.btn.DASH.querySelector('span').textContent = 'LƯỚT'; this.vis = {};
   }
   layout() {
@@ -60,7 +60,7 @@ export class Touch {
     for (const k of list || []) { if (/^[LRUD]$/.test(k)) { this.stick.classList.add('gl', 'g' + k); continue; } const b = this.btn[k === 'BURST' ? 'ULT' : k.slice(0, k[0] === 'S' ? 2 : 9)]; if (b) b.classList.add('gl', ...(/^S\dE$/.test(k) ? ['gu'] : [])); }
   }
   place(x, y, dx, dy) { this.stick.style.transform = `translate(${x}px,${y}px)`; this.knob.style.transform = `translate(${dx}px,${dy}px)`; }
-  hitBtn(x, y, slack = 1.16) { let best = null, bd = 1e9; for (const k in this.pos) { if ((k === 'ULT' && !this.ultOn) || (k === 'S4' && !this.hoc)) continue; const [X, Y, r] = this.pos[k], d = Math.hypot(x - X, y - Y) / (r * slack); if (d < 1 && d < bd) { bd = d; best = k; } } return best; }
+  hitBtn(x, y, slack = 1.16) { let best = null, bd = 1e9; for (const k in this.pos) { if ((k === 'ULT' && !this.ultOn) || (SH.includes(k) && !(this.ob >> 3 * (k[1] - 4) & 7))) continue; const [X, Y, r] = this.pos[k], d = Math.hypot(x - X, y - Y) / (r * slack); if (d < 1 && d < bd) { bd = d; best = k; } } return best; }
   // only: ngón đang trượt mà chưa có chủ, chỉ cho làm cần
   down(id, x, y, only) {
     this.end(id, 1); const u = this.u, k = only ? null : this.hitBtn(x, y); if (k) { this.press(id, k, x, y); return; }
@@ -111,9 +111,9 @@ export class Touch {
   calm(v) { if (this.quiet !== v) { this.quiet = v; this.root.classList.toggle('calm', v); } }
   refresh(p) {
     const c = CH[p.ch], set = (k, key, v, f) => { const id = k + key; if (this.vis[id] !== v) { this.vis[id] = v; f(this.btn[k], v); } };
-    const cd = [[p.cd1, c.s1.cd], [p.ch === 0 ? (p.ch2 > 0 ? 0 : p.ch2t) : p.cd2, c.s2.cd], [p.cd3, c.s3.cd]]; if (p.hoc) cd.push([p.cd4, hoiHinh(p.hm)]);
+    const cd = [[p.cd1, c.s1.cd], [p.ch === 0 ? (p.ch2 > 0 ? 0 : p.ch2t) : p.cd2, c.s2.cd], [p.cd3, c.s3.cd]]; if (p.ob) [p.cd4, p.cd5, p.cd6].forEach((v, k) => cd.push([v, c.chep.cd[oHinh(p, k)] || 1]));
     cd.forEach(([v, m], i) => { const k = 'S' + (i + 1); set(k, 'cd', Math.ceil((v / m) * 40), (e, q) => { e.style.setProperty('--cd', (q / 40) * 360 + 'deg'); e.classList.toggle('wait', q > 0); }); set(k, 's', v > 0 ? Math.ceil(v / 60) : 0, (e, q) => { e.querySelector('span').textContent = q || ''; }); });
-    if (this.hoc !== p.hoc) { this.hoc = p.hoc; this.btn.S4.classList.toggle('show', p.hoc > 0); if (p.hoc) { const c = this.btn.S4.querySelector('canvas'), z = 96; c.width = c.height = z; const g = new C2(c.getContext('2d')); g.cam(1, 0, 0); icon(g, ...HINH[p.hoc], z / 2, z / 2, z * 0.29, 0xffffff); } }
+    if (this.ob !== p.ob) { this.ob = p.ob; SH.forEach((k, i) => { const q = oHinh(p, i); this.btn[k].classList.toggle('show', q > 0); if (!q) return; const c = this.btn[k].querySelector('canvas'), z = 96; c.width = c.height = z; const g = new C2(c.getContext('2d')); g.cam(1, 0, 0); icon(g, ...HINH[q], z / 2, z / 2, z * 0.29, 0xffffff); }); }
     const hurt = inHurt(p) && p.burst === 0 && p.en >= EMAX / 2, full = p.en >= EMAX && !(p.st === S.ATK && p.mv === M.U); this.hurt = hurt; const m = hurt ? 2 : full && !inHurt(p) ? 1 : 0; this.ultOn = m > 0;
     set('ULT', 'm', m, (e, q) => { e.classList.toggle('show', q > 0); e.classList.toggle('burst', q === 2); e.querySelector('span').textContent = q === 2 ? 'BUNG RA' : 'CHIÊU CUỐI'; e.querySelector('em').textContent = q === 1 && p.ch === 3 ? '← →' : ''; });
   }

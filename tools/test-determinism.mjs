@@ -7,7 +7,7 @@ import { NCH, NST } from '../js/core/data.js';
 
 let seed = 1;
 const R = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
-const BTN = [B.W, B.E, B.S1W, B.S1E, B.S2W, B.S2E, B.S3W, B.S3E, B.ULT, B.DASH, B.S4];
+const BTN = [B.W, B.E, B.S1W, B.S1E, B.S2W, B.S2E, B.S3W, B.S3E, B.ULT, B.DASH, B.S4, B.S5, B.S6];
 function pad() { let dir = 0, left = 0; return () => { if (--left <= 0) { left = 3 + Math.floor(R() * 24); const q = R(); dir = q < 0.3 ? B.L : q < 0.6 ? B.R : q < 0.68 ? B.U | (R() < 0.5 ? B.L : B.R) : q < 0.75 ? B.D : 0; } return dir | (R() < 0.16 ? BTN[Math.floor(R() * BTN.length)] : 0); }; }
 function tape(n) { const a = pad(), b = pad(), t = []; for (let k = 0; k < n; k++) t.push([a(), b()]); return t; }
 const mk = (c0, c1, stage, s) => newMatch({ c0, c1, stage, live: 1, seed: s, wins: 9, skipIntro: 1 });

@@ -325,7 +325,7 @@ function pendTick(g, vi, v) {
 }
 
 function shieldPop(g, vi, ai) {
-  const c = CH[1].s3, v = g.p[vi], a = g.p[ai];
+  const c = (g.p[vi].ch === 8 ? NHE : CH)[1].s3, v = g.p[vi], a = g.p[ai];
   v.shT = 0; v.sh = 0;
   ev(g, EV.SHIELDPOP, vi, v.shV);
   if (abs(a.x - v.x) <= HB + c.rad && abs(a.y - v.y) < HH) {
@@ -346,7 +346,7 @@ function readInput(g, p, o, inp) {
   let c = 0;
   const right = o.x > p.x || (o.x === p.x && p.face > 0);
   if (dn & B.ULT) c = C.ULT;
-  else if (dn & B.S4) { if (p.hoc !== 0) c = C.S4; }
+  else if (dn & (B.S4 | B.S5 | B.S6)) { const k = dn & B.S4 ? 0 : dn & B.S5 ? 1 : 2; if (oHinh(p, k) !== 0) c = C.S4 + k; }
   else if (dn & B.S1W) c = C.S1W; else if (dn & B.S1E) c = C.S1E;
   else if (dn & B.S2W) c = C.S2W; else if (dn & B.S2E) c = C.S2E;
   else if (dn & B.S3W) c = C.S3W; else if (dn & B.S3E) c = C.S3E;
@@ -380,7 +380,7 @@ const LATE = [0, 0], POP = [0, 0];
 // ---------- ra đòn ----------
 function toIdle(p) { p.st = S.IDLE; p.sf = 0; p.mv = 0; p.mf = 0; p.mph = 0; p.vx = 0; p.hit = 0; p.wc = 0; p.sp = 0; }
 
-function startMove(g, i, p, o, mv, v, bon = 0) {   // bon: chiêu thứ tư của Wang Đạt, từ đây trở đi chạy nguyên chiêu gốc của người kia
+function startMove(g, i, p, o, mv, v, bon = 0) {   // bon: số thứ tự chiêu hình Wang Đạt chép lại, từ đây trở đi chạy nguyên chiêu gốc của người kia
   const wc = mv === M.W ? p.wc + 1 : 0;
   // lướt rồi đánh thì còn đà trượt thêm một chút
   if (p.st === S.DASH && mv <= M.D) { p.kv = p.cdir * 130; p.kf = 7; } else p.kf = 0;
@@ -388,10 +388,10 @@ function startMove(g, i, p, o, mv, v, bon = 0) {   // bon: chiêu thứ tư củ
   if (p.y === 0) { p.vx = 0; const ox = OX[1 - i]; if (ox !== p.x) p.face = ox > p.x ? 1 : -1; }
   p.buf = 0; p.aux = p.x; p.auy = p.y;
   if (mv >= M.S1) {
-    if (bon) { p.bon = p.hoc; p.sai = 2; p.mv = HG[p.bon][1]; p.mvv = p.hv >> p.bon & 1; }
+    if (bon) { p.bon = bon; p.sai = 2; p.mv = HG[p.bon][1]; p.mvv = p.hv >> p.bon & 1; }
     ev(g, EV.CAST, i, mv, bon ? 2 : v);
     const d = CH[p.ch];
-    if (bon) { if (g.noCd === 0 || (g.noCd === 2 && i === 1)) p.cd4 = hoiHinh(p.hm); ev(g, EV.WDT, i, 12, p.bon, p.x); p.hoc = hinhKe(p.hm, p.bon); return; }
+    if (bon) { if (g.noCd === 0 || (g.noCd === 2 && i === 1)) p[CDH[bon === oHinh(p, 0) ? 0 : bon === oHinh(p, 1) ? 1 : 2]] = CH[8].chep.cd[bon]; ev(g, EV.WDT, i, 12, bon, p.x); return; }
     if (o.ch === 8) {
       const q = hinh(p.ch, mv === M.U ? 'dU' : mv === M.S1 ? 'd1' : mv === M.S2 ? 'd2' : 'd3');
       if (q !== 0) { o.hv = v ? o.hv | 1 << q : o.hv & ~(1 << q); if (abs(OX[1 - i] - p.x) - 2 * HB <= CH[8].fear.near) soHinh(g, 1 - i, q, p.aid); }   // hv: lần gần nhất thấy bản W hay bản E thì chép đúng bản đó
@@ -400,7 +400,7 @@ function startMove(g, i, p, o, mv, v, bon = 0) {   // bon: chiêu thứ tư củ
       if (mv === M.S1) p.cd1 = d.s1.cd; else if (mv === M.S3) p.cd3 = d.s3.cd;
       else if (mv === M.S2) { if (p.ch === 0) { p.ch2--; if (p.ch2t === 0) p.ch2t = d.s2.cd; } else p.cd2 = d.s2.cd; }
     }
-    if (p.ch === 8) { p.sai = 0; if (mv !== M.U && ++p.de >= d.wrong) { p.de = 0; p.sai = 1; ev(g, EV.WDT, i, 11, mv); } }   // cứ ba chiêu thì một chiêu sai đề
+    if (p.ch === 8) { p.sai = 0; if (mv === M.S2) { if (rnd(g, 100) < d.s2.sai) { p.sai = 1; ev(g, EV.WDT, i, 11, mv); } } else if (mv !== M.U && ++p.de >= d.wrong) { p.de = 0; p.sai = 1; ev(g, EV.WDT, i, 11, mv); } }   // cứ ba chiêu thì một chiêu sai đề; riêng đề ai chế thì bốc thăm, không tính vào lượt
     if (mv === M.U) {
       if (g.infEn === 0 || (g.infEn === 2 && i === 1)) p.en = 0;
       p.nU++; if (p.ch !== 3) superFlash(g, i, v);           // Cauchy: chỉ dừng hình khi túm được
@@ -437,9 +437,10 @@ function tryCmd(g, i, p, o, ctx) {
       if (p.ch === 3 && o.orbT > 0) { p.buf = 0; POP[i] = 1; return false; }
       if (p.cd3 > 0) { p.buf = 0; if (ctx === 0) ev(g, EV.NOPE, i, 0); return false; }
       startMove(g, i, p, o, M.S3, c - C.S3W); return true;
-    case C.S4:
-      if (p.hoc === 0 || p.cd4 > 0) { p.buf = 0; if (ctx === 0) ev(g, EV.NOPE, i, 0); return false; }
-      startMove(g, i, p, o, M.S1, 0, 1); return true;
+    case C.S4: case C.S5: case C.S6: {
+      const k = c - C.S4, q = oHinh(p, k); if (q === 0 || p[CDH[k]] > 0) { p.buf = 0; if (ctx === 0) ev(g, EV.NOPE, i, 0); return false; }
+      startMove(g, i, p, o, M.S1, 0, q); return true;
+    }
     case C.D: startMove(g, i, p, o, M.D, 0); return true;
     case C.E: {
       const ox = OX[1 - i], fw = ox > p.x || (ox === p.x && p.face > 0) ? B.R : B.L, gap = abs(ox - p.x) - 2 * HB;
@@ -512,6 +513,9 @@ function fall(p) { p.vy -= GRAV; p.y += p.vy; p.x += p.vx; if (p.y <= 0) { p.y =
 // chiêu Hình thứ q là chiêu nào của ai
 export const HG = [null, [0, M.S1], [0, M.S3], [0, M.U], [1, M.S2], [1, M.S3], [2, M.S2]];
 // đang ra chiêu của ai: Wang Đạt ra chiêu thứ tư thì đóng đúng vai người bị chép
+// bản nhẹ tay của người gốc, dùng khi Wang Đạt chép chiêu
+const nhe = (d) => Math.floor(d * CH[8].chep.pc / 100), NHE = [0, 1, 2].map((c) => { const d = CH[c], s1 = { ...d.s1 }, s2 = { ...d.s2 }, s3 = { ...d.s3 }; for (const s of [s1, s2, s3]) for (const k of ['d', 'dW', 'dE', 'dG', 'dH', 'bW', 'bE']) if (s[k]) s[k] = nhe(s[k]); return { ...d, s1, s2, s3 }; });
+const cua = (p) => { const c = vai(p); return c === p.ch ? CH[c] : NHE[c]; };
 export const vai = (p) => (p.sai === 2 && p.st === S.ATK && p.mv >= M.S1 && p.bon > 0 ? HG[p.bon][0] : p.ch);
 const SPEC = [
   // ===== PYTHAGORAS =====
@@ -1001,12 +1005,15 @@ export const demHinh = (so, q) => so >> 3 * (q - 1) & 7;
 function soHinh(g, w, q, aid) {
   const v = g.p[w]; if (q === 0 || v.soA === aid || v.hm >> q & 1) return; v.soA = aid; v.so += 1 << 3 * (q - 1); const n = demHinh(v.so, q);
   if (n < CH[8].fear.max) { ev(g, EV.WDT, w, 6, n, q); return; }
-  v.hm |= 1 << q; if (v.hoc === 0) { v.hoc = q; v.cd4 = 0; } ev(g, EV.WDT, w, 7, q, v.hm);
+  v.hm |= 1 << q; vaoO(v, q); ev(g, EV.WDT, w, 7, q, v.hm);
 }
-// thuộc nhiều hình thì mỗi lần bấm chiêu thứ tư ra một hình, lần lượt; càng nhiều hình càng mau hồi
-export const soBai = (hm) => { let n = 0; for (let q = 1; q < 7; q++) n += hm >> q & 1; return n; };
-export const hoiHinh = (hm) => Math.max(CH[8].chep.min, Math.floor(CH[8].chep.cd / Math.max(1, soBai(hm))));
-export function hinhKe(hm, q) { for (let k = 1; k < 7; k++) { const z = (q + k - 1) % 6 + 1; if (hm >> z & 1) return z; } return q; }
+export const soBai = (hm) => { let n = 0; for (let k = 1; k < 7; k++) n += hm >> k & 1; return n; };
+// ba ô chiêu hình: mỗi chiêu có ô quen của nó, ô đó đã có chiêu khác thì vào ô còn trống, hết chỗ thì thay
+const O_QUEN = [0, 0, 1, 2, 0, 1, 0], CDH = ['cd4', 'cd5', 'cd6'];
+export const oHinh = (p, k) => p.ob >> 3 * k & 7;
+function vaoO(p, q) { let k = O_QUEN[q]; if (oHinh(p, k)) for (let z = 2; z >= 0; z--) if (!oHinh(p, z)) k = z; p.ob = p.ob & ~(7 << 3 * k) | q << 3 * k; p[CDH[k]] = 0; }
+// thuộc sẵn các hình trong hm (luyện tập, bài học)
+export function thuocSan(p, hm) { p.hm = hm; p.ob = p.cd4 = p.cd5 = p.cd6 = 0; for (let q = 1; q < 7; q++) if (hm >> q & 1) vaoO(p, q); }
 // chiêu nào là chiêu Hình: Pythagoras (tam giác, đường chéo, ba hình vuông), Euler (đường thẳng, khối đa diện), Gauss (đa giác)
 export function hinh(ch, src) { return ch === 0 ? (src === 'd1' ? 1 : src === 'd3' ? 2 : src === 'dU' ? 3 : 0) : ch === 1 ? (src === 'd2' ? 4 : src === 'd3' ? 5 : 0) : ch === 2 && src === 'd2' ? 6 : 0; }
 // tốc độ đi: Duck Sin mặc vest thì nặng nề hơn
@@ -1099,10 +1106,10 @@ function updateFighter(g, i) {
         case M.E: if (p.mf <= 4 && p.buf === C.ULT && p.en >= EMAX) { tryCmd(g, i, p, o, 1); return; } normalTick(g, i, p, o, d.E, 'dE'); return;
         case M.D: normalTick(g, i, p, o, d.D, 'dD'); return;
         case M.JW: case M.JE: { const n = p.mv === M.JW ? d.JW : d.JE; airNormal(g, i, p, n); if (fall(p)) land(g, i, p, p.mv === M.JW ? 4 : 6); return; }
-        case M.S1: SPEC[vai(p)].s1(g, i, p, o, CH[vai(p)]); return;
-        case M.S2: SPEC[vai(p)].s2(g, i, p, o, CH[vai(p)]); return;
-        case M.S3: if (vai(p) === 0 && p.mph === 1) { LATE[i] = 1; return; } SPEC[vai(p)].s3(g, i, p, o, CH[vai(p)]); return;
-        case M.U: if (p.ch === 1 || p.ch === 3) { LATE[i] = 1; return; } SPEC[vai(p)].u(g, i, p, o, CH[vai(p)]); return;
+        case M.S1: SPEC[vai(p)].s1(g, i, p, o, cua(p)); return;
+        case M.S2: SPEC[vai(p)].s2(g, i, p, o, cua(p)); return;
+        case M.S3: if (vai(p) === 0 && p.mph === 1) { LATE[i] = 1; return; } SPEC[vai(p)].s3(g, i, p, o, cua(p)); return;
+        case M.U: if (p.ch === 1 || p.ch === 3) { LATE[i] = 1; return; } SPEC[vai(p)].u(g, i, p, o, cua(p)); return;
         default: toIdle(p); return;
       }
     }
@@ -1145,7 +1152,7 @@ function late(g, i) {
   if (POP[i]) { POP[i] = 0; if (o.orbT > 0) popOrb(g, 1 - i, i); }
   if (!LATE[i]) return;
   LATE[i] = 0;
-  if (p.st === S.ATK) { const c = vai(p); if (p.mv === M.U) SPEC[c].u(g, i, p, o, CH[c]); else if (p.mv === M.S3) SPEC[c].s3(g, i, p, o, CH[c]); return; }
+  if (p.st === S.ATK) { const c = vai(p); if (p.mv === M.U) SPEC[c].u(g, i, p, o, cua(p)); else if (p.mv === M.S3) SPEC[c].s3(g, i, p, o, cua(p)); return; }
   if (p.st !== S.GRAB || p.mph !== 1) return;
   // đang nắm: 8 khung đầu đối thủ còn thoát được
   if (p.mf <= UNI.tech && o.eT > g.f - p.mf - 1) { tech(g, i, p, o); return; }
@@ -1261,7 +1268,7 @@ function objTick(g, k) {
       return;
     }
     case K.OGH: {
-      const c = CH[1].s2;
+      const c = (a.ch === 8 ? NHE : CH)[1].s2;
       if (b.t <= 5 && !(b.c & 1) && abs(b.a - v.x) < HB + c.rG && v.y < c.hG) {
         rst(h, c.dG, 1, 'd2', b.aid); h.cast = b.aid; h.hs = 22; h.bs = c.bs; h.kv = 50; h.kf = 6; h.stop = 7; h.proj = 1; h.sd = b.d; h.dir = 2; h.x = b.a; h.y = 1500;
         if (hitFighter(g, i, vi, h) !== 0) b.c |= 1;
@@ -1291,7 +1298,7 @@ function objTick(g, k) {
       return;
     }
     case K.POLY: {
-      const c = CH[2].s2, n = b.v ? c.nE : c.nW, d1 = b.v ? c.dE : c.dW, gap = b.v ? c.eE : c.eW;
+      const c = (a.ch === 8 ? NHE : CH)[2].s2, n = b.v ? c.nE : c.nW, d1 = b.v ? c.dE : c.dW, gap = b.v ? c.eE : c.eW;
       if (b.b === 0) {
         b.x += b.vx;
         if (abs(b.x - v.x) < HB + 700 && inY(v, b.y - 1200, b.y + 1200)) {
@@ -1681,7 +1688,7 @@ function stageTick(g) {
         ev(g, EV.STAGE, 5, 3, g.evB);
         for (let q = 0; q < 2; q++) {
           const p = g.p[q]; if (p.y > 0 || p.st === S.DOWN || p.st === S.THROWN || p.st === S.KO || abs(p.x - cellMid(g.evB)) >= SV.lampRad) continue;
-          p.cd1 = 0; p.cd2 = 0; p.cd3 = 0; p.cd4 = 0; if (p.ch === 0) { p.ch2 = 2; p.ch2t = 0; }
+          p.cd1 = 0; p.cd2 = 0; p.cd3 = 0; p.cd4 = 0; p.cd5 = 0; p.cd6 = 0; if (p.ch === 0) { p.ch2 = 2; p.ch2t = 0; }
           gainEn(p, SV.lampEn * EU); ev(g, EV.ENERGY, q, SV.lampEn, g.evB); ev(g, EV.STAGE, 5, 2, q, g.evB);
         }
       }
@@ -1694,7 +1701,7 @@ function stageTick(g) {
 // ---------- đồng hồ riêng của từng người ----------
 function timers(g, i) {
   const p = g.p[i], o = g.p[1 - i];
-  if (p.cd1 > 0) p.cd1--; if (p.cd2 > 0) p.cd2--; if (p.cd3 > 0) p.cd3--; if (p.cd4 > 0) p.cd4--;
+  if (p.cd1 > 0) p.cd1--; if (p.cd2 > 0) p.cd2--; if (p.cd3 > 0) p.cd3--; if (p.cd4 > 0) p.cd4--; if (p.cd5 > 0) p.cd5--; if (p.cd6 > 0) p.cd6--;
   if (p.ch === 0 && p.ch2 < 2) { if (p.ch2t > 0) p.ch2t--; if (p.ch2t === 0) { p.ch2++; p.ch2t = p.ch2 < 2 ? CH[0].s2.cd : 0; } }
   if (p.bufT > 0 && p.stop === 0) { if (--p.bufT === 0) p.buf = 0; }
   if (p.inv > 0) p.inv--; if (p.tinv > 0) p.tinv--;

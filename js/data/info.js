@@ -135,16 +135,16 @@ export const INFO = [
     combos: [['Cơ bản', 'W W E S1W'], ['Từ đỉnh cung', 'S1E W W E S2E'], ['Theo sau parabol', 'S2E → W W E S1W'], ['Ba thiên thể', 'W W D U']],
   },  {
     name: 'Wang Đạt', epi: 'Bậc thầy chế đề', years: 'Hồi nhỏ hay đi net', style: 'Bẫy và phá nhịp', shape: 'Phấn và laptop',
-    how: 'Ném đề ra chặn đường, ai dẫm phải thì đứng giải. Dán chữ ez cho đòn sau đau hơn. Nhớ nhìn dấu ? trên đầu: chiêu kế tiếp sẽ là chiêu sai đề.',
+    how: 'Ném đề ra chặn đường, ai dẫm phải thì đứng giải. Dán chữ ez cho đòn sau đau hơn. Nhớ nhìn dấu ? trên đầu: lần ra Chiêu 1 hoặc 3 kế tiếp sẽ sai đề.',
     bars: { 'Tốc độ': 3, 'Sức đánh': 4, 'Tầm xa': 4, 'Chịu đòn': 3, 'Dễ dùng': 3 },
     W: 'Chọc viên phấn', E: 'Quẹt phấn một vòng', D: 'Hất phấn lên trời', dash: 'Lướt, đề bay tứ tung', air: 'Gạch phấn xuống',
-    pas: { n: 'Sai đề', fk: 'wd0', t: () => `Cứ ${DA.wrong} chiêu thì có một chiêu sai đề, dấu ? hiện trên đầu để báo trước và chiêu đó chạy ngược. Thầy còn sợ hình: đối thủ ra chiêu hình cách dưới ${DA.fear.near / 1200} ô là kêu “Thôi chết, hình!”, trúng thì khựng lại và đau thêm ${DA.fear.up}%. Mỗi chiêu hình đếm riêng: gặp đúng chiêu đó ${DA.fear.max} lần thì thuộc, cả trận hết sợ chiêu đó và ra được nó bằng Chiêu 4, y như chiêu gốc. Thuộc nhiều chiêu thì mỗi lần bấm ra một chiêu, lần lượt.`,
+    pas: { n: 'Sai đề', fk: 'wd0', t: () => `Cứ ${DA.wrong} lần ra Chiêu 1 hoặc 3 thì có một lần sai đề, dấu ? hiện trên đầu để báo trước và chiêu đó chạy ngược. Riêng Chiêu 2 thì bốc thăm, ${DA.s2.sai}% sai đề. Thầy còn sợ hình: đối thủ ra chiêu hình cách dưới ${DA.fear.near / 1200} ô là kêu “Thôi chết, hình!”, trúng thì khựng lại và đau thêm ${DA.fear.up}%. Mỗi chiêu hình đếm riêng: gặp đúng chiêu đó ${DA.fear.max} lần thì thuộc, cả trận hết sợ chiêu đó và có thêm một nút riêng để ra chiêu đó, y như chiêu gốc nhưng hồi lâu hơn và chỉ còn khoảng ${DA.chep.pc}% sát thương. Gặp Pythagoras thì có thể có tới ba nút 4, 5, 6.`,
       th: 'Từ một giả thiết sai, suy ra được mọi điều.', w: 'Mệnh đề “nếu P thì Q” luôn đúng khi P sai. Nên đề sai thì chứng minh gì cũng xong.', x: 'Chiêu Hình là các chiêu vẽ hình của Pythagoras, Euler và Gauss.' },
     mv: [
       { n: '⇒ ez', fk: 'wd1', c: 'wd1', t: () => `Viết dấu suy ra rồi phóng đi. Trúng thì dán chữ ez lên người họ trong ${s(DA.s1.ez)}, đòn kế tiếp của thầy đau thêm. Đánh trượt thì chữ ez dính ngược vào thầy.`,
         w: ['Phóng mũi tên', () => `Bay ngang, ${DA.s1.d}.`], e: ['Lao theo mũi tên', () => `Lao tới ${(DA.s1.lE / 1200).toString().replace('.', ',')} ô, ${DA.s1.dE}.`],
         th: 'Dấu ⇒ đọc là “suy ra”: vế trái đúng thì vế phải đúng.', y: 'Chỗ nào dễ rồi thì thầy ghi ⇒ ez. Muốn viết ez thì phải chắc là dễ thật, không thì tự mình dính.' },
-      { n: 'Đề ai chế', fk: 'wd2', c: 'wd2', t: () => `Ném một tờ đề tự chế nằm chờ trên sàn. Ai dẫm phải thì mất ${DA.s2.d} và phải đứng giải ${s(DA.s2.hold)}. Nhảy qua được.`,
+      { n: 'Đề ai chế', fk: 'wd2', c: 'wd2', t: () => `Ném một tờ đề tự chế nằm chờ trên sàn. Ai dẫm phải thì mất ${DA.s2.d} và phải đứng giải ${s(DA.s2.hold)}. Nhảy qua được. Có ${DA.s2.sai}% là đề sai: giải lâu hơn, nhưng chính thầy dẫm vào cũng dính.`,
         w: ['Đặt gần', () => 'Rơi xuống cách 3 ô.'], e: ['Ném xa', () => 'Bay vòng cung tới 7 ô.'],
         th: 'Số chính phương chia cho 4 chỉ dư 0 hoặc 1.', y: 'Đề “tìm n để 4n + 3 là số chính phương” trông rất hiền, nhưng không có n nào cả. Đúng kiểu đề chế bị sai.' },
       { n: 'Chuyên đã đỗ tôi', fk: 'wd3', c: 'wd3', t: () => `Nói lái một câu là đảo luôn nút của đối thủ: bấm Chiêu 1 ra Chiêu 3, bấm Chiêu 3 ra Chiêu 1, trong ${s(DA.s3.swp)}.`,
@@ -153,7 +153,7 @@ export const INFO = [
       { n: 'Ối dồi ôi', fk: 'wdU', c: 'wdU', t: () => `Thầy mở laptop gõ thơ. Ba câu thơ rơi xuống như gạch, mỗi câu ${DA.u.d}, rồi câu kết “nhưng không ai sửa lại đề anh chế” nặng nhất, sát thương bốc thăm: ĐÚNG ${DA.u.dEnd[0]}, ⇒ ez ${DA.u.dEnd[1]}, chắc đề sai ${DA.u.dEnd[2]}.`,
         th: 'Xác suất của cả ba câu kết cộng lại bằng 1.', y: 'Kết nào cũng có thể ra, nhưng chắc chắn phải ra một kết. Đề thì chế hơi sai, nhưng thơ thì đủ bốn câu.' },
     ],
-    tips: ['Có dấu ? trên đầu thì tung chiêu nào rẻ nhất cho qua lượt sai, rồi mới dùng chiêu mình cần.', 'Ném đề ra sau lưng đối thủ, đánh cho họ lùi vào đúng chỗ đó.', 'Gặp Pythagoras, Euler hay Gauss thì nhìn mấy ô tròn cạnh tên: mỗi ô là một chiêu hình của họ. Gặp chiêu nào đủ năm lần thì ô đó sáng vàng và chiêu đó vào Chiêu 4.'],
+    tips: ['Có dấu ? trên đầu thì tung chiêu nào rẻ nhất cho qua lượt sai, rồi mới dùng chiêu mình cần.', 'Ném đề ra sau lưng đối thủ, đánh cho họ lùi vào đúng chỗ đó.', 'Gặp Pythagoras, Euler hay Gauss thì nhìn mấy ô tròn cạnh tên: mỗi ô là một chiêu hình của họ. Gặp chiêu nào đủ năm lần thì ô đó sáng vàng và hiện thêm nút cho chiêu đó.'],
     combos: [['Cơ bản', 'W W E S1W'], ['Giải đề đi', 'S2W → W W E S1W', 1.6], ['Lao theo ez', 'S1E W W E'], ['Ối dồi ôi', 'W W D U']],
   },
 ];

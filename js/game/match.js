@@ -34,7 +34,7 @@ export class Match {
     if (this.net) this.bg();
     const sc = this.sc, o = this.o; sc.load(o.c[0], o.c[1], o.stage); sc.hud.names = o.names || null; sc.hud.you = o.you ?? -1; sc.hud.hide = 0; sc.hud.keys = this.labels(); this.app.snd.music('stage' + o.stage); this.run = 1; this.last = 0; this.raf = requestAnimationFrame(this.loop); this.app.input.layouts = this.ctl.filter((c) => c.t === 'me' && c.keys).map((c) => c.keys); this.app.input.on = 1; this.app.input.clear();
   }
-  labels() { if (this.app.isTouch) return null; const L = this.ctl.map((c) => { if (c.t !== 'me' || !c.keys) return null; const m = this.app.set.keys[c.keys]; return [keyName(m.S1), keyName(m.S2), keyName(m.S3), keyName(m.S4)]; }); return L[0] || L[1] ? L : null; }
+  labels() { if (this.app.isTouch) return null; const L = this.ctl.map((c) => { if (c.t !== 'me' || !c.keys) return null; const m = this.app.set.keys[c.keys]; return [keyName(m.S1), keyName(m.S2), keyName(m.S3), keyName(m.S4), keyName(m.S5), keyName(m.S6)]; }); return L[0] || L[1] ? L : null; }
   stop() { this.run = 0; if (this.offBg) this.offBg(); cancelAnimationFrame(this.raf); this.br.forEach((b) => b && b.stop()); this.app.input.on = 0; if (this.net) this.net.close && this.net.close(); }
   again(o = {}) { this.br.forEach((b) => b && b.stop()); Object.assign(this.o, o); if (!o.seed) this.o.seed = 0; if (this.o.rd && this.o.pool) Object.assign(this.o, boc(this.o.sel, this.o.pool)); this.make(); this.sc.load(this.o.c[0], this.o.c[1], this.o.stage); this.paused = 0; this.app.input.on = 1; this.app.input.clear(); this.app.snd.music('stage' + this.o.stage); }
   pause(v) { this.paused = v ? 1 : 0; this.app.input.on = v ? 0 : 1; this.app.input.clear(); this.app.touch.release(); this.app.snd.duck(v ? 0.35 : 1); }

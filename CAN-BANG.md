@@ -273,3 +273,9 @@ Trước đó hình chép nào cũng thành một quả đạn ném ra. Nay th�
 Theo ý chủ game: gặp đúng một chiêu hình đủ 5 lần thì thuộc riêng chiêu đó, không cộng chung các chiêu khác nhau. Chiêu nào chưa thuộc thì vẫn sợ và vẫn đau thêm 30%. Ba ô tròn cạnh tên là các chiêu hình của đối thủ, năm vạch quanh ô là số lần đã gặp.
 
 Bài thơ trong chiêu cuối đã đủ câu kết: “nhưng không ai sửa lại đề anh chế”. Đoạn phim dài thêm khoảng một giây rưỡi, sát thương giữ nguyên.
+
+## 1.34.0: mỗi chiêu hình một nút, đề ai chế 25% sai
+
+Theo ý chủ game: thuộc mấy chiêu hình thì có bấy nhiêu nút riêng (4, 5, 6), mỗi nút hồi riêng. Đổi lại, chiêu chép chỉ còn 70% sát thương và hồi lâu hơn gốc: tam giác 7 giây, căn hai 10, ba hình vuông 15 (nửa sát thương chiêu cuối gốc), đường thẳng Euler 8, khiên 13, đa giác 7.
+
+Chiêu 2 không còn nằm trong lượt "ba chiêu một lần sai đề" nữa mà bốc thăm riêng, 25% sai.

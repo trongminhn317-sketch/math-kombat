@@ -64,8 +64,8 @@ export class Foe {
 }
 
 // ---------- từng nút của combo ----------
-const TOK = { W: [EV.WHOOSH, M.W], E: [EV.WHOOSH, M.E], D: [EV.WHOOSH, M.D], JW: [EV.WHOOSH, M.JW], JE: [EV.WHOOSH, M.JE], J: [EV.JUMP], '→': [EV.DASH, 1], U: [EV.CAST, M.U], S1W: [EV.CAST, M.S1, 0], S1E: [EV.CAST, M.S1, 1], S2W: [EV.CAST, M.S2, 0], S2E: [EV.CAST, M.S2, 1], S3W: [EV.CAST, M.S3, 0], S3E: [EV.CAST, M.S3, 1], S4: [EV.CAST, M.S1, 2] };
-const BIT = { W: B.W, E: B.E, D: B.E, JW: B.W, JE: B.E, J: B.U, '→': B.DASH, U: B.ULT, S1W: B.S1W, S1E: B.S1E, S2W: B.S2W, S2E: B.S2E, S3W: B.S3W, S3E: B.S3E, S4: B.S4 };
+const TOK = { W: [EV.WHOOSH, M.W], E: [EV.WHOOSH, M.E], D: [EV.WHOOSH, M.D], JW: [EV.WHOOSH, M.JW], JE: [EV.WHOOSH, M.JE], J: [EV.JUMP], '→': [EV.DASH, 1], U: [EV.CAST, M.U], S1W: [EV.CAST, M.S1, 0], S1E: [EV.CAST, M.S1, 1], S2W: [EV.CAST, M.S2, 0], S2E: [EV.CAST, M.S2, 1], S3W: [EV.CAST, M.S3, 0], S3E: [EV.CAST, M.S3, 1], S4: [EV.CAST, M.S1, 2], S5: [EV.CAST, M.S1, 2], S6: [EV.CAST, M.S1, 2] };
+const BIT = { W: B.W, E: B.E, D: B.E, JW: B.W, JE: B.E, J: B.U, '→': B.DASH, U: B.ULT, S1W: B.S1W, S1E: B.S1E, S2W: B.S2W, S2E: B.S2E, S3W: B.S3W, S3E: B.S3E, S4: B.S4, S5: B.S5, S6: B.S6 };
 const same = (t, e) => { const q = TOK[t]; return q[0] === e.t && (q[1] === undefined || q[1] === e.a) && (q[2] === undefined || q[2] === e.b); };
 const acts = (e) => e.p === 0 && (e.t === EV.CAST || e.t === EV.JUMP || (e.t === EV.WHOOSH && e.a !== 20) || (e.t === EV.DASH && e.a === 1));
 

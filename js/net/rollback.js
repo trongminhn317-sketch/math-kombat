@@ -20,7 +20,7 @@ export class Rollback {
   get silent() { return now() - this.last; }
   advance(read) {
     if (this.f - 1 - this.rc >= RB) { this.st.stall++; this.sync(); if (now() - (this.sentAt || 0) > 15) this.send(); return null; }
-    const t = this.f + this.delay; if (this.li.length <= t) this.li[t] = read() & 0xffff; this.sync(); const evs = []; if (this.bad >= 0) this.redo(evs); this.one(this.f, evs, null, 1); this.f++; this.send(); this.sure(evs); this.check(); return evs;
+    const t = this.f + this.delay; if (this.li.length <= t) this.li[t] = read() & 0x1ffff; this.sync(); const evs = []; if (this.bad >= 0) this.redo(evs); this.one(this.f, evs, null, 1); this.f++; this.send(); this.sure(evs); this.check(); return evs;
   }
   one(k, evs, old, fresh) {
     const g = this.g, i = k % KEEP; packState(g, this.sn[i]); this.sf[i] = k; const r = k <= this.rc ? this.ri[k] : this.rc >= 0 ? this.ri[this.rc] : 0; this.used[k] = r; if (fresh) for (let q = 0; q < 2; q++) { this.prev[q].x = g.p[q].x; this.prev[q].y = g.p[q].y; }
@@ -33,11 +33,11 @@ export class Rollback {
 
   // ---------- gói tin nhanh: các nút chưa được báo nhận ----------
   send() {
-    const from = this.ack + 1, to = this.li.length - 1, n = Math.max(0, Math.min(90, to - from + 1)), b = new ArrayBuffer(HEAD + n * 2), v = new DataView(b), t = now(); this.sentAt = t; v.setUint8(0, 1); v.setUint8(1, n); v.setUint32(2, from); v.setUint32(6, this.rc + 1); v.setUint32(10, this.f); v.setInt8(14, Math.max(-127, Math.min(127, Math.round(this.adv * 4)))); v.setUint16(15, t & 0xffff); v.setUint16(17, this.rts); v.setUint8(19, Math.min(255, this.rtsAt ? t - this.rtsAt : 255)); for (let i = 0; i < n; i++) v.setUint16(HEAD + i * 2, this.li[from + i]); this.o.bin(b);
+    const from = this.ack + 1, to = this.li.length - 1, n = Math.max(0, Math.min(90, to - from + 1)), b = new ArrayBuffer(HEAD + n * 4), v = new DataView(b), t = now(); this.sentAt = t; v.setUint8(0, 1); v.setUint8(1, n); v.setUint32(2, from); v.setUint32(6, this.rc + 1); v.setUint32(10, this.f); v.setInt8(14, Math.max(-127, Math.min(127, Math.round(this.adv * 4)))); v.setUint16(15, t & 0xffff); v.setUint16(17, this.rts); v.setUint8(19, Math.min(255, this.rtsAt ? t - this.rtsAt : 255)); for (let i = 0; i < n; i++) v.setUint32(HEAD + i * 4, this.li[from + i]); this.o.bin(b);
   }
   recv(buf) {
-    if (buf.byteLength < HEAD) return; const v = new DataView(buf); if (v.getUint8(0) !== 1) return; const n = v.getUint8(1), from = v.getUint32(2), t = now(); if (buf.byteLength < HEAD + n * 2) return; this.last = t; this.got++;
-    for (let i = 0; i < n; i++) { const k = from + i; if (k !== this.rc + 1) continue; const x = v.getUint16(HEAD + i * 2); this.ri[k] = x; this.rc = k; if (k < this.f && this.used[k] !== x && (this.bad < 0 || k < this.bad)) this.bad = k; }
+    if (buf.byteLength < HEAD) return; const v = new DataView(buf); if (v.getUint8(0) !== 1) return; const n = v.getUint8(1), from = v.getUint32(2), t = now(); if (buf.byteLength < HEAD + n * 4) return; this.last = t; this.got++;
+    for (let i = 0; i < n; i++) { const k = from + i; if (k !== this.rc + 1) continue; const x = v.getUint32(HEAD + i * 4); this.ri[k] = x; this.rc = k; if (k < this.f && this.used[k] !== x && (this.bad < 0 || k < this.bad)) this.bad = k; }
     const a = v.getUint32(6) - 1; if (a > this.ack && a < this.li.length) this.ack = a; this.rts = v.getUint16(15); this.rtsAt = t; const hold = v.getUint8(19), e = v.getUint16(17); if (hold < 255 && e) { const r = (((t & 0xffff) - e) & 0xffff) - hold; if (r >= 0 && r < 4000) this.rtt = this.rtt ? this.rtt * 0.93 + r * 0.07 : r; }
     const la = this.f - (v.getUint32(10) + this.rtt / 2 / FMS); this.adv += (la - this.adv) * 0.1; this.radv += (v.getInt8(14) / 4 - this.radv) * 0.1;
   }

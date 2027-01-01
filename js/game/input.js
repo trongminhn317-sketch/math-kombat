@@ -5,12 +5,12 @@ import { DUCK } from '../core/data.js';
 export const ACT = [
   ['L', 'Sang trái', B.L], ['R', 'Sang phải', B.R], ['U', 'Nhảy', B.U], ['D', 'Phím xuống', B.D], ['W', 'Đòn nhẹ W', B.W], ['E', 'Đòn mạnh E', B.E],
   ['S1', 'Chiêu 1', B.S1W], ['S2', 'Chiêu 2', B.S2W], ['S3', 'Chiêu 3', B.S3W], ['MOD', 'Giữ kèm chiêu: bản E', 0], ['S1E', 'Chiêu 1 bản E', B.S1E], ['S2E', 'Chiêu 2 bản E', B.S2E], ['S3E', 'Chiêu 3 bản E', B.S3E],
-  ['S4', 'Chiêu 4 (Wang Đạt)', B.S4], ['ULT', 'Chiêu cuối, Bung ra', B.ULT], ['DASH', 'Lướt', B.DASH],
+  ['S4', 'Chiêu hình 4 (Wang Đạt)', B.S4], ['S5', 'Chiêu hình 5', B.S5], ['S6', 'Chiêu hình 6', B.S6], ['ULT', 'Chiêu cuối, Bung ra', B.ULT], ['DASH', 'Lướt', B.DASH],
 ];
 export const DEF_KEYS = {
-  solo: { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', W: 'KeyW', E: 'KeyE', S1: 'KeyA', S2: 'KeyS', S3: 'KeyD', S4: 'KeyQ', MOD: 'ShiftLeft', S1E: 'KeyZ', S2E: 'KeyX', S3E: 'KeyC', ULT: 'KeyR', DASH: 'Space' },
-  p1: { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', W: 'KeyF', E: 'KeyG', S1: 'KeyR', S2: 'KeyT', S3: 'KeyY', S4: 'KeyU', MOD: 'KeyB', S1E: '', S2E: '', S3E: '', ULT: 'KeyV', DASH: 'KeyH' },
-  p2: { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', W: 'KeyK', E: 'KeyL', S1: 'KeyI', S2: 'KeyO', S3: 'KeyP', S4: 'BracketLeft', MOD: 'Period', S1E: '', S2E: '', S3E: '', ULT: 'Slash', DASH: 'Semicolon' },
+  solo: { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', W: 'KeyW', E: 'KeyE', S1: 'KeyA', S2: 'KeyS', S3: 'KeyD', S4: 'KeyQ', S5: 'KeyF', S6: 'KeyG', MOD: 'ShiftLeft', S1E: 'KeyZ', S2E: 'KeyX', S3E: 'KeyC', ULT: 'KeyR', DASH: 'Space' },
+  p1: { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', W: 'KeyF', E: 'KeyG', S1: 'KeyR', S2: 'KeyT', S3: 'KeyY', S4: 'KeyU', S5: 'KeyJ', S6: 'KeyN', MOD: 'KeyB', S1E: '', S2E: '', S3E: '', ULT: 'KeyV', DASH: 'KeyH' },
+  p2: { L: 'ArrowLeft', R: 'ArrowRight', U: 'ArrowUp', D: 'ArrowDown', W: 'KeyK', E: 'KeyL', S1: 'KeyI', S2: 'KeyO', S3: 'KeyP', S4: 'BracketLeft', S5: 'BracketRight', S6: 'Quote', MOD: 'Period', S1E: '', S2E: '', S3E: '', ULT: 'Slash', DASH: 'Semicolon' },
 };
 // giữ phím chiêu chừng này khung hình (60 khung là 1 giây) thì ra bản E
 export const GIU = [8, 12, 17];
@@ -52,7 +52,7 @@ export class Input {
   pad(n) {
     const p = this.pads()[n]; if (!p) return 0; const b = (i) => p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > 0.4), x = p.axes[0] || 0, y = p.axes[1] || 0; let v = 0;
     if (x < -0.45 || b(14)) v |= B.L; if (x > 0.45 || b(15)) v |= B.R; if (y < -0.55 || b(12)) v |= B.U; if (y > 0.55 || b(13)) v |= B.D;
-    const mod = b(7); if (b(2)) v |= B.W; if (b(3)) v |= B.E; if (b(0)) v |= mod ? B.S1E : B.S1W; if (b(1)) v |= mod ? B.S2E : B.S2W; if (b(5)) v |= mod ? B.S3E : B.S3W; if (b(6)) v |= B.ULT; if (b(4)) v |= B.DASH; if (b(10) || b(11)) v |= B.S4; return v;
+    const mod = b(7); if (b(2)) v |= B.W; if (b(3)) v |= B.E; if (b(0)) v |= mod ? B.S1E : B.S1W; if (b(1)) v |= mod ? B.S2E : B.S2W; if (b(5)) v |= mod ? B.S3E : B.S3W; if (b(6)) v |= B.ULT; if (b(4)) v |= B.DASH; if (b(10)) v |= mod ? B.S6 : B.S4; if (b(11)) v |= mod ? B.S6 : B.S5; return v;
   }
   padStart() { let r = false; this.pads().forEach((p, i) => { const on = p.buttons[9] && p.buttons[9].pressed; if (on && !this.padHeld[i]) r = true; this.padHeld[i] = on; }); return r; }
   buzz(n, k, ms) { const p = this.pads()[n]; if (p && p.vibrationActuator && p.vibrationActuator.playEffect) p.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: k, weakMagnitude: k * 0.6 }).catch(() => {}); }

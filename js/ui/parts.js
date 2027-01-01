@@ -95,7 +95,7 @@ export const slider = (label, val, fn, end) => { const r = h('input', { type: 'r
 
 // ---------- cách bấm chiêu theo thiết bị ----------
 export function keycap(app, k, lay = 'solo', ch = -1) {
-  if (app.isTouch) { const T = { L: '←', R: '→', U: '↑', D: '↓', W: 'W', E: 'E', S1: '①', S2: '②', S3: '③', S1E: '①↑', S2E: '②↑', S3E: '③↑', S4: '④', ULT: 'CHIÊU CUỐI', DASH: 'LƯỚT', BURST: 'BUNG RA' }; return h('kbd', null, T[k] || k); } const m = app.set.keys[lay]; if (k === 'BURST') k = 'ULT'; if (/^S\dE$/.test(k) && app.input.giu(k.slice(0, 2), ch)) return h('span.giu', null, 'giữ ', h('kbd', null, keyName(m[k.slice(0, 2)]))); if (/^S\dE$/.test(k) && !m[k]) return h('span', null, h('kbd', null, keyName(m.MOD)), ' + ', h('kbd', null, keyName(m[k.slice(0, 2)]))); return h('kbd', null, keyName(m[k]));
+  if (app.isTouch) { const T = { L: '←', R: '→', U: '↑', D: '↓', W: 'W', E: 'E', S1: '①', S2: '②', S3: '③', S1E: '①↑', S2E: '②↑', S3E: '③↑', S4: '④', S5: '⑤', S6: '⑥', ULT: 'CHIÊU CUỐI', DASH: 'LƯỚT', BURST: 'BUNG RA' }; return h('kbd', null, T[k] || k); } const m = app.set.keys[lay]; if (k === 'BURST') k = 'ULT'; if (/^S\dE$/.test(k) && app.input.giu(k.slice(0, 2), ch)) return h('span.giu', null, 'giữ ', h('kbd', null, keyName(m[k.slice(0, 2)]))); if (/^S\dE$/.test(k) && !m[k]) return h('span', null, h('kbd', null, keyName(m.MOD)), ' + ', h('kbd', null, keyName(m[k.slice(0, 2)]))); return h('kbd', null, keyName(m[k]));
 }
 // một chiêu trong bảng: biểu tượng, tên, công thức, tác dụng, lý do toán học
 export function moveCard(app, ch, k, o = {}) {
