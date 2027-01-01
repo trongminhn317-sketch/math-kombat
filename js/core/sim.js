@@ -244,9 +244,12 @@ function hitCore(g, ai, vi, h) {
     if (v.ch === 6 && v.duck > 0 && v.cbN === 1 && h.cls < 2) { v.duck--; v.cbDen *= 2; ev(g, EV.DUK, vi, 12, v.duck); }   // vịt con nhảy ra đỡ hộ: đòn đầu chỉ còn một nửa
     if (v.ch === 6 && v.vo > 0) { v.cbNum *= 100 + CH[6].glass.vP; v.cbDen *= 100; }   // người thủy tinh
     if (v.ezT > 0) { v.ezT = 0; v.cbNum *= 100 + CH[8].s1.up; v.cbDen *= 100; ev(g, EV.WDT, vi, 2, h.x, h.y); }
-    if (v.ch === 8) {                                         // sợ hình: chưa thuộc thì đau hơn, khựng lâu hơn; thuộc rồi thì hết sợ, gặp hình mới là thuộc thêm
+    if (v.ch === 8) {                                         // sợ hình: chiêu nào chưa thuộc thì trúng đau hơn, khựng lâu hơn
       const q = hinh(a.ch, h.src);
-      if (q !== 0) { const c = CH[8].fear, sua = v.so; if (sua < c.max) { v.cbNum *= 100 + c.up; v.cbDen *= 100; } soHinh(g, vi, q, h.aid); if (v.so < c.max && v.soH !== h.aid) { v.soH = h.aid; h.hs += c.hs; if (!h.hold) h.kv += c.kv; } }
+      if (q !== 0 && (v.hm >> q & 1) === 0) {
+        const c = CH[8].fear; v.cbNum *= 100 + c.up; v.cbDen *= 100; soHinh(g, vi, q, h.aid);
+        if ((v.hm >> q & 1) === 0 && v.soH !== h.aid) { v.soH = h.aid; h.hs += c.hs; if (!h.hold) h.kv += c.kv; }
+      }
     }
     a.hits++;
   }
@@ -993,10 +996,13 @@ const SPEC = [
 ];
 // chữ "ez" dán lên người p[w]: đòn kế tiếp họ phải nhận đau hơn
 function stick(g, w, t, self) { g.p[w].ezT = t; ev(g, EV.WDT, w, 1, self, g.p[w].x); }
-// thầy gặp một chiêu hình: kêu lên, đủ số lần thì thuộc. Mỗi lần ra chiêu chỉ tính một lần
-function soHinh(g, w, q, aid) { const v = g.p[w]; if (q === 0) return; const moi = (v.hm >> q & 1) === 0; v.hm |= 1 << q;
-  if (v.so >= CH[8].fear.max) { if (moi) { v.soA = aid; ev(g, EV.WDT, w, 13, q, v.hm); } return; }
-  if (v.soA === aid) return; v.soA = aid; v.so++; if (v.so < CH[8].fear.max) ev(g, EV.WDT, w, 6, v.so, q); else { v.hoc = hinhKe(v.hm, 0); v.cd4 = 0; ev(g, EV.WDT, w, 7, v.hoc, v.hm); } }
+// thầy gặp một chiêu hình: kêu lên, đếm riêng từng chiêu (3 bit mỗi chiêu trong so), đủ số lần với chiêu nào thì thuộc đúng chiêu đó. Mỗi lần ra chiêu chỉ tính một lần
+export const demHinh = (so, q) => so >> 3 * (q - 1) & 7;
+function soHinh(g, w, q, aid) {
+  const v = g.p[w]; if (q === 0 || v.soA === aid || v.hm >> q & 1) return; v.soA = aid; v.so += 1 << 3 * (q - 1); const n = demHinh(v.so, q);
+  if (n < CH[8].fear.max) { ev(g, EV.WDT, w, 6, n, q); return; }
+  v.hm |= 1 << q; if (v.hoc === 0) { v.hoc = q; v.cd4 = 0; } ev(g, EV.WDT, w, 7, q, v.hm);
+}
 // thuộc nhiều hình thì mỗi lần bấm chiêu thứ tư ra một hình, lần lượt; càng nhiều hình càng mau hồi
 export const soBai = (hm) => { let n = 0; for (let q = 1; q < 7; q++) n += hm >> q & 1; return n; };
 export const hoiHinh = (hm) => Math.max(CH[8].chep.min, Math.floor(CH[8].chep.cd / Math.max(1, soBai(hm))));

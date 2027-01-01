@@ -267,3 +267,9 @@ Theo ý chủ game: phải gặp chiêu hình 5 lần mới thuộc (trước l�
 ## 1.32.0: Chiêu 4 của Wang Đạt ra y như chiêu gốc
 
 Trước đó hình chép nào cũng thành một quả đạn ném ra. Nay thầy chạy nguyên chiêu của người bị chép, cùng bản W hoặc E vừa thấy, cùng tầm và sát thương. Riêng ba hình vuông vốn là chiêu cuối nên chỉ còn nửa sát thương.
+
+## 1.33.0: Wang Đạt đếm riêng từng chiêu hình
+
+Theo ý chủ game: gặp đúng một chiêu hình đủ 5 lần thì thuộc riêng chiêu đó, không cộng chung các chiêu khác nhau. Chiêu nào chưa thuộc thì vẫn sợ và vẫn đau thêm 30%. Ba ô tròn cạnh tên là các chiêu hình của đối thủ, năm vạch quanh ô là số lần đã gặp.
+
+Bài thơ trong chiêu cuối đã đủ câu kết: “nhưng không ai sửa lại đề anh chế”. Đoạn phim dài thêm khoảng một giây rưỡi, sát thương giữ nguyên.

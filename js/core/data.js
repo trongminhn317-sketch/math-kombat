@@ -135,9 +135,9 @@ export const CH = [
     // Chuyên đã đỗ tôi: đảo nút chiêu 1 và chiêu 3 của đối thủ. E thì đổi luôn chỗ đứng của hai người
     s3: { s: 12, sE: 17, a: 4, r: 16, cd: 420, dW: 56, dE: 40, rgW: o(2.6), rgE: o(7), swp: 240, hsW: 25, hsE: 24, bs: 15 },
     // Ối dồi ôi. cut: cắt cảnh, at: lúc ba câu thơ rơi, lock: trước khi rơi bấy nhiêu khung thì thôi đuổi theo, end: câu kết rơi
-    u: { s: 8, r: 26, cut: 328, at: [26, 54, 82], lock: 9, v: 230, end: 132, but: 92, half: o(1.9), top: o(4.6), d: 42, hold: 32, dEnd: [160, 140, 125], halfE: o(2.6) },
+    u: { s: 8, r: 26, cut: 432, at: [26, 54, 82], lock: 9, v: 230, end: 132, but: 92, half: o(1.9), top: o(4.6), d: 42, hold: 32, dEnd: [160, 140, 125], halfE: o(2.6) },
     wrong: 3,                       // cứ mấy chiêu thì một chiêu sai đề
-    fear: { max: 5, near: o(7), hs: 15, kv: 130, up: 30 },   // đối thủ ra chiêu hình cách không quá near là sợ, trúng thì khựng thêm hs khung; chưa thuộc thì trúng hình đau thêm up phần trăm; lần thứ max thì thuộc hết các hình đã gặp và có chiêu thứ tư
+    fear: { max: 5, near: o(7), hs: 15, kv: 130, up: 30 },   // đối thủ ra chiêu hình cách không quá near là sợ, trúng thì khựng thêm hs khung; chưa thuộc thì trúng hình đau thêm up phần trăm; đếm riêng từng chiêu, gặp đúng chiêu đó lần thứ max thì thuộc nó và ra được bằng chiêu thứ tư
     // chiêu hình chép được, ra y như chiêu gốc: 1 tam giác 3-4-5, 2 hình vuông và đường chéo, 3 ba hình vuông (chiêu cuối nên chép được thì nhẹ tay hơn: per), 4 đường thẳng Euler, 5 khối đa diện, 6 đa giác đều
     chep: { cd: 420, min: 120, per: 4 },
   },

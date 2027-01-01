@@ -1,7 +1,7 @@
 // So luật trong game với công thức viết tay: số đúng được tính lại ở đây từ bảng số, không gọi vào luật đấu.
 import { match, run, B, S, M, K, EV, CELL, N } from './lib.mjs';
 import { CH, NCH, UNI, EUREKA, MINES, SCALE, SV, FOUR } from '../js/core/data.js';
-import { hitFighter, step, polyAt } from '../js/core/sim.js';
+import { hitFighter, step, polyAt, demHinh } from '../js/core/sim.js';
 let ok = 0, bad = 0;
 const eq = (name, got, want) => { if (got === want) { ok++; } else { bad++; console.log(`SAI  ${name}: ra ${got}, đúng phải là ${want}`); } };
 const yes = (name, c, extra = '') => { if (c) ok++; else { bad++; console.log(`SAI  ${name} ${extra}`); } };
@@ -210,18 +210,18 @@ eq('mìn 4n+1', MINES[0].filter((q) => q % 4 === 1).join(), '5,13,17'); eq('mìn
   { let a, b; const r = ex({ x1: 12, me: one(B.S3E), n: 50, pre: (g) => { a = g.p[0].x; b = g.p[1].x; } }); eq('S3 E đổi chỗ', r.w(5)[0][3], 1); yes('...thầy sang bên kia', r.g.p[0].x > r.g.p[1].x, r.g.p[0].x + ' ' + r.g.p[1].x + ' ' + a + ' ' + b); }
   // cứ ba chiêu thì một chiêu sai đề
   { const r = ex({ x1: 22, pre: (g) => { g.p[0].de = Z.wrong - 1; }, me: one(B.S1W), n: 20 }); eq('chiêu thứ ba sai đề', r.w(11).length, 1); eq('...rồi đếm lại từ đầu', r.g.p[0].de, 0); }
-  // sợ hình: hai lần đầu kêu, lần thứ ba thuộc bài
-  { const q = (so) => ex({ c1: 0, x1: 10.5, pre: (g) => { g.p[0].so = so; }, foe: one(B.S1E), n: 40 }); eq('trúng chiêu Hình thì sợ', q(0).w(6).length, 1); const r = q(Z.fear.max - 1); eq('đủ số lần thì thuộc', r.w(7).length, 1); eq('...nhớ đúng hình', r.g.p[0].hoc, 1); }
-  { const T = (q, x1, n, hv = 0, foe, more = {}) => ex({ x1, pre: (g) => { const p = g.p[0]; p.hoc = q; p.hm = 1 << q | 2; p.hv = hv << q; p.so = Z.fear.max; p.de = 1; }, me: one(B.S4), n, foe, ...more }), P0 = CH[0], dau = (c, k, x1, n) => ex({ c0: c, x1, me: one(k), n }).d[0];
+  // sợ hình: mỗi chiêu đếm riêng, gặp đúng chiêu đó đủ số lần thì thuộc chiêu đó
+  { const q = (so, k = B.S1E) => ex({ c1: 0, x1: 10.5, pre: (g) => { g.p[0].so = so; }, foe: one(k), n: 40 }), n = Z.fear.max - 1; eq('trúng chiêu Hình thì sợ', q(0).w(6).length, 1); const r = q(n); eq('gặp một chiêu đủ số lần thì thuộc', r.w(7).length, 1); eq('...đúng chiêu đó', r.g.p[0].hoc + '/' + r.g.p[0].hm, '1/2'); const t = q(n, B.S3W); eq('gặp chiêu hình khác thì không cộng chung', t.w(7).length + '/' + t.g.p[0].hm, '0/0'); eq('...chiêu kia đếm từ một', demHinh(t.g.p[0].so, 2), 1); eq('...thuộc chiêu thứ hai thì giữ cả chiêu đầu', ex({ c1: 0, x1: 10.5, pre: (g) => { g.p[0].hm = 2; g.p[0].hoc = 1; g.p[0].so = n << 3; }, foe: one(B.S3W), n: 40 }).g.p[0].hm, 6); }
+  { const T = (q, x1, n, hv = 0, foe, more = {}) => ex({ x1, pre: (g) => { const p = g.p[0]; p.hoc = q; p.hm = 1 << q | 2; p.hv = hv << q; p.de = 1; }, me: one(B.S4), n, foe, ...more }), P0 = CH[0], dau = (c, k, x1, n) => ex({ c0: c, x1, me: one(k), n }).d[0];
     const r = T(1, 10.5, 90); eq('chiêu 4 ra lại hình', r.w(12).length, 1); eq('...không tính vào lượt sai đề', r.g.p[0].de, 1); yes('...có hồi chiêu', r.g.p[0].cd4 > 0);
     yes('...tam giác: cả người lao tới như Pythagoras', r.g.p[0].x > 9 * CELL, r.g.p[0].x); eq('...đau bằng chiêu gốc', r.d[0], dau(0, B.S1W, 10.5, 90)); eq('...thấy bản E thì chép bản E', T(1, 10.5, 90, 1).d[0], dau(0, B.S1E, 10.5, 90));
     eq('đường thẳng Euler y như gốc', T(4, 14, 90).d[0], dau(1, B.S2W, 14, 90)); eq('đa giác y như gốc', T(6, 14, 120).d[0], dau(2, B.S2W, 14, 120)); yes('ba hình vuông bay ra, nhẹ hơn gốc', T(3, 14, 200).d[0] > 0 && T(3, 14, 200).d[0] < 260, T(3, 14, 200).d[0]);
     yes('khiên đa diện dựng lên', T(5, 20, 30).g.p[0].sh > 0); const k = T(2, 10.3, 60, 0, one(B.E)); yes('đường chéo: đỡ đòn rồi vòng ra sau lưng đánh', k.d[0] === P0.s3.d && k.g.p[0].x > k.g.p[1].x, k.d.join() + ' ' + k.g.p[0].x + ' ' + k.g.p[1].x); }
   { const r = ex({ x1: 12, me: one(B.S4), n: 30 }); eq('chưa thuộc thì không có chiêu 4', r.w(12).length, 0); }
-  { const q = (so, hm) => ex({ c1: 0, x1: 10.5, pre: (g) => { g.p[0].so = so; g.p[0].hm = hm; }, foe: one(B.S1W), n: 90 }); const r = q(Z.fear.max - 1, 12), t = q(Z.fear.max, 2); eq('thuộc là thuộc hết hình đã gặp', r.g.p[0].hm, 14); yes('...chưa thuộc thì trúng hình đau hơn', q(0, 0).g.p[0].hp < t.g.p[0].hp, q(0, 0).g.p[0].hp + ' ' + t.g.p[0].hp); eq('thuộc rồi gặp hình mới thì thuộc thêm', q(Z.fear.max, 4).w(13).length, 1); eq('...hình cũ thì thôi', t.w(13).length, 0); }
+  { const q = (hm) => ex({ c1: 0, x1: 10.5, pre: (g) => { g.p[0].hm = hm; }, foe: one(B.S1W), n: 90 }); const a = q(0), b = q(2); yes('chưa thuộc thì trúng hình đau hơn', a.g.p[0].hp < b.g.p[0].hp, a.g.p[0].hp + ' ' + b.g.p[0].hp); eq('...thuộc rồi thì hết sợ chiêu đó', b.w(6).length + b.w(7).length, 0); eq('...nhưng vẫn sợ chiêu khác', q(4).w(6).length, 1); }
   { const q = (x1) => ex({ c1: 2, x1, foe: one(B.S2W), n: 12 }); eq('chiêu hình ra gần thì sợ, chưa cần trúng', q(14).w(6).length, 1); eq('...xa quá thì không', q(20).w(6).length, 0); eq('...mỗi lần ra chiêu chỉ tính một', ex({ c1: 0, x1: 10.5, foe: one(B.S1W), n: 90 }).g.p[0].so, 1); }
   // chiêu cuối: ba câu rồi câu kết
-  { const r = ex({ x1: 12, en: 100, me: one(B.ULT), n: 480 }); eq('Ối dồi ôi: ba câu rồi câu kết', r.w(8).length + r.w(10).length, 4); eq('...mỗi câu', r.d[0], Z.u.d); yes('...kết đúng bảng', Z.u.dEnd.includes(r.w(10).length && Z.u.dEnd[r.w(10)[0][3]]), ''); }
+  { const r = ex({ x1: 12, en: 100, me: one(B.ULT), n: 590 }); eq('Ối dồi ôi: ba câu rồi câu kết', r.w(8).length + r.w(10).length, 4); eq('...mỗi câu', r.d[0], Z.u.d); yes('...kết đúng bảng', Z.u.dEnd.includes(r.w(10).length && Z.u.dEnd[r.w(10)[0][3]]), ''); }
 }
 // ---- Quán net ----
 {

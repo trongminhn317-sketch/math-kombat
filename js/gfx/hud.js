@@ -4,7 +4,7 @@ import { icon, HINH } from './icon.js';
 import { ez, cl, lerp, R, shade, tint } from './fx.js';
 import { S, M, PH, EV, EMAX, NC, VOHAN } from '../core/const.js';
 import { CH, SV, FOUR } from '../core/data.js';
-import { hoiHinh } from '../core/sim.js';
+import { hoiHinh, demHinh } from '../core/sim.js';
 import { INFO } from '../data/info.js';
 import { CAP } from './impact.js';
 import { TOP } from './rig.js';
@@ -90,7 +90,8 @@ export class Hud {
       sc.txt('+' + q, sc.st('m', 44, p.four === 3 ? '#ffe08a' : '#eef6c8', '#3f4e0c', 5, 'n'), X + d * 4, y, 20 * (p.four === 3 ? hot : 1), { al: i ? 1 : -1 });
     } else if (p.ch === 8) { // ba chấm đếm chiêu: chấm thứ ba là chiêu sai đề; rồi ba hình đếm số lần trúng chiêu Hình
       const n = p.de, W = CH[8].wrong, F = CH[8].fear.max; for (let k = 0; k < W; k++) { const X = x + d * (12 + k * 24), on = k < n, last = k === W - 1, hi = n === W - 1 && last; if (hi) G.circle(X, y, 14 + Math.sin(this.t * 0.4), COL(0xffd23a, 0.9), 3); chip(X, last ? '?' : '✓', on || hi, 0.94, last ? 0xe0362e : P.m); }
-      for (let k = 0; k < F; k++) { const X = x + d * (96 + k * 24), on = k < p.so, c = on ? (p.hoc ? 0xffd23a : 0x8fdcff) : 0xd9d3c6; G.tri(X - 11, y + 9, X + 11, y + 9, X, y - 12, COL(WH)); G.tri(X - 7, y + 6.6, X + 7, y + 6.6, X, y - 7.4, COL(c)); }
+      // mỗi chiêu hình của đối thủ một ô: năm vạch quanh ô là số lần đã gặp, đủ thì sáng vàng
+      const L = HINH.map((q, z) => (q && q[0] === g.p[1 - i].ch ? z : 0)).filter(Boolean); L.forEach((q, k) => { const X = x + d * (100 + k * 36), n = demHinh(p.so, q), ok = p.hm >> q & 1; G.circle(X, y, 15.5, COL(WH)); G.circle(X, y, 10.5, COL(ok ? 0xd99a00 : 0x5b6470)); icon(G, ...HINH[q], X, y, 7, 0xffffff); for (let z = 0; z < F; z++) { const a0 = -Math.PI / 2 + z * Math.PI * 2 / F + 0.12; G.arc(X, y, 13, 3.4, a0, Math.PI * 2 / F - 0.24, COL(ok ? 0xffc21a : z < n ? 0xe0362e : 0xd9d3c6)); } });
     } else { const n = p.blk; for (let k = 0; k < 3; k++) { const X = x + d * (12 + k * 26); if (n >= 3) G.rect(X, y, 28, 28, COL(0xffd23a, 0.7 + 0.3 * Math.sin(this.t * 0.3)), 5, 3); G.rect(X + 1, y + 2.5, 21, 21, COL(0x12141c, 0.22), 3); G.rect(X, y, 22, 22, COL(WH), 4); G.rect(X, y, 18, 18, COL(k < n ? P.m : 0xd9d3c6), 3); G.circle(X, y, 2.6, COL(k < n ? P.d : 0xa8a296)); } if (n >= 3) sc.txt('q = 4!', sc.st('m', 44, '#ffe08a', '#7d2306', 5, 'n'), x + d * 88, y, 20, { al: i ? 1 : -1 }); }
   }
   energy(G, g, i, Z) {
