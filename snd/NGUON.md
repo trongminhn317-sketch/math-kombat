@@ -17,5 +17,4 @@ Tiếng hét là giọng đọc máy tiếng Việt: Piper, giọng `vi_VN-vais1
 | quack.mp3 | 445960 Cartoon - Duck Quack |
 | duck.mp3 | 685067 Rubber Duck |
 | shutter.mp3 | 431588 iPhone Camera Capture |
-| wtho1.mp3, wtho2.mp3, wtho3.mp3, wnhung.mp3 | giọng nam trong bộ VIVOS (người đọc số 25, Piper, CC BY-NC-SA 4.0), bài thơ của chiêu Ối dồi ôi |
-| wchet.mp3, whinh.mp3, wthuoc.mp3, wez.mp3 | cùng giọng nam VIVOS, lời của Wang Đạt; wez.mp3 là “suy ra e dét”, wde.mp3 là “đề ai chế”, wlai.mp3 là “chuyên đã đỗ tôi” |
+| wtho1.mp3, wtho2.mp3, wtho3.mp3, wnhung.mp3, wchet.mp3, whinh.mp3, wthuoc.mp3, wez.mp3, wde.mp3, wlai.mp3 | lời của Wang Đạt, cả bộ một giọng máy tiếng Việt: VieNeu-TTS v3 Turbo, giọng dựng sẵn “Quốc Tuấn” (https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo), giấy phép Apache 2.0; đã cắt lặng và chỉnh âm lượng |

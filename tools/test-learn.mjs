@@ -13,7 +13,7 @@ for (let c = 0; c < CH.length; c++) {
     // 1b. phím ghi trên thẻ: phím nào cũng phải là phím có thật, vì phím lạ làm bài tập đứng luôn không chấm nữa. Mẫu bấm bằng phím khác thì chỉ nhắc khi có -v
     { const Q = L.steps ? L.steps.flatMap((q) => q.keys) : L.keys, g1 = fresh(L, c, foe, hall, 77, 1); let j = 0, err = ''; try { for (let t = 0; t < L.demo.len + 60; t++) { step(g1, play(L.demo, g1, 0, t), play(L.demo, g1, 1, t)); for (const k of Q) passed(k, g1, [...g1.ev, { p: 0, t: -1 }]); if (j < Q.length && passed(Q[j], g1, g1.ev)) j++; } } catch (x) { err = x.message; } say(!err, `${nm}: phím ${Q.join(' ')} (${j}/${Q.length})${err ? ', lỗi: ' + err : ''}`); if (!err && j < Q.length && loud) console.log(`        mẫu chưa bấm hết phím: ${nm} ${j}/${Q.length}`); }
     // 2. đứng yên trong 12 giây thì không được tự đạt (trừ bài chỉ cần đứng xem)
-    const g = fresh(L, c, foe, hall, 78, 0), w = new Watch(L, g), f = new Foe(L.foe); let z = 0; for (let t = 0; t < 720; t++) { step(g, 0, f.bits(g)); if (w.tick(g, g.ev) === 'ok') z++; } say((L.keys && !L.keys.length) || L.id === 'hinh' ? z > 0 : z === 0, `${nm}: đứng yên (${z})`);
+    const g = fresh(L, c, foe, hall, 78, 0), w = new Watch(L, g), f = new Foe(L.foe); let z = 0; for (let t = 0; t < 720; t++) { step(g, 0, f.bits(g)); if (w.tick(g, g.ev) === 'ok') z++; } say(L.keys && !L.keys.length ? z > 0 : z === 0, `${nm}: đứng yên (${z})`);
   }
 }
 void build; void tryDemo; console.log(`${good} đúng, ${bad} sai`); process.exit(bad ? 1 : 0);

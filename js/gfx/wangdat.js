@@ -4,6 +4,7 @@ import { TAU, ez, cl, lerp, R, shade, polyPts } from './fx.js';
 import { comet } from './moves.js';
 import { S, M, K, EV } from '../core/const.js';
 import { CH } from '../core/data.js';
+import { soBai } from '../core/sim.js';
 
 const WH = 0xffffff, INK = 0x1d1f29, SH = 0x12141c, RED = 0xe0362e, GOLD = 0xffd23a, PAPER = 0xfffbec, X = (v) => v / 20, Y = (v) => -v / 20, C = CH[8], U = C.u;
 // chữ trên đầu người đứng sát tường: dời vào cho khỏi lọt ra ngoài màn hình. h: nửa bề ngang chữ
@@ -114,11 +115,12 @@ export const WANGDAT = {
       case 5: { F.ring(f.x, -f.y - 110, 30, 190, 0x8a4fd0, 20, 15); big(e.b ? 'ĐẢO CẢ CHỖ!' : 'ĐẢO NÚT!', '#ffffff', '#3d2360', 34, { life: 62 }); if (e.b) { sc.flash(0xe4d2ff, 0.3, 0.06); sc.punch(0.03, sc.cam.x, -120, 0, 0); for (const q of sc.fig) { F.ring(q.x, 4, 20, 130, 0x8a4fd0, 18, 12, { flat: 0.2, layer: 0 }); F.smoke(q.x, 4, dust, 0.8); } } break; }
       // sợ hình: "Thôi chết," nói nhanh, khựng nửa nhịp, rồi "HÌNH!" hét to
       case 6: { const A = R(-0.05, 0.05); F.add(84, (G, t) => { const a = cl((84 - t) / 12), x = kep(G, f.x, 170), y = sc.top(-f.y - 268, 196), j = t > 26 ? Math.sin(t * 2.6) * 5 * Math.exp(-(t - 26) / 14) : 0; sc.txt('Thôi chết,', sc.st('b', 60, '#ffffff', '#0b4047', 7), x - 20, y - 46, 30 * (1 + 0.5 * (1 - ez.out3(cl(t / 6)))), { a: a * cl(t / 3) }); if (t > 26) { const k = ez.out3(cl((t - 26) / 7)); sc.txt('HÌNH!', sc.st('b', 100, '#ffe27a', '#a3150f', 12), x + 10 + j, y + 8, 66 * (1.9 - 0.9 * k), { a, rot: A + j * 0.01 }); sc.txt(`${e.b}/${C.fear.max}`, sc.st('b', 60, '#ffffff', '#0b4047', 7), x + 158, y + 10, 28, { a }); } for (let q = 0; q < 5; q++) { const u = (t * 0.04 + q / 5) % 1, s = q & 1 ? 1 : -1, px = x + s * (22 + 46 * u), py = -f.y - 214 - 34 * u + 84 * u * u; G.oval(px, py, 6, 9, s * 0.5, COL(INK, a * (1 - u))); G.oval(px, py, 4, 7, s * 0.5, COL(0x8fdcff, a * (1 - u))); } }, 2); sc.shake(6); break; }
-      case 7: { F.add(104, (G, t) => { const a = cl((104 - t) / 14), x = kep(G, f.x, t < 56 ? 170 : 330), y = sc.top(-f.y - 268, 196); if (t < 34) sc.txt('Thôi chết, hì…', sc.st('b', 60, '#ffffff', '#0b4047', 7), x, y, 32, { a: cl(t / 4), rot: Math.sin(t * 1.8) * 0.03 }); else { const k = ez.out3(cl((t - 34) / 8)); sc.txt(t < 56 ? 'khoan…' : 'THUỘC RỒI! CÓ CHIÊU 4', sc.st('b', 90, t < 56 ? '#ffffff' : '#fff27a', '#0b4047', 10), x, y, t < 56 ? 38 : 37 * (1.5 - 0.5 * ez.out3(cl((t - 56) / 7))), { a: a * k }); if (t > 50) hinhVe(G, e.b, x, y - 76, 34, t * 0.4, P, a * cl((t - 50) / 8)); } }, 2); F.ring(f.x, -f.y - 110, 30, 240, GOLD, 24, 16); F.rays(f.x, -f.y - 120, 50, 240, 14, P.l, 20, 9); sc.flash(P.l, 0.3, 0.06); break; }
+      case 7: { F.add(104, (G, t) => { const a = cl((104 - t) / 14), x = kep(G, f.x, t < 56 ? 170 : 330), y = sc.top(-f.y - 268, 196); if (t < 34) sc.txt('Thôi chết, hì…', sc.st('b', 60, '#ffffff', '#0b4047', 7), x, y, 32, { a: cl(t / 4), rot: Math.sin(t * 1.8) * 0.03 }); else { const k = ez.out3(cl((t - 34) / 8)); sc.txt(t < 56 ? 'khoan…' : `THUỘC ${soBai(e.c)} HÌNH! CÓ CHIÊU 4`, sc.st('b', 90, t < 56 ? '#ffffff' : '#fff27a', '#0b4047', 10), x, y, t < 56 ? 38 : 37 * (1.5 - 0.5 * ez.out3(cl((t - 56) / 7))), { a: a * k }); if (t > 50) { const L = [1, 2, 3, 4, 5, 6].filter((q) => e.c >> q & 1); L.forEach((q, j) => hinhVe(G, q, x + (j - (L.length - 1) / 2) * 88, y - 76, 34, t * 0.4, P, a * cl((t - 50 - j * 6) / 8))); } } }, 2); F.ring(f.x, -f.y - 110, 30, 240, GOLD, 24, 16); F.rays(f.x, -f.y - 120, 50, 240, 14, P.l, 20, 9); sc.flash(P.l, 0.3, 0.06); break; }
       case 8: { const x = X(e.c); F.slam(x, 0.9 + e.b * 0.25, P, dust); F.rubble(x, 5, [dust, PAPER, P.d], 1); F.smoke(x, 5, dust, 1); sc.shake(9 + e.b * 2); sc.punch(0.024, x, -60, 0, 11); sc.stage.hit && sc.stage.hit(0.7, x); break; }
       case 9: sc.dimKick(0.5, shade(P.d, 0.4)); break;
       case 10: { const x = X(e.c), col = e.b === 2 ? 0xf2c23c : e.b === 1 ? P.m : RED; F.ultT = sc.t + 6; sc.shake(20); sc.invert(2); sc.flash(WH, 0.45, 0.08); sc.punch(0.07, x, -80, 0, 14); F.slam(x, 2.3, P, dust, { gl: col, life: 110 }); F.ring(x, -90, 30, 380, col, 26, 30); F.ring(x, -90, 20, 290, WH, 22, 20); F.star(x, -90, 130, col, { n: 14, life: 22 }); F.burst(x, -80, 24, [col, P.l, WH, PAPER], { v0: 6, v1: 19, a0: -Math.PI / 2, sp: 1.2 }); F.shock(x, -90, 420, 0.036, 28); sc.stage.hit && sc.stage.hit(2, x); F.num(x, -340, ['ĐÚNG! ✓', '⇒ ez', 'chắc đề sai…'][e.b], sc.st('b', 90, '#ffffff', e.b === 2 ? '#5d430a' : e.b ? '#0b4047' : '#a3150f', 10), 52, { rot: 0, vx: 0, life: 80, m: 190 }); break; }
       case 11: break;
+      case 13: F.add(80, (G, t) => { const a = cl((80 - t) / 12) * cl(t / 4), x = kep(G, f.x, 210), y = sc.top(-f.y - 268, 196); sc.txt('Thuộc thêm một hình!', sc.st('b', 90, '#fff27a', '#0b4047', 10), x, y, 34, { a }); hinhVe(G, e.b, x, y - 70, 32, t * 0.4, P, a); }, 2); F.ring(f.x, -f.y - 110, 30, 200, GOLD, 20, 12); break;
       case 12: { const x = X(e.c); F.ring(x, -140, 20, 150, P.m, 16, 14); F.rays(x, -140, 40, 170, 11, P.l, 13, 8); sc.punch(0.02, x, -140, -d * 7, 0); break; }
       default: break;
     } return true;
@@ -128,7 +130,7 @@ export const WANGDAT = {
 
 // ================= CẮT CẢNH CHIÊU CUỐI =================
 // t chạy từ 0 tới U.cut trong lúc trận đứng hình: thầy ngồi gõ bài thơ vào Word. Gõ tới chữ "sai" thì gạch đỏ hiện ra, tới "nhưng…" thì Word đứng hình.
-const LINE = [[12, 74], [80, 142], [148, 210]], BUT = 216;
+const LINE = [[12, 98], [108, 196], [206, 284]], BUT = 290;
 const TH = [['ối dồi ôi ối dồi ôi'], ['đề là đề gì mà là đề ai chế'], ['mặc dù chế vài bài hơi sai']];
 export function catCanh(sc, G, s) {
   const t = s.t, w = G.vw, h = G.vh, P = sc.pal[s.i], end = U.cut, a = cl(t / 7) * cl((end + 8 - t) / 8); if (a <= 0 || t > end + 8) return; const L = s.i === 0 ? 1 : -1, Z = Math.min(w / 1280, h / 720), lag = t > BUT, F = (n) => sc.st('u', n, '#1d1f29', '#ffffff', 0);

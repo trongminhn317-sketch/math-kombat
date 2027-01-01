@@ -259,3 +259,7 @@ Vest: chỉ còn miễn lóa và đứng hình trước đèn của Duck Sin bê
 ## 1.30.1: Wang Đạt được mạnh, nhưng cấm ở rank
 
 Theo ý chủ game: Chiêu 4 hồi 7 giây, sát thương để cao. Đo máy mức Khó trước khi có lần giảm ở 1.30.0: thắng khoảng 57% (173 trận), riêng Pythagoras 71% và Gauss 67%. Trận có Wang Đạt hoặc Duck Sin thì không tính điểm rank.
+
+## 1.31.0: Wang Đạt sợ hình tới năm lần
+
+Theo ý chủ game: phải gặp chiêu hình 5 lần mới thuộc (trước là 3), chưa thuộc thì trúng hình đau thêm 30%. Khi thuộc thì chép hết các chiêu hình đã gặp; Chiêu 4 tung lần lượt từng hình, hồi 7 giây chia cho số hình, ít nhất 2 giây.

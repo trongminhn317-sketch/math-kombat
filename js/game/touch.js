@@ -2,6 +2,7 @@
 // Chạm nút chiêu ra bản W, vuốt lên ra bản E. Giữ nút Chiêu 2 của Duck Sin thì hét tiếp. Nút chiêu cuối chỉ hiện khi dùng được, lúc bị đánh thì đổi thành Bung ra.
 import { B, S, EMAX, M } from '../core/const.js';
 import { CH } from '../core/data.js';
+import { hoiHinh } from '../core/sim.js';
 import { C2, PAL, ALT } from '../gfx/c2d.js';
 import { icon, HINH } from '../gfx/icon.js';
 // tâm nút tính từ góc dưới bên phải, đơn vị là điểm ảnh của màn hình cao 375
@@ -110,7 +111,7 @@ export class Touch {
   calm(v) { if (this.quiet !== v) { this.quiet = v; this.root.classList.toggle('calm', v); } }
   refresh(p) {
     const c = CH[p.ch], set = (k, key, v, f) => { const id = k + key; if (this.vis[id] !== v) { this.vis[id] = v; f(this.btn[k], v); } };
-    const cd = [[p.cd1, c.s1.cd], [p.ch === 0 ? (p.ch2 > 0 ? 0 : p.ch2t) : p.cd2, c.s2.cd], [p.cd3, c.s3.cd]]; if (p.hoc) cd.push([p.cd4, c.chep.cd]);
+    const cd = [[p.cd1, c.s1.cd], [p.ch === 0 ? (p.ch2 > 0 ? 0 : p.ch2t) : p.cd2, c.s2.cd], [p.cd3, c.s3.cd]]; if (p.hoc) cd.push([p.cd4, hoiHinh(p.hm)]);
     cd.forEach(([v, m], i) => { const k = 'S' + (i + 1); set(k, 'cd', Math.ceil((v / m) * 40), (e, q) => { e.style.setProperty('--cd', (q / 40) * 360 + 'deg'); e.classList.toggle('wait', q > 0); }); set(k, 's', v > 0 ? Math.ceil(v / 60) : 0, (e, q) => { e.querySelector('span').textContent = q || ''; }); });
     if (this.hoc !== p.hoc) { this.hoc = p.hoc; this.btn.S4.classList.toggle('show', p.hoc > 0); if (p.hoc) { const c = this.btn.S4.querySelector('canvas'), z = 96; c.width = c.height = z; const g = new C2(c.getContext('2d')); g.cam(1, 0, 0); icon(g, ...HINH[p.hoc], z / 2, z / 2, z * 0.29, 0xffffff); } }
     const hurt = inHurt(p) && p.burst === 0 && p.en >= EMAX / 2, full = p.en >= EMAX && !(p.st === S.ATK && p.mv === M.U); this.hurt = hurt; const m = hurt ? 2 : full && !inHurt(p) ? 1 : 0; this.ultOn = m > 0;

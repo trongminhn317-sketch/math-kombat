@@ -52,7 +52,7 @@ export class Foe {
     if (q.t === 'come') { if (q.mine && !g.o.some((b) => b.k === K.MINE || b.k === K.RBC)) return 0; if (this.rest > 0) { this.rest--; return 0; } return gap > 0.5 ? to : 0; }
     if (q.t === 'flee') return g.o.some((b) => b.k === K.RBC && !b.c) ? to ^ (B.L | B.R) : 0;
     if (q.t === 'block') return guard(g, 1);
-    if (q.t !== 'strike') return 0;
+    if (q.t !== 'strike' || (q.til && q.til(g) && this.run < 0)) return 0;   // til: tới lúc đó thì thôi đánh, đứng yên cho người học thử
     if (this.run >= 0) {
       const t = this.run++, last = q.seq[q.seq.length - 1]; if (hurt(p) || t > last[0] + last[1] + 4) { this.run = -1; this.n = 0; this.rest = q.rest ?? 70; return 0; }
       let v = 0; for (const [a, l, m] of q.seq) if (t >= a && t < a + l) v |= m; return v;

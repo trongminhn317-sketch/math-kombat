@@ -244,9 +244,9 @@ function hitCore(g, ai, vi, h) {
     if (v.ch === 6 && v.duck > 0 && v.cbN === 1 && h.cls < 2) { v.duck--; v.cbDen *= 2; ev(g, EV.DUK, vi, 12, v.duck); }   // vịt con nhảy ra đỡ hộ: đòn đầu chỉ còn một nửa
     if (v.ch === 6 && v.vo > 0) { v.cbNum *= 100 + CH[6].glass.vP; v.cbDen *= 100; }   // người thủy tinh
     if (v.ezT > 0) { v.ezT = 0; v.cbNum *= 100 + CH[8].s1.up; v.cbDen *= 100; ev(g, EV.WDT, vi, 2, h.x, h.y); }
-    if (v.ch === 8 && v.so < CH[8].fear.max) {                // sợ hình, tới lần thứ ba thì thuộc luôn
+    if (v.ch === 8) {                                         // sợ hình: chưa thuộc thì đau hơn, khựng lâu hơn; thuộc rồi thì hết sợ, gặp hình mới là thuộc thêm
       const q = hinh(a.ch, h.src);
-      if (q !== 0) { const c = CH[8].fear; soHinh(g, vi, q, h.aid); if (v.so < c.max && v.soH !== h.aid) { v.soH = h.aid; h.hs += c.hs; if (!h.hold) h.kv += c.kv; } }
+      if (q !== 0) { const c = CH[8].fear, sua = v.so; if (sua < c.max) { v.cbNum *= 100 + c.up; v.cbDen *= 100; } soHinh(g, vi, q, h.aid); if (v.so < c.max && v.soH !== h.aid) { v.soH = h.aid; h.hs += c.hs; if (!h.hold) h.kv += c.kv; } }
     }
     a.hits++;
   }
@@ -387,7 +387,7 @@ function startMove(g, i, p, o, mv, v, bon = 0) {   // bon: chiêu thứ tư củ
   if (mv >= M.S1) {
     ev(g, EV.CAST, i, mv, bon ? 2 : v);
     const d = CH[p.ch];
-    if (bon) { if (g.noCd === 0 || (g.noCd === 2 && i === 1)) p.cd4 = d.chep.cd; p.sai = 2; return; }
+    if (bon) { if (g.noCd === 0 || (g.noCd === 2 && i === 1)) p.cd4 = hoiHinh(p.hm); p.sai = 2; return; }
     if (o.ch === 8 && abs(OX[1 - i] - p.x) - 2 * HB <= CH[8].fear.near) soHinh(g, 1 - i, hinh(p.ch, mv === M.U ? 'dU' : mv === M.S1 ? 'd1' : mv === M.S2 ? 'd2' : 'd3'), p.aid);
     if (g.noCd === 0 || (g.noCd === 2 && i === 1)) {      // 1: cả hai, 2: chỉ người chơi 1 (tập với máy)
       if (mv === M.S1) p.cd1 = d.s1.cd; else if (mv === M.S3) p.cd3 = d.s3.cd;
@@ -991,11 +991,17 @@ function stick(g, w, t, self) { g.p[w].ezT = t; ev(g, EV.WDT, w, 1, self, g.p[w]
 // tung lại chiêu hình đã thuộc
 function chep(g, i, p, d) {
   const c = d.chep;
-  if (p.mf === c.s) { const n = spawn(g, K.CHEP, i, p.x + p.face * 1700, 0); n.v = p.hoc; n.vx = p.face * c.list[p.hoc].v; n.aid = p.aid; ev(g, EV.WDT, i, 12, p.hoc, n.x); }
+  if (p.mf === c.s) { const n = spawn(g, K.CHEP, i, p.x + p.face * 1700, 0); n.v = p.hoc; n.vx = p.face * c.list[p.hoc].v; n.aid = p.aid; ev(g, EV.WDT, i, 12, p.hoc, n.x); p.hoc = hinhKe(p.hm, p.hoc); }
   if (p.mf >= c.s + c.r) toIdle(p);
 }
 // thầy gặp một chiêu hình: kêu lên, đủ số lần thì thuộc. Mỗi lần ra chiêu chỉ tính một lần
-function soHinh(g, w, q, aid) { const v = g.p[w]; if (q === 0 || v.soA === aid || v.so >= CH[8].fear.max) return; v.soA = aid; v.so++; if (v.so < CH[8].fear.max) ev(g, EV.WDT, w, 6, v.so, q); else { v.hoc = q; v.cd4 = 0; ev(g, EV.WDT, w, 7, q); } }
+function soHinh(g, w, q, aid) { const v = g.p[w]; if (q === 0) return; const moi = (v.hm >> q & 1) === 0; v.hm |= 1 << q;
+  if (v.so >= CH[8].fear.max) { if (moi) { v.soA = aid; ev(g, EV.WDT, w, 13, q, v.hm); } return; }
+  if (v.soA === aid) return; v.soA = aid; v.so++; if (v.so < CH[8].fear.max) ev(g, EV.WDT, w, 6, v.so, q); else { v.hoc = hinhKe(v.hm, 0); v.cd4 = 0; ev(g, EV.WDT, w, 7, v.hoc, v.hm); } }
+// thuộc nhiều hình thì mỗi lần bấm chiêu thứ tư ra một hình, lần lượt; càng nhiều hình càng mau hồi
+export const soBai = (hm) => { let n = 0; for (let q = 1; q < 7; q++) n += hm >> q & 1; return n; };
+export const hoiHinh = (hm) => Math.max(CH[8].chep.min, Math.floor(CH[8].chep.cd / Math.max(1, soBai(hm))));
+export function hinhKe(hm, q) { for (let k = 1; k < 7; k++) { const z = (q + k - 1) % 6 + 1; if (hm >> z & 1) return z; } return q; }
 // chiêu nào là chiêu Hình: Pythagoras (tam giác, đường chéo, ba hình vuông), Euler (đường thẳng, khối đa diện), Gauss (đa giác)
 export function hinh(ch, src) { return ch === 0 ? (src === 'd1' ? 1 : src === 'd3' ? 2 : src === 'dU' ? 3 : 0) : ch === 1 ? (src === 'd2' ? 4 : src === 'd3' ? 5 : 0) : ch === 2 && src === 'd2' ? 6 : 0; }
 // tốc độ đi: Duck Sin mặc vest thì nặng nề hơn

@@ -54,7 +54,7 @@ export class Match {
     if (this.train.dummy === 'ai') { const L = this.train.level | 0; let b = this.br[i]; if (!b || b.lv !== L) { if (b) b.stop(); b = this.br[i] = new Brain(i, L, this.seed + i * 7 + 1); b.lv = L; } return b.input(this.g); } if (this.br[i]) { this.br[i].stop(); this.br[i] = null; }
     const t = this.train, g = this.g, p = g.p[i], o = g.p[1 - i], bk = o.x > p.x ? B.L : B.R, m = t.dummy; if (m === 'jump') return p.st === S.IDLE && g.f % 8 < 4 ? B.U : 0; const hit = p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.BSTUN || p.st === S.DOWN || p.st === S.RISE || p.st === S.HOLD; if (hit) this.dum.t = 45; else if (this.dum.t > 0) this.dum.t--;
     if (m === 'hinh') { // ra chiêu hình lúc đứng gần, để tập nội tại của Wang Đạt
-      const q = { 0: B.S1W, 1: B.S2W, 2: B.S2W }[p.ch], gap = Math.abs(o.x - p.x) - 2 * HB; if (!q || p.st !== S.IDLE && p.st !== S.WALK) { this.dum.h = 50; return 0; } if (gap > 4 * CELL) return bk ^ 3; this.dum.h = (this.dum.h ?? 50) - 1; if (this.dum.h > 0) return 0; if (this.dum.h < -3) this.dum.h = 80; return q; }
+      const Q = { 0: [B.S1W, B.S3W], 1: [B.S2W, B.S3W], 2: [B.S2W] }[p.ch], q = Q && Q[g.p[1 - i].so % Q.length], gap = Math.abs(o.x - p.x) - 2 * HB; if (!q || p.st !== S.IDLE && p.st !== S.WALK) { this.dum.h = 50; return 0; } if (gap > 4 * CELL) return bk ^ 3; this.dum.h = (this.dum.h ?? 50) - 1; if (this.dum.h > 0) return 0; if (this.dum.h < -3) this.dum.h = 80; return q; }
     if (m === 'block' || (m === 'after' && this.dum.t > 0)) return hit ? bk : guard(g, i);
     if (m === 'hitback' && this.dum.t > 0 && (p.st === S.IDLE || p.st === S.WALK)) { this.dum.t = 0; return B.E; } return 0;
   }
