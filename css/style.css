@@ -206,3 +206,7 @@ input[type=text] { user-select:text; -webkit-user-select:text; border:0; border-
 .ltc { flex:none } .tabs .mamt { order:9 } .ltc button.on:nth-child(2) { background:#1d7f8c; color:#fff } .tab.kho { width:2.6rem; height:2.6rem; padding:0!important; justify-content:center; border-radius:50%; background:#2b2e38; color:#ffd23f; font:400 1.2rem var(--big) } .lk .gi { font-weight:800; font-size:.8rem; opacity:.75; margin-right:.1rem }
 .lrn .lk .pb.k,.lrn .lk .pb.ul { font-size:.62rem; letter-spacing:-.02em }
 .touch.qt .trb { left:calc(50% + 1.8rem); right:auto } .touch.qt .trp { left:50%; right:auto; margin:0; transform:translateX(-50%); max-width:none }
+/* nút bỏ qua cắt cảnh, chỉ có ở luyện tập */
+.boqua { position:absolute; z-index:60; right:calc(var(--sr) + 1.1rem); top:calc(var(--st) + 4.2rem); padding:.5rem 1.1rem; min-height:2.7rem; font-size:1.05rem; font-weight:800; color:#fff; background:#12141ccc; border:0; border-radius:.45rem; box-shadow:0 0 0 .12rem #ffffffb0; cursor:pointer; touch-action:none }
+.boqua:active { transform:translateY(1px) }
+.catc .trn > :not(.trb, .trp) { visibility:hidden }

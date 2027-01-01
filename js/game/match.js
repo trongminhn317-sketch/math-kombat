@@ -28,15 +28,15 @@ export class Match {
     this.br = this.ctl.map((c, i) => (c.t === 'ai' ? new Brain(i, c.level, this.seed + i * 7 + 1, c.over) : null)); this.meter.reset(); this.snapPrev();
   }
   // chế độ Học chơi thay cả ván bằng một ván dựng sẵn mà không phải nạp lại hình
-  adopt(g) { this.g = g; this.f0 = g.f; this.inA.length = this.inB.length = this.snaps.length = this.evs.length = 0; this.over = 0; this.fin = null; this.endT = 0; this.dmg = [this.sum(0), this.sum(1)]; this.meter.reset(); this.snapPrev(); this.sc.reset(); }
+  adopt(g) { this.app.snd.cat(); this.g = g; this.f0 = g.f; this.inA.length = this.inB.length = this.snaps.length = this.evs.length = 0; this.over = 0; this.fin = null; this.endT = 0; this.dmg = [this.sum(0), this.sum(1)]; this.meter.reset(); this.snapPrev(); this.sc.reset(); }
   sum(i) { const p = this.g.p[i]; return SRC.map((k) => p[k]); }
   start() {
     if (this.net) this.bg();
     const sc = this.sc, o = this.o; sc.load(o.c[0], o.c[1], o.stage); sc.hud.names = o.names || null; sc.hud.you = o.you ?? -1; sc.hud.hide = 0; sc.hud.keys = this.labels(); this.app.snd.music('stage' + o.stage); this.run = 1; this.last = 0; this.raf = requestAnimationFrame(this.loop); this.app.input.layouts = this.ctl.filter((c) => c.t === 'me' && c.keys).map((c) => c.keys); this.app.input.on = 1; this.app.input.clear();
   }
   labels() { if (this.app.isTouch) return null; const L = this.ctl.map((c) => { if (c.t !== 'me' || !c.keys) return null; const m = this.app.set.keys[c.keys]; return [keyName(m.S1), keyName(m.S2), keyName(m.S3), keyName(m.S4), keyName(m.S5), keyName(m.S6)]; }); return L[0] || L[1] ? L : null; }
-  stop() { this.run = 0; if (this.offBg) this.offBg(); cancelAnimationFrame(this.raf); this.br.forEach((b) => b && b.stop()); this.app.input.on = 0; if (this.net) this.net.close && this.net.close(); }
-  again(o = {}) { this.br.forEach((b) => b && b.stop()); Object.assign(this.o, o); if (!o.seed) this.o.seed = 0; if (this.o.rd && this.o.pool) Object.assign(this.o, boc(this.o.sel, this.o.pool)); this.make(); this.sc.load(this.o.c[0], this.o.c[1], this.o.stage); this.paused = 0; this.app.input.on = 1; this.app.input.clear(); this.app.snd.music('stage' + this.o.stage); }
+  stop() { this.run = 0; if (this.bo) this.nutBo(); this.app.snd.cat(); if (this.offBg) this.offBg(); cancelAnimationFrame(this.raf); this.br.forEach((b) => b && b.stop()); this.app.input.on = 0; if (this.net) this.net.close && this.net.close(); }
+  again(o = {}) { this.app.snd.cat(); this.br.forEach((b) => b && b.stop()); Object.assign(this.o, o); if (!o.seed) this.o.seed = 0; if (this.o.rd && this.o.pool) Object.assign(this.o, boc(this.o.sel, this.o.pool)); this.make(); this.sc.load(this.o.c[0], this.o.c[1], this.o.stage); this.paused = 0; this.app.input.on = 1; this.app.input.clear(); this.app.snd.music('stage' + this.o.stage); }
   pause(v) { this.paused = v ? 1 : 0; this.app.input.on = v ? 0 : 1; this.app.input.clear(); this.app.touch.release(); this.app.snd.duck(v ? 0.35 : 1); }
   snapPrev() { for (let i = 0; i < 2; i++) { this.prev[i].x = this.g.p[i].x; this.prev[i].y = this.g.p[i].y; } }
 
@@ -58,6 +58,12 @@ export class Match {
     if (m === 'block' || (m === 'after' && this.dum.t > 0)) return hit ? bk : guard(g, i);
     if (m === 'hitback' && this.dum.t > 0 && (p.st === S.IDLE || p.st === S.WALK)) { this.dum.t = 0; return B.E; } return 0;
   }
+  // luyện tập: cắt cảnh dài thì hiện nút Bỏ qua. Bấm là chạy nốt các khung đứng hình ngay lập tức, nên bài học và mẫu vẫn đếm khung đúng
+  nutBo() {
+    const g = this.g, v = this.run && this.train && !this.net && g.fz > 40 && CH[g.p[g.fzBy].ch].u.cut; if (!v === !this.bo) return; this.app.root.classList.toggle('catc', !!v); if (!v) { this.bo.remove(); this.bo = null; return; }
+    const b = (this.bo = document.createElement('button')); b.type = 'button'; b.className = 'boqua'; b.textContent = 'Bỏ qua »'; b.tabIndex = -1; b.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); this.boQua(); }; b.onclick = (e) => { e.stopPropagation(); this.boQua(); }; this.app.root.append(b);
+  }
+  boQua() { const g = this.g, c = this.sc.cine; if (this.paused || g.fz < 2) return; let n = 0; while (g.fz > 1 && n++ < 600) this.tick(); if (c.sup) c.sup.t = Math.max(c.sup.t, c.sup.cut); this.app.snd.cat(); this.nutBo(); }
   // ---------- một khung luật ----------
   tick() {
     const g = this.g; if (this.net) { const r = this.net.advance(() => { const v = this.app.input.on ? this.me(this.ctl[this.o.you]) : 0; this.app.input.next(); return v; }); if (!r) return false; this.snapPrevNet(); this.after(r); return true; }
@@ -80,7 +86,7 @@ export class Match {
     else if (this.speed === 1 && Math.abs(this.hz - T0) < 1.3 && !this.net) { n = Math.max(1, Math.min(4, Math.round(dt / T0))); vis = n; }
     else { this.acc += (dt / T0) * this.speed * (this.net ? this.net.rate : 1); n = Math.min(this.net ? 6 : 4, Math.floor(this.acc)); this.acc -= n; if (this.acc > 2) this.acc = 0; al = this.acc; vis *= this.speed; }
     for (let i = 0; i < n; i++) if (!this.tick()) break;
-    const ev = this.evs; for (const e of ev) { this.app.snd.event(this.g, e, this.o.you ?? -1); this.feel(e); }
+    if (this.train) this.nutBo(); const ev = this.evs; for (const e of ev) { this.app.snd.event(this.g, e, this.o.you ?? -1); this.feel(e); }
     this.sc.update(this.g, Math.min(4, vis), ev, { al, prev: this.prev, boxes: this.boxesOn ? drawBoxes : null, side: this.side, pad: this.pad, top: this.top, low: this.o.touchI !== undefined && !this.pad ? this.app.touch.strip : 0 }); if (ev.length) ev.length = 0; this.sc.paint(this.g); this.perf(dt); if (this.o.touchI !== undefined && this.app.touch.on) { const g = this.g; this.app.touch.refresh(g.p[this.o.touchI]); this.app.touch.calm((g.ph === PH.INTRO && g.round === 1 && g.pt < 96) || g.ph === PH.OVER || g.ph === PH.MATCH); } this.onFrame && this.onFrame(this);
   }
   // đấu online mà chuyển sang thẻ khác: một luồng phụ giữ nhịp để bạn kia không bị đứng hình

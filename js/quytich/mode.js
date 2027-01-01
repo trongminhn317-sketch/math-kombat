@@ -39,11 +39,11 @@ export class QMatch {
     this.v.setMap(S.mi, (S.round - 1) % 3); this.v.reset(S); }
   start() { const a = this.app; this.build(); if (this.net) this.bg(); this.pad.setChar(Math.max(0, this.o.ch[Math.max(0, this.o.you)])); if (mem.done) this.pad.used = { up: 1, aim: 1 }; this.run = 1; a.input.on = 1; a.input.clear(); this.pad.play(1); this.mus(); this.v.update(this.S, 0, 1, false); this.v.draw(this.S, 1, 1); this.last = 0; this.raf = requestAnimationFrame(this.loop); }
   // luyện tập: đưa hai người về chỗ; doi là đổi sàn hay đổi người tập giữa chừng
-  datLai() { this.build(); this.v.update(this.S, 0, 1, false); }
+  datLai() { this.app.snd.cat(); this.build(); this.v.update(this.S, 0, 1, false); }
   doi(o) { Object.assign(this.o, o); this.o.c = this.o.ch.map((c) => CHARS[c].g); this.build(); this.mus(); this.v.update(this.S, 0, 1, false); this.v.draw(this.S, 1, 1); }
   mus() { this.app.snd.music(MUS[this.S.mi]); }   // một bài nhạc cho cả trận, đổi map giữa chừng thì nhạc vẫn chạy liền
   thoi() { for (const b of this.bot || []) if (b) b.stop(); }
-  stop() { this.run = 0; this.thoi(); if (this.o.tap && this.o.tap.thoi) this.o.tap.thoi(); if (this.offBg) this.offBg(); if (this.net) this.net.close(); cancelAnimationFrame(this.raf); clearTimeout(this.xt); this.pad.destroy(); this.x.remove(); this.x.width = this.x.height = 0; this.app.input.on = 0; this.app.snd.duck(1); this.v.fx.clear(); if (this.o.onStop) this.o.onStop(this); }
+  stop() { this.run = 0; this.app.snd.cat(); this.thoi(); if (this.o.tap && this.o.tap.thoi) this.o.tap.thoi(); if (this.offBg) this.offBg(); if (this.net) this.net.close(); cancelAnimationFrame(this.raf); clearTimeout(this.xt); this.pad.destroy(); this.x.remove(); this.x.width = this.x.height = 0; this.app.input.on = 0; this.app.snd.duck(1); this.v.fx.clear(); if (this.o.onStop) this.o.onStop(this); }
   pause(v) { this.paused = v ? 1 : 0; this.app.input.on = v ? 0 : 1; this.app.input.clear(); this.pad.play(!v); this.app.snd.duck(v ? 0.35 : 1); this.last = 0; }
   // bảng menu lúc chơi mạng: trận vẫn chạy, chỉ ngừng nhận nút của máy mình
   hands(v) { this.app.input.on = v ? 1 : 0; this.app.input.clear(); this.pad.play(v); }

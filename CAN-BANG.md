@@ -283,3 +283,6 @@ Chiêu 2 không còn nằm trong lượt "ba chiêu một lần sai đề" nữa
 1.34.1: hình của đề ai chế trước đó lần nào cũng đóng dấu SAI ĐỀ dù luật tính là đúng. Nay đề đúng in đề giải được và đóng dấu ĐÚNG ĐỀ.
 
 1.35.0: dựng lại cắt cảnh chiêu cuối của Wang Đạt thành năm cảnh. Chỉ đổi hình và tiếng; độ dài, sát thương giữ nguyên.
+
+1.35.1: đổi ván hay rời trận thì tiếng còn dở của ván cũ tắt theo (luyện tập, Quỹ Tích, Sổ định lý). Chiêu cuối của Wang Đạt rơi khối chữ nổi và con dấu thay cho bảng giấy; tầm trúng, sát thương giữ nguyên.
+Luyện tập có nút Bỏ qua lúc cắt cảnh; đấu thật thì không.

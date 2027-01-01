@@ -1,6 +1,7 @@
 // Tiếng cho từng việc xảy ra trong trận, dùng lại bộ tiếng của game.
 import { M } from '../core/const.js';
-export function snd(so, sc, S, e) {
+export function snd(so, sc, S, e) { if (so.s) so.s.tran(() => keu(so, sc, S, e)); }
+function keu(so, sc, S, e) {
   if (!so.s || !so.set.sfx) return; const f = so.fx, s = so.s, i = e.i, id = i >= 0 ? S.p[i].ch : 0, ch = id === 7, cam = sc.cam ? sc.cam.x || 0 : 0, P = Math.max(-0.8, Math.min(0.8, (e.x - cam) / 900)) || 0, L = (a, b = 0) => f.lagrange({ a, b }, P);
   try { switch (e.k) {
     case 'go': s.drum('kick', { g: 1 }); s.drum('school', { g: 0.9, rate: 1.1, rev: 0.4 }); s.drum('crash', { g: 0.45 }); for (const q of [196, 294, 392]) s.note('reed', q, { g: 0.12, d: 0.28, rev: 0.4, r: 0.2 }); break;

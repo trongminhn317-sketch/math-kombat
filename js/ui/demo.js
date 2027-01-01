@@ -7,10 +7,11 @@ export { DEMO, BASIC } from '../data/scenes.js';
 export class Demo {
   constructor(app, box) { this.app = app; this.box = box; this.on = 0; }
   mount() { const a = this.app; a.getScene(); this.box.prepend(a.cv); a.demoBox = this.box; a.sizeScene(); this.sc = a.scene; this.on = 1; }
-  unmount() { const a = this.app; if (!this.on) return; this.on = 0; a.root.insertBefore(a.cv, a.root.firstChild); a.demoBox = null; a.demo = 0; }
+  unmount() { const a = this.app; if (!this.on) return; this.on = 0; a.snd.cat(); a.root.insertBefore(a.cv, a.root.firstChild); a.demoBox = null; a.demo = 0; }
   // k: 'pas', 0..2, 3 (chiêu cuối), { basic }, { combo }
   play(c, k, v = 0) { const D = DEMO[c]; let s; if (k === -1) s = D.pas(); else if (k === 3) s = D.u; else if (typeof k === 'number') s = D['s' + (k + 1)][v]; else if (k.combo !== undefined) s = combo(c, k.combo); else s = f(k.basic[2], 70, { gap: k.basic[3] }); this.c = c; this.s = s; this.D = D; this.hold = 0; this.again(1); this.app.demo = 1; }
   again(first) {
+    this.app.snd.cat();
     const { c, s, D, sc } = this, g = newMatch({ c0: c, c1: D.opp, stage: D.st, live: 0, seed: 7 + (this.k = (this.k || 0) + 1), wins: 2, train: 1, skipIntro: 1, infEn: s.en || k3(s) ? 1 : 0, noCd: 1, regen: 0, noTime: 1 }); if (first) sc.load(c, D.opp, D.st); else sc.reset(); sc.hud.hide = 1;
     let n = 0; while (g.ph !== PH.FIGHT && n++ < 300) step(g, 0, 0); stand(g, s); if (s === D.u) g.p[0].en = EMAX; for (let i = 0; i < 24; i++) { step(g, 0, 0); sc.update(g, 1, g.ev, {}); } this.g = g; this.t = 0; this.acc = 0; this.wait = 0.25;
   }
