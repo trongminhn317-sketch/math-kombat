@@ -37,7 +37,7 @@ export class Sfx {
       default: break;
     }
   }
-  fanfare(ch, pan = 0) { const root = [293.7, 311.1, 329.6, 261.6, 349.2, 277.2, 293.7, 370][ch], s = this.s, t = s.c.currentTime; const q = [[0, 0], [4, 0.13], [7, 0.26], [12, 0.39], [7, 0.62], [12, 0.75]]; for (const [n, d] of q) { s.note('reed', root * st(n), { t: t + d, d: n === 12 && d > 0.7 ? 0.9 : 0.12, g: 0.16, pan, rev: 0.3, r: 0.2 }); s.note('lyre', root * st(n) * 2, { t: t + d, g: 0.2, pan, rev: 0.3 }); } s.drum('crash', { t: t + 0.75, g: 0.3, rev: 0.2 }); s.drum('dum', { t, g: 0.6 }); s.drum('dum', { t: t + 0.39, g: 0.6 }); s.drum('dum', { t: t + 0.75, g: 0.8, rate: 0.8 }); }
+  fanfare(ch, pan = 0) { const root = [293.7, 311.1, 329.6, 261.6, 349.2, 277.2, 293.7, 370, 329.6][ch], s = this.s, t = s.c.currentTime; const q = [[0, 0], [4, 0.13], [7, 0.26], [12, 0.39], [7, 0.62], [12, 0.75]]; for (const [n, d] of q) { s.note('reed', root * st(n), { t: t + d, d: n === 12 && d > 0.7 ? 0.9 : 0.12, g: 0.16, pan, rev: 0.3, r: 0.2 }); s.note('lyre', root * st(n) * 2, { t: t + d, g: 0.2, pan, rev: 0.3 }); } s.drum('crash', { t: t + 0.75, g: 0.3, rev: 0.2 }); s.drum('dum', { t, g: 0.6 }); s.drum('dum', { t: t + 0.39, g: 0.6 }); s.drum('dum', { t: t + 0.75, g: 0.8, rate: 0.8 }); }
 
   // ----- sự kiện trong trận: g trạng thái, e sự kiện, x: vị trí trái phải -1..1 -----
   event(g, e, pan) {
@@ -54,7 +54,7 @@ export class Sfx {
       case EV.BLOCK: if (this.ok('bk' + p, 0.03)) { this.thump(230, 110, 0.09, 0.42, P); s.drum('wood', { g: 0.5, pan: P, rate: R(0.5, 0.56) }); s.nz({ b: s.pink, f: 520, q: 0.8, d: 0.12, g: 0.9, pan: P }); if (e.d > 0) this.thump(130, 60, 0.16, 0.4, P); } break;
       case EV.WHOOSH: if (e.a === 20) { this.whoosh(700, 2000, 0.08, 0.16, P); break; } if (e.a === M.E && g.p[p].ch === 6) { s.clip('bua', { g: 1.1, pan: P, rev: 0.12 }); s.drum('dum', { t: now + 0.09, g: 0.28, rate: 0.8, pan: P }); } if (e.a === M.E || e.a === M.JE) this.whoosh(360, 1300, 0.2, 0.32, P); else if (e.a === M.D) this.whoosh(420, 2400, 0.2, 0.28, P); else if (e.a === M.T) this.whoosh(300, 700, 0.12, 0.2, P); else this.whoosh(800, 2300, 0.1, 0.22, P); break;
       case EV.CAST: this.cast(g, g.p[p].ch, e.a, e.b, P); break;
-      case EV.SUPER: { s.nz({ f: 200, f1: 5200, q: 0.7, a: 0.5, d: 0.12, g: 0.34 }); s.tone({ f: 55, f1: 110, d: 0.6, a: 0.3, g: 0.4 }); s.drum('crash', { g: 0.4, rev: 0.3 }); s.drum('school', { g: 0.75, rate: 0.75, rev: 0.3 }); const c = g.p[p].ch, root = [146.8, 155.6, 164.8, 130.8, 174.6, 138.6, 146.8, 185][c]; this.arp(c === 3 ? 'reed' : 'bell', [root, root * st(7), root * 2, root * 2 * st(4), root * 2 * st(7), root * 4], 0.06, 0.24, 0, c === 3 ? { d: 0.2 } : {}); break; }
+      case EV.SUPER: { s.nz({ f: 200, f1: 5200, q: 0.7, a: 0.5, d: 0.12, g: 0.34 }); s.tone({ f: 55, f1: 110, d: 0.6, a: 0.3, g: 0.4 }); s.drum('crash', { g: 0.4, rev: 0.3 }); s.drum('school', { g: 0.75, rate: 0.75, rev: 0.3 }); const c = g.p[p].ch, root = [146.8, 155.6, 164.8, 130.8, 174.6, 138.6, 146.8, 185, 164.8][c]; if (c === 8) { [['wtho1', 12], ['wtho2', 80], ['wtho3', 148], ['wnhung', 216]].forEach(([k, f]) => s.clip(k, { t: now + f / 60, g: 1, rev: 0.12 })); for (let i = 0; i < 58; i++) s.drum('tek', { t: now + 0.2 + i * 0.058 + R(0, 0.02), g: 0.1, rate: R(1.5, 2) }); } this.arp(c === 3 ? 'reed' : 'bell', [root, root * st(7), root * 2, root * 2 * st(4), root * 2 * st(7), root * 4], 0.06, 0.24, 0, c === 3 ? { d: 0.2 } : {}); break; }
       case EV.LAUNCH: this.whoosh(300, 2600, 0.3, 0.3, P); s.tone({ f: 220, f1: 700, d: 0.22, g: 0.12, pan: P, type: 'triangle' }); break;
       case EV.LAND: this.thump(110, 50, 0.08, 0.3, P); this.paper(0.12, 0.07, P, 1400); break;
       case EV.JUMP: this.whoosh(500, 1500, 0.14, 0.14, P); break;
@@ -86,6 +86,7 @@ export class Sfx {
       case EV.FER: this.fermat(e, P); break;
       case EV.DUK: this.duck(e, P); break;
       case EV.LAG: this.lagrange(e, P); break;
+      case EV.WDT: this.wang(g, e, P); break;
       case EV.STAGE: this.stage(e, P); break;
       case EV.ENERGY: this.arp('lyre', [440, 660, 880], 0.05, 0.3, P); break;
       case EV.NOPE: if (this.ok('no', 0.15)) this.ui('err'); break;
@@ -169,6 +170,24 @@ export class Sfx {
       default: break;
     }
   }
+  // Wang Đạt: gõ phím, dán giấy, và giọng thầy
+  wang(g, e, P) {
+    const s = this.s, now = s.c.currentTime; switch (e.a) {
+      case 1: this.ping(988, 0.22, P); this.slap(1600, 0.05, 0.3, P); if (!e.b) s.clip('wez', { g: 0.9, pan: P, rev: 0.12 }); else this.arp('reed', [330, 262], 0.1, 0.16, P, { d: 0.14 }); break;
+      case 2: this.arp('bell', [988, 1318, 1568], 0.03, 0.26, P); this.slap(1100, 0.07, 0.4, P); this.boomy(0.4, P); break;
+      case 3: this.paper(0.24, 0.12, P); break;
+      case 4: this.paper(0.3, 0.2, P); this.arp('reed', [392, 370, 349], 0.09, 0.15, P, { d: 0.12 }); break;
+      case 5: this.arp('lyre', [523, 784, 523, 784], 0.05, 0.28, P); this.whoosh(500, 2600, 0.2, 0.4, P); if (e.b) { this.whoosh(2600, 500, 0.24, 0.5, P); this.boomy(0.4, P); } break;
+      case 6: s.clip('wchet', { g: 1, pan: P, rev: 0.1 }); s.clip('whinh', { t: now + 0.48, g: 1.15, pan: P, rev: 0.35 }); break;
+      case 7: s.clip('wchet', { g: 1, pan: P, rev: 0.1 }); s.clip('wthuoc', { t: now + 0.6, g: 1.1, pan: P, rev: 0.2 }); this.arp('bell', [523, 659, 784, 1046], 0.06, 0.24, P); break;
+      case 8: this.boomy(0.7 + e.b * 0.1, P); this.thump(170 - e.b * 24, 36, 0.3, 0.85, P); s.drum('wood', { g: 0.5, rate: 0.55, pan: P }); this.paper(0.3, 0.16, P); break;
+      case 9: s.drum('tek', { g: 0.5, rate: 0.9 }); s.tone({ f: 262, f1: 247, d: 0.4, g: 0.12 }); break;
+      case 10: this.boomy(1, P); s.drum('crash', { g: 0.5, rev: 0.4 }); s.drum('school', { g: 0.6, rate: 0.7 }); if (e.b === 1) s.clip('wez', { g: 1.2, rev: 0.3 }); else this.arp(e.b ? 'reed' : 'bell', e.b ? [392, 370, 349, 294] : [523, 659, 784, 1046, 1318], e.b ? 0.14 : 0.05, 0.28, 0, e.b ? { d: 0.18 } : {}); break;
+      case 12: this.arp('lyre', [392, 523, 659], 0.04, 0.34, P); this.whoosh(500, 2400, 0.24, 0.4, P); break;
+      case 13: this.ping(659, 0.14, P); break;
+      default: break;
+    }
+  }
   fermat(e, P) {
     const s = this.s, now = s.c.currentTime; switch (e.a) {
       case 0: this.ping(1175, 0.16, P); s.tone({ f: 587, f1: 587, d: 0.3, a: 0.05, g: 0.08, pan: P }); break;
@@ -208,6 +227,7 @@ export class Sfx {
       case 4: if (e.a === 0) this.paper(0.3, 0.3, 0); else if (e.a === 1) { s.drum('wood', { g: 0.34, rate: 0.7, pan: P }); this.paper(0.24, 0.12, P); } else this.arp('bell', [659, 784, 988, 1318], 0.06, 0.24, P); break;
       case 5: if (e.a === 0) this.paper(0.3, 0.3, 0); else if (e.a === 1) { s.note('bell', [587.3, 740, 880][e.b], { g: 0.24 }); s.drum('wood', { g: 0.2, rate: 1.1 }); } else if (e.a === 3) this.arp('bell', [587.3, 740, 880, 1174.7, 1480], 0.05, 0.2, 0); else this.arp('lyre', [880, 1174.7, 1480, 1760], 0.05, 0.3, 0); break;
       case 6: if (e.a === 0) this.arp('bell', [784, 659, 523.3, 392], 0.09, 0.18, 0); else if (e.a === 1) s.nz({ b: s.pink, f: 520, f1: 240, q: 0.6, a: 0.3, hold: 1.4, d: 0.8, g: 0.34 }); break;
+      case 7: if (e.a === 0) { s.tone({ f: 180, f1: 900, d: 1.2, a: 0.9, g: 0.16, type: 'sawtooth', lp: 1800 }); this.ping(1320, 0.14, 0); } else if (e.a === 1) { s.tone({ f: 1400, f1: 300, d: 0.3, g: 0.22, type: 'sawtooth', lp: 2600 }); s.tone({ f: 120, f1: 96, d: 1.5, a: 0.02, g: 0.2, type: 'sawtooth', lp: 900 }); s.nz({ f: 3200, f1: 1800, q: 1.2, a: 0.02, hold: 1.2, d: 0.3, g: 0.16 }); } break;
       default: break;
     } void t;
   }

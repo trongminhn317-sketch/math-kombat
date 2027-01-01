@@ -1,9 +1,9 @@
 {
   "name": "math-kombat",
-  "version": "1.28.1",
+  "version": "1.29.0",
   "private": true,
   "type": "module",
-  "description": "Math Kombat - game đối kháng 8 nhân vật, chơi trên trình duyệt",
+  "description": "Math Kombat - game đối kháng 9 nhân vật, chơi trên trình duyệt",
   "scripts": {
     "test": "node tools/test-rules.mjs && node tools/test-touch.mjs && node tools/test-determinism.mjs && node tools/test-learn.mjs && node tools/test-quytich.mjs && node tools/test-net-quytich.mjs",
     "balance": "node tools/balance.mjs"

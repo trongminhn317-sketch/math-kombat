@@ -1,5 +1,5 @@
 // Hằng số chung của luật đấu. Mọi vị trí, tốc độ đều là SỐ NGUYÊN để hai máy không bao giờ tính lệch nhau.
-export const VER = '1.7';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
+export const VER = '1.8';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
 export const FPS = 60;
 export const CELL = 1200;          // 1 ô = 1200 đơn vị
 export const NC = 24;              // sàn 24 ô
@@ -65,6 +65,10 @@ export const K = {
   PLN: 25,    // đa thức nội suy của Lagrange: thẳng qua hai nút, cong qua ba nút
   RBC: 26,    // đường ràng buộc g = 0 của Lagrange
   TRJ: 27,    // tam giác đều của ba thiên thể
+  EZ: 28,     // mũi tên "⇒ ez" của Wang Đạt
+  DE: 29,     // tờ đề nằm chờ trên sàn
+  CHEP: 30,   // chiêu Hình chép lại của đối thủ
+  THO: 31,    // bài thơ của chiêu cuối: ba câu rơi như gạch rồi tới câu kết
 };
 
 // Giai đoạn trận
@@ -82,4 +86,5 @@ export const EV = {
   FER: 48,   // Fermat. a = 0 lơ lửng, 1 bút quay đầu, 2 bắt lại bút, 3 ngắm tia, 4 dán lời ghi, 5 thêm một trang, 6 năm 1995, 7 thu nhỏ, 8 lớn lại, 9 rơi bút
   DUK: 49,   // Duck Sin. a = 0 kính rơi xuống, 1 mặc vest, 2 hết vest, 3 xe tới, 4 xe đâm, 5 bắt đầu hét, 6 nhảy lên nóc xe, 7 dứt tiếng hét, 8 hét tan vật bay, 9 nháy đèn, 10 đứng hình, 11 thêm vịt con, 12 vịt con đỡ hộ, 13 gọi bạn, 14 một tiếng SƠN, 15 thả đàn vịt, 16 vịt khổng lồ húc
   LAG: 50,   // Lagrange. a = 1 thêm một ô vuông (b: đã có mấy), 2 đủ bốn ô (b: lần thứ mấy, c: thưởng), 3 kẻ dây cung (b: bản, c: x đầu, d: x cuối), 4 tiếp tuyến tại c, 5 khóa nút nội suy, 6 vạch ràng buộc, 7 λ kéo hoặc đẩy, 8 khóa tam giác, 9 một thiên thể đập, 10 tam giác sập, 11 đa thức hết đường, 12 đạn tắt ở vạch quanh mình
+  WDT: 51,   // Wang Đạt. a = 1 dính chữ ez (b: 1 là dính ngược vào mình), 2 chữ ez vỡ, 3 tờ đề chạm sàn, 4 dẫm phải đề, 5 bị đảo nút (b: 1 là đổi cả chỗ), 6 "Thôi chết, hình!", 7 thuộc hình rồi (b: chiêu chép được), 8 một câu thơ rơi xuống, 9 "nhưng…", 10 câu kết (b: kết nào), 11 ra chiêu sai đề, 12 tung hình chép, 13 hết đảo nút
 };

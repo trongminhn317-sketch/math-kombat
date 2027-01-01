@@ -32,7 +32,7 @@ export const top = (app, title, ...ex) => h('header.top', null, btn('‹', () =>
 
 // ---------- trang đầu ----------
 export function title(app) {
-  const order = [0, 3, 1, 2, 4, 5, 7], cast = new Cast(app, order), row = h('div.cast', null, cast.cv, order.map((c, i) => h('button.who', { type: 'button', 'aria-label': INFO[c].name, 'data-snd': 'pick', style: vars(c), on: { click: () => cast.play(i) } }, h('span', null, INFO[c].name))));
+  const order = [0, 3, 1, 8, 2, 4, 5, 7], cast = new Cast(app, order), row = h('div.cast', null, cast.cv, order.map((c, i) => h('button.who', { type: 'button', 'aria-label': INFO[c].name, 'data-snd': 'pick', style: vars(c), on: { click: () => cast.play(i) } }, h('span', null, INFO[c].name))));
   const L = (w, k) => h('span.lw', null, ...[...w].map((c, i) => h('span.ch', { 'data-t': c, style: { '--c': PAL[(i + k) % NCH].m, '--r': [-5, 3, -2, 4, -3, 5][(i * 2 + k) % 6] + 'deg', '--i': i + k * 4 } }, c)));
   const two = !app.isTouch || app.input.pads().length > 1; const it = (t, sub, fn, cls = '') => h('button.btn.item', { type: 'button', cls, on: { click: fn } }, h('b', null, t), h('small', null, sub));
   const menu = h('nav.menu', null, it('Đấu với máy', 'Ba mức, chọn người và sàn', () => app.go('pick', { mode: 'ai' }), 'c0 def'), it('Chơi với bạn bè', 'Tạo phòng, gửi đường dẫn là vào', () => app.go('online'), 'c1'), two ? it('Hai người một máy', 'Chung bàn phím hoặc tay cầm', () => app.go('pick', { mode: 'two' }), 'c2') : null, it('Quỹ Tích', 'Nhảy cả trên không, trúng là văng', () => openQT(app), app.set.qt ? 'c6' : 'c6 chua'), it('Vượt ải', `Hạ lần lượt ${chu(roster().length + 1)} đối thủ`, () => app.go('arcade'), 'c3'), it('Luyện tập', 'Học từng chiêu, từng combo của mỗi người', () => moTap(app), 'c4'), it('Sổ định lý', 'Mỗi chiêu là một định lý, xem thử được', () => app.go('book', { ch: 0 }), 'c5'));
@@ -135,7 +135,7 @@ export function news(app) {
   const el = h('div.paper.ask.chao.moi', null, h('h3', null, MOI.ten), h('p', null, MOI.mo), h('ul.help', null, ...MOI.dong.map(([t, x]) => h('li', null, h('b', null, t), h('p', null, typeof x === 'function' ? x(T) : x)))), h('div.row', null, btn('Đóng', () => M.close(), '', { 'data-snd': 'back' }), btn(MOI.nut, () => { M.close(); DI[MOI.di](app); }, 'main def')));
   const M = app.modal(el, { cls: 'dim', onClose: () => { app.set.moi = MOI.so; app.save(); } }); return M;
 }
-const DI = { openQT };
+const DI = { openQT, chonWD: (app) => { app.set.last[0] = 8; app.go('pick', { mode: 'ai' }); } };
 
 // ---------- cài đặt ----------
 // nút cứu khi mất tiếng, kèm một dòng tình trạng để quay màn hình gửi lại là biết kẹt ở đâu

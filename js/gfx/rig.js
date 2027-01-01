@@ -5,7 +5,7 @@ import { KEYS, targetPose, STANCE } from './poses.js';
 import { S, M } from '../core/const.js';
 
 // đỉnh đầu (kể cả mũ, tóc) cao bao nhiêu khi đứng thủ
-export const TOP = [255, 288, 328, 268, 268, 262, 238, 266];
+export const TOP = [255, 288, 328, 268, 268, 262, 238, 266, 262];
 const IK = { r1: 0, r2: 0, x: 0, y: 0, hx: 0, hy: 0, st: 1 };
 function ik(jx, jy, tx, ty, l1, l2, bend) {
   let dx = tx - jx, dy = ty - jy, d = Math.hypot(dx, dy) || 0.01; const mx = (l1 + l2) * 0.998, st = d > mx ? Math.min(1.4, d / mx) : 1, a = l1 * st, b = l2 * st;
@@ -42,6 +42,7 @@ export class Rig {
     // tay sau
     let q = ik(sbx, sby, sbx + P.bx, sby + P.by, K.a1, K.a2, 1); const ba = [q.r1, q.r2, q.x, q.y, q.st, q.hx, q.hy]; this.back = [q.hx, q.hy];
     this.part('arm1b', sbx, sby, ba[0], 1, ba[4]); this.part('arm2b', ba[2], ba[3], ba[1], 1, ba[4]);
+    if (c === 8 && !this.typ) this.part('prop2', q.hx + 2, q.hy + 4, P.px);   // laptop cầm ở tay sau
     if (c === 5) { if (!this.noq) this.part('prop2', q.hx, q.hy, P.px); this.nib = [q.hx - Math.sin(P.px) * 23, q.hy + Math.cos(P.px) * 23]; }   // noq: bút đang bay ngoài sân
     if (c === 4 && this.dove !== 0) this.dovePart(q.hx, q.hy);
     // chân
@@ -51,16 +52,16 @@ export class Rig {
     // thân
     if (c === 2) { const f = this.flare * 0.5; this.part('skb', hx - 2, hy - 2, P.ta * 0.4 + this.lag * 0.34 + 0.03 + f * 0.3, 1 + Math.max(0, f) * 0.25, 1); this.part('skf', hx + 2, hy - 2, P.ta * 0.35 + this.lag * 0.2 - f * 0.2, 1, 1); }
     const [ex, ey] = at(4, -K.T + K.headY), hr = P.ta * 0.45 + P.hd; if (c === 5 || c === 7) this.part('hb', ex, ey, hr + this.lag * 0.3 + this.flare * 0.08);
-    this.part('body', hx, hy, P.ta); if (c === 3 || c === 5 || c === 7) this.part('collar', nx, ny + 10, P.ta);
+    this.part('body', hx, hy, P.ta); if (c === 8) { const [cx, cy] = at(1, -40); this.part('chu', cx, cy, P.ta, 1, 1, 3); } if (c === 3 || c === 5 || c === 7 || c === 8) this.part('collar', nx, ny + 10, P.ta);
     // đầu
     this.part('head', ex, ey, hr); this.headAt = [ex, ey];
-    const E = EYE[c], ch = Math.cos(hr), sh = Math.sin(hr); const vx = ex + E[0] * ch - E[1] * sh, vy = ey + E[0] * sh + E[1] * ch; this.part('eye' + ((this.ex === 0 || (c === 6 && this.ex === 3 && this.blink < -900)) && this.blink < 0 ? 4 : this.ex), vx, vy, hr, 1, 1, 2); if (c === 4) this.part('gls', vx, vy, hr, 1, 1, 2); if (c === 6) { if (this.suit) this.part('gls', vx, vy, hr, 1, 1, 2); this.part('hair', ex, ey, hr); }
+    const E = EYE[c], ch = Math.cos(hr), sh = Math.sin(hr); const vx = ex + E[0] * ch - E[1] * sh, vy = ey + E[0] * sh + E[1] * ch; this.part('eye' + ((this.ex === 0 || (c === 6 && this.ex === 3 && this.blink < -900)) && this.blink < 0 ? 4 : this.ex), vx, vy, hr, 1, 1, 2); if (c === 4 || c === 8) this.part('gls', vx, vy, hr, 1, 1, 2); if (c === 6) { if (this.suit) this.part('gls', vx, vy, hr, 1, 1, 2); this.part('hair', ex, ey, hr); }
     // ngăn tủ phóng ra
     if (c === 4 && P.px > 6) { const low = P.cl > 0.55, y = low ? -16 : hy - K.T * 0.4, L = P.px; this.drw = [hx + 6, y, L + 60]; const n = 3; for (let i = 0; i < n; i++) this.part('drw', hx + 20 + (L + 30) * (i / (n - 1)), y, 0, 1.15 - i * 0.08, low ? 1.1 : 1.25); } else this.drw = null;
     // tay trước và đồ cầm
     q = ik(sfx, sfy, sfx + P.fx, sfy + P.fy, K.a1, K.a2, 1); const fa = [q.r1, q.r2, q.x, q.y, q.st]; this.hand = [q.hx, q.hy];
     const pa = P.pa, cp = Math.cos(pa), sp = Math.sin(pa), hX = q.hx, hY = q.hy;
-    if (c === 0) { this.part('prop', hX, hY, pa); this.tip = [hX + cp * 64 - sp * 12, hY + sp * 64 + cp * 12]; } else if (c === 1 || c === 7) { this.part('prop', hX, hY, pa); this.tip = [hX + Math.sin(pa) * 98 + cp * 16, hY - Math.cos(pa) * 98 + sp * 16]; } else if (c === 2) {
+    if (c === 0) { this.part('prop', hX, hY, pa); this.tip = [hX + cp * 64 - sp * 12, hY + sp * 64 + cp * 12]; } else if (c === 8) { if (!this.typ) this.part('prop', hX + sp * 5, hY - cp * 5, pa); this.tip = [hX + sp * 40, hY - cp * 40]; } else if (c === 1 || c === 7) { this.part('prop', hX, hY, pa); this.tip = [hX + Math.sin(pa) * 98 + cp * 16, hY - Math.cos(pa) * 98 + sp * 16]; } else if (c === 2) {
       const L = P.px, seg = L > 60 ? 3 : 1; for (let i = seg - 1; i >= 0; i--) { const off = 14 + (L * i) / seg; this.part('prop2', hX + cp * off, hY + sp * off, pa, Math.max(0.35, (L / seg + 16) / 56), 1 - i * 0.14); }
       const e = 14 + L + 14; this.part('prop3', hX + cp * e, hY + sp * e, pa, 1, 1); this.part('prop', hX, hY, pa); this.tip = [hX + cp * (e + 14), hY + sp * (e + 14)];
     } else if (c === 5) { this.part('prop', hX, hY, pa); this.tip = [hX + cp * 62 + sp * 6, hY + sp * 62 - cp * 6]; } else if (c === 6 && this.phone) { this.part('prop', hX + 14, hY + 2, pa, this.phone, this.phone); this.tip = [hX + 14, hY - 28]; } else if (c === 6 && this.book) { this.part('prop2', hX + 8, hY - 2, P.ta); this.tip = [hX + 8, hY]; } else if (c === 3) this.tip = [hX + 12, hY]; else this.tip = [hX + 8, hY];
@@ -81,12 +82,12 @@ export class Rig {
     if (this.ch === 0 && this.cape) this.capeDraw(g, X, Y, face, z, a, fl, o);
     const ph = this.ch === 6 && face < 0 ? this.s('prop') : null;
     for (let i = 0; i < this.n; i++) {
-      const p = this.parts[i], im = ph && p.s === ph ? this.s('propm') : p.s, x = X + p.x * z * face * kx, y = Y + p.y * z * ky, r = p.r * face; let sx = p.sx * z * face, sy = p.sy * z; if (sq) { const c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r)); sx *= (c * kx + n * ky) / (c + n); sy *= (n * kx + c * ky) / (c + n); }
-      if (sh > 0 && p.k !== 2) g.shadow(im, x + 5 * z + L, y + 7 * z + L, r, sx, sy, COL(0x12141c, sh * a), 2.4);
+      const p = this.parts[i], im = ph && p.s === ph ? this.s('propm') : p.s, x = X + p.x * z * face * kx, y = Y + p.y * z * ky, r = p.r * face; let sx = p.sx * z * face, sy = p.sy * z; if (p.k === 3) sx = Math.abs(sx); if (sq) { const c = Math.abs(Math.cos(r)), n = Math.abs(Math.sin(r)); sx *= (c * kx + n * ky) / (c + n); sy *= (n * kx + c * ky) / (c + n); }
+      if (sh > 0 && p.k < 2) g.shadow(im, x + 5 * z + L, y + 7 * z + L, r, sx, sy, COL(0x12141c, sh * a), 2.4);
       g.sprite(im, x, y, r, sx, sy, tint, c2);
     }
   }
-  solid(g, X, Y, face, hex, a, z = 1) { const c = COL(0xffffff, a), c2 = COL(hex, 1); z *= this.scale; if (this.ch === 0 && this.cape) this.capeDraw(g, X, Y, face, z, a, 1, { fc: hex, shadow: 0 }); for (let i = 0; i < this.n; i++) { const p = this.parts[i]; if (p.k === 2) continue; g.sprite(p.s, X + p.x * z * face, Y + p.y * z, p.r * face, p.sx * z * face, p.sy * z, c, c2); } }
+  solid(g, X, Y, face, hex, a, z = 1) { const c = COL(0xffffff, a), c2 = COL(hex, 1); z *= this.scale; if (this.ch === 0 && this.cape) this.capeDraw(g, X, Y, face, z, a, 1, { fc: hex, shadow: 0 }); for (let i = 0; i < this.n; i++) { const p = this.parts[i]; if (p.k >= 2) continue; g.sprite(p.s, X + p.x * z * face, Y + p.y * z, p.r * face, p.sx * z * face, p.sy * z, c, c2); } }
   outline(g, X, Y, face, z, hex, a, w) { z /= this.scale; for (const [dx, dy] of [[w, 0], [-w, 0], [0, w], [0, -w], [w * 0.7, w * 0.7], [-w * 0.7, w * 0.7], [w * 0.7, -w * 0.7], [-w * 0.7, -w * 0.7]]) this.solid(g, X + dx, Y + dy, face, hex, a, z); }
   capeDraw(g, X, Y, face, z, a, fl, o) {
     let [cx, cy] = this.cape, P = this.P, w = this.lag, u = this.flare, h = 118, bx = cx - 74 + w * 60 - Math.abs(w) * 10, by = Math.min(-6, cy + h + 20 - Math.abs(w) * 40 + u * -46), mx = cx + 6 + w * 34, my = Math.min(-8, cy + h + 14 - u * 30); if (this.cpt) [bx, by, mx, my] = this.cpt;

@@ -243,6 +243,11 @@ function hitCore(g, ai, vi, h) {
     }
     if (v.ch === 6 && v.duck > 0 && v.cbN === 1 && h.cls < 2) { v.duck--; v.cbDen *= 2; ev(g, EV.DUK, vi, 12, v.duck); }   // vịt con nhảy ra đỡ hộ: đòn đầu chỉ còn một nửa
     if (v.ch === 6 && v.vo > 0) { v.cbNum *= 100 + CH[6].glass.vP; v.cbDen *= 100; }   // người thủy tinh
+    if (v.ezT > 0) { v.ezT = 0; v.cbNum *= 100 + CH[8].s1.up; v.cbDen *= 100; ev(g, EV.WDT, vi, 2, h.x, h.y); }
+    if (v.ch === 8 && v.so < CH[8].fear.max) {                // sợ hình, tới lần thứ ba thì thuộc luôn
+      const q = hinh(a.ch, h.src);
+      if (q !== 0) { const c = CH[8].fear; v.so++; if (v.so < c.max) { h.hs += c.hs; if (!h.hold) h.kv += c.kv; ev(g, EV.WDT, vi, 6, v.so, q); } else { v.hoc = q; ev(g, EV.WDT, vi, 7, q); } }
+    }
     a.hits++;
   }
   v.cbHits++;
@@ -358,6 +363,7 @@ function readInput(g, p, o, inp) {
       const toward = ((dn & B.R) !== 0) === right; c = toward ? C.DASH : C.BDASH; p.tL2 = 0; p.tR2 = 0;
     }
   }
+  if (p.swp > 0) c = c === C.S1W || c === C.S1E ? c + 4 : c === C.S3W || c === C.S3E ? c - 4 : c;   // bị đảo nút: chiêu 1 thành chiêu 3 và ngược lại
   if (c !== 0) { p.buf = c; p.bufT = UNI.cdBuf; }
 }
 const ready2 = (p) => (p.ch === 0 ? p.ch2 > 0 : p.cd2 === 0);
@@ -384,6 +390,7 @@ function startMove(g, i, p, o, mv, v) {
       if (mv === M.S1) p.cd1 = d.s1.cd; else if (mv === M.S3) p.cd3 = d.s3.cd;
       else if (mv === M.S2) { if (p.ch === 0) { p.ch2--; if (p.ch2t === 0) p.ch2t = d.s2.cd; } else p.cd2 = d.s2.cd; }
     }
+    if (p.ch === 8) { p.sai = 0; if (mv !== M.U && ++p.de >= d.wrong) { p.de = 0; p.sai = 1; ev(g, EV.WDT, i, 11, mv, p.hoc); } }   // cứ ba chiêu thì một chiêu sai đề
     if (mv === M.U) {
       if (g.infEn === 0 || (g.infEn === 2 && i === 1)) p.en = 0;
       p.nU++; if (p.ch !== 3) superFlash(g, i, v);           // Cauchy: chỉ dừng hình khi túm được
@@ -392,7 +399,7 @@ function startMove(g, i, p, o, mv, v) {
   } else ev(g, EV.WHOOSH, i, mv, p.wc);
 }
 
-function superFlash(g, i, v) { g.fz = UNI.freeze; g.fzBy = i; ev(g, EV.SUPER, i, v); }
+function superFlash(g, i, v) { g.fz = g.p[i].ch === 8 ? CH[8].u.cut : UNI.freeze; g.fzBy = i; ev(g, EV.SUPER, i, v); }
 
 const throwable = (o) => o.y === 0 && o.inv === 0 && o.tinv === 0 && (o.st === S.IDLE || o.st === S.WALK || o.st === S.LAND || o.st === S.ATK || o.st === S.DASH || o.st === S.BDASH || o.st === S.GRAB);
 
@@ -916,13 +923,79 @@ const SPEC = [
       if (p.mf >= c.s + c.r) toIdle(p);
     },
   },
+  // ===== WANG ĐẠT =====
+  {
+    s1(g, i, p, o, d) {                       // ⇒ ez
+      if (p.sai && p.hoc) { chep(g, i, p, d); return; }
+      const c = d.s1;
+      if (p.mvv === 0) {
+        if (p.mf === c.s) {                   // sai đề: mũi tên viết ngược, bay từ sau lưng đối thủ về phía thầy
+          const n = spawn(g, K.EZ, i, p.sai ? clamp(OX[1 - i] + p.face * c.far, -CELL, SW + CELL) : p.x + p.face * 1500, 3100);
+          n.v = p.sai; n.vx = p.face * (p.sai ? -c.v : c.v); n.a = n.x; n.aid = p.aid; ev(g, EV.SPAWN, i, K.EZ, p.sai, n.x, n.y);
+        }
+        if (p.mf >= c.s + c.r) toIdle(p); return;
+      }
+      const f = p.mf - c.sE; if (f < 1) return;
+      if (p.sai) {                            // sai đề: suy ngược, lao lùi ra sau
+        if (f <= c.tE) p.x -= p.face * slide(p, c.lE, c.tE, f);
+        if (f >= c.tE + 8) toIdle(p); return;
+      }
+      if (p.hit === 1 && p.sp === 0) { p.sp = 1; stick(g, 1 - i, c.ez, 0); }
+      if (p.mph === 0) {
+        if (f <= c.tE && p.hit === 0) p.x += p.face * slide(p, c.lE, c.tE, f);
+        if (p.hit === 0) { const h = rst(HM[i], c.dE, 1, 'd1', p.aid); h.hs = 26; h.bs = 16; h.kv = 70; h.kf = 7; h.stop = 9; h.mel = 1; box(i, p, c.rgE, 700, 4600, 0, 0); }
+        if (f >= c.tE || p.hit !== 0) { p.mph = 1; p.mf = 0; }
+        return;
+      }
+      if (p.hit === 0 && p.mf === 2) stick(g, i, c.ezS, 1);
+      if (p.mf >= (p.hit === 1 ? c.rE : p.hit === 0 ? c.miss : c.blk)) toIdle(p);
+    },
+    s2(g, i, p, o, d) {                       // đề ai chế
+      if (p.sai && p.hoc) { chep(g, i, p, d); return; }
+      const c = d.s2;
+      if (p.mf === c.s) {
+        killOwn(g, i, K.DE); const n = spawn(g, K.DE, i, p.x + p.face * 1200, 3000);
+        n.v = p.sai; n.a = n.x; n.b = clamp(p.x + p.face * (p.mvv ? c.xE : c.xW), g.wl + HB, SW - g.wr - HB); n.d = p.mvv ? c.tE : c.tW; n.aid = p.aid; ev(g, EV.SPAWN, i, K.DE, p.sai, n.b);
+      }
+      if (p.mf >= c.s + c.r) toIdle(p);
+    },
+    s3(g, i, p, o, d) {                       // chuyên đã đỗ tôi
+      if (p.sai && p.hoc) { chep(g, i, p, d); return; }
+      const c = d.s3, s = p.mvv ? c.sE : c.s, f = p.mf;
+      if (p.hit === 1 && p.sp === 0) {
+        p.sp = 1; o.swp = c.swp; if (p.sai) p.swp = c.swp;
+        if (p.mvv) { const x = p.x; p.x = o.x; o.x = x; p.face = -p.face; o.face = -o.face; o.kv = -o.kv; o.vx = -o.vx; }
+        ev(g, EV.WDT, 1 - i, 5, p.mvv, p.sai);
+      }
+      if (f > s && f <= s + c.a && p.hit === 0) {
+        const h = rst(HM[i], p.mvv ? c.dE : c.dW, 1, 'd3', p.aid); h.hs = p.mvv ? c.hsE : c.hsW; h.bs = c.bs; h.kv = p.mvv ? 20 : 80; h.kf = 6; h.stop = 9; h.proj = 1; h.sd = p.face;
+        box(i, p, p.mvv ? c.rgE : c.rgW, 600, 4700, 0, 0);
+      }
+      if (f >= s + c.a + c.r) toIdle(p);
+    },
+    u(g, i, p, o, d) {                        // ối dồi ôi: đọc thơ sau sách, câu nào rơi xuống câu đó
+      const c = d.u;
+      if (p.mf === c.s) { killOwn(g, i, K.THO); const n = spawn(g, K.THO, i, clamp(OX[1 - i], HB, SW - HB), 0); n.aid = p.aid; n.v = p.face; ev(g, EV.SPAWN, i, K.THO, 0, n.x); }
+      if (p.mf >= c.s + c.r) toIdle(p);
+    },
+  },
 ];
+// chữ "ez" dán lên người p[w]: đòn kế tiếp họ phải nhận đau hơn
+function stick(g, w, t, self) { g.p[w].ezT = t; ev(g, EV.WDT, w, 1, self, g.p[w].x); }
+// tung lại chiêu hình đã thuộc
+function chep(g, i, p, d) {
+  const c = d.chep;
+  if (p.mf === c.s) { const n = spawn(g, K.CHEP, i, p.x + p.face * 1700, 0); n.v = p.hoc; n.vx = p.face * c.list[p.hoc].v; n.aid = p.aid; ev(g, EV.WDT, i, 12, p.hoc, n.x); }
+  if (p.mf >= c.s + c.r) toIdle(p);
+}
+// chiêu nào là chiêu Hình: Pythagoras (tam giác, đường chéo, ba hình vuông), Euler (đường thẳng, khối đa diện), Gauss (đa giác)
+export function hinh(ch, src) { return ch === 0 ? (src === 'd1' ? 1 : src === 'd3' ? 2 : src === 'dU' ? 3 : 0) : ch === 1 ? (src === 'd2' ? 4 : src === 'd3' ? 5 : 0) : ch === 2 && src === 'd2' ? 6 : 0; }
 // tốc độ đi: Duck Sin mặc vest thì nặng nề hơn
 function spdOf(p, d) { return p.ch === 6 && p.suit > 0 ? d.s1.spd : d.spd; }
 // Duck Sin dùng xong chiêu mạnh: đánh đau hơn một lúc, thủ yếu lâu hơn một chút
 function glass(g, i, p) { p.hang = CH[6].glass.hang; p.vo = CH[6].glass.vo; ev(g, EV.DUK, i, 22); }
 // vật đang bay có thể bị xóa giữa đường
-const FLY = (b) => b.k === K.NOTE || b.k === K.RING || b.k === K.DCAST || b.k === K.QUILL || b.k === K.PLN || (b.k === K.POLY && b.b === 0);
+const FLY = (b) => b.k === K.NOTE || b.k === K.RING || b.k === K.DCAST || b.k === K.QUILL || b.k === K.PLN || b.k === K.EZ || (b.k === K.POLY && b.b === 0);
 // tiếng hét gặp vật đang bay thì hai sóng ngược pha triệt tiêu nhau
 function hush(g, i, p, rg, top) {
   for (let k = 0; k < NO; k++) {
@@ -1443,6 +1516,51 @@ function objTick(g, k) {
       if (b.t >= c.end + 24) clearObj(b);
       return;
     }
+    case K.EZ: {
+      const c = CH[8].s1, dir = b.vx > 0 ? 1 : -1; b.x += b.vx;
+      if (abs(b.x - v.x) < HB + c.rx && inY(v, b.y - c.ry, b.y + c.ry)) {
+        rst(h, c.d, 1, 'd1', b.aid); h.hs = c.hs; h.bs = c.bs; h.kv = b.v ? 130 : 70; h.kf = 7; h.stop = 8; h.proj = 1; h.sd = dir; h.rear = b.v && (v.x - a.x) * dir < 0 ? 1 : 0; h.x = b.x; h.y = b.y;
+        const r = hitFighter(g, i, vi, h); if (r === 1) stick(g, vi, c.ez, 0); if (r !== 0) { clearObj(b); return; }
+      }
+      if (b.v ? (b.x - a.x) * dir >= 0 : abs(b.x - b.a) > c.run || b.x < -CELL || b.x > SW + CELL) { stick(g, i, c.ezS, 1); clearObj(b); }   // trượt: ez dính ngược vào thầy
+      return;
+    }
+    case K.DE: {
+      const c = CH[8].s2;
+      if (b.c > 0) { if (b.t >= b.c + 40) clearObj(b); return; }
+      if (b.t <= b.d) { b.x = b.a + Math.floor((b.b - b.a) * b.t / b.d); b.y = Math.floor(3000 * (b.d - b.t) / b.d) + Math.floor(4 * 2600 * b.t * (b.d - b.t) / (b.d * b.d)); if (b.t === b.d) { b.y = 0; ev(g, EV.WDT, i, 3, b.v, b.x); } return; }
+      if (b.t >= b.d + c.arm) for (let q = 0; q < (b.v ? 2 : 1); q++) {
+        const w = q ? i : vi, u = g.p[w]; if (u.y > 0 || abs(u.x - b.x) >= HB + c.rad) continue;
+        rst(h, c.d, 1, 'd2', b.aid); h.mine = 1; h.unb = 1; h.hold = 1; h.hs = b.v ? c.holdS : c.hold; h.stop = 6; h.proj = 1; h.x = b.x; h.y = 500; h.sd = g.p[1 - w].x <= u.x ? 1 : -1;
+        if (hitFighter(g, 1 - w, w, h) !== 0) { b.c = b.t; ev(g, EV.WDT, w, 4, b.v, b.x); return; }
+      }
+      if (b.t >= b.d + c.life) clearObj(b);
+      return;
+    }
+    case K.CHEP: {
+      const c = CH[8].chep.list[b.v]; b.x += b.a > 0 && b.a < c.n ? b.vx >> 2 : b.vx;
+      if (b.a < c.n && b.t - b.d >= 7 && abs(b.x - v.x) < HB + 1100 && inY(v, 0, c.h)) {
+        const last = b.a === c.n - 1; rst(h, c.d, 1, 'd2', b.aid); h.hs = c.hs; h.bs = 16; h.kv = last ? c.kv : 20; h.kf = 7; h.stop = last ? 9 : 4; h.proj = 1; h.sd = b.vx > 0 ? 1 : -1; h.x = b.x; h.y = 2600; if (last && c.lvy) { h.lvy = c.lvy; h.lvx = 60; }
+        if (hitFighter(g, i, vi, h) !== 0) { b.a++; b.d = b.t; if (b.a >= c.n) { clearObj(b); return; } }
+      }
+      if (b.x < -2 * CELL || b.x > SW + 2 * CELL || b.t > 120) clearObj(b);
+      return;
+    }
+    case K.THO: {
+      const c = CH[8].u; let n = 0; while (n < 3 && b.t > c.at[n]) n++; const T = n < 3 ? c.at[n] : c.end;
+      if (b.t < T - c.lock) b.x += clamp(v.x - b.x, -c.v, c.v);
+      if (b.t === c.but) { b.a = rnd(g, 3); ev(g, EV.WDT, i, 9, b.a, b.x); }
+      if (b.t === T) {
+        const fin = n === 3; ev(g, EV.WDT, i, fin ? 10 : 8, fin ? b.a : n, b.x);
+        if (abs(v.x - b.x) < HB + (fin ? c.halfE : c.half) && inY(v, 0, c.top)) {
+          rst(h, fin ? c.dEnd[b.a] : c.d, 2, 'dU', fin ? b.aid2 || (b.aid2 = ++g.aidSeq) : b.aid); h.hs = fin ? 34 : n === 2 ? c.end - c.at[2] + 6 : c.hold; h.bs = fin ? 22 : 20; h.kv = fin ? 150 : 0; h.kf = 9; h.stop = fin ? 15 : 7; h.proj = 1; h.hold = fin ? 0 : 1; h.x = b.x; h.y = v.y + 3600;
+          if (fin) { if (b.a === 2) { h.dz = 60; h.kv = 0; } else { h.lvy = 480; h.lvx = 70; h.fin = 1; } }
+          const r = hitFighter(g, i, vi, h); if (fin && b.a === 1 && r === 1) stick(g, vi, CH[8].s1.ez, 0);
+        }
+      }
+      if (b.t >= c.end + 34) clearObj(b);
+      return;
+    }
     default: return;
   }
 }
@@ -1503,6 +1621,7 @@ function stageTick(g) {
       if (g.stage === 4) { g.evA = 0; g.evB = 0; g.evC = 0; }
       if (g.stage === 5) lamps(g);
       if (g.stage === 6) g.evA = SV.wellAt[rnd(g, 3)];
+      if (g.stage === 7) { g.evA = rnd(g, 2) ? 1 : -1; g.evB = 0; }
       ev(g, EV.STAGE, g.stage, 0, g.evA);
     }
     return;
@@ -1524,6 +1643,13 @@ function stageTick(g) {
       if (g.evT > SV.flowTel && g.evT <= SV.flowTel + SV.flowDur) for (let q = 0; q < 2; q++) { const p = g.p[q]; if (p.y === 0 && p.st !== S.THROWN && p.st !== S.GRAB && p.stop === 0) p.x += g.evA * SV.flowV; }
       if (g.evT >= SV.flowTel + SV.flowDur) { g.evK = 0; ev(g, EV.STAGE, 1, 2); }
       return;
+    case 7: {                                        // Quán net: vệt laser chạy hết sàn, quét qua chân ai thì người đó dính
+      if (g.evT < SV.laserTel) return; if (g.evT === SV.laserTel) ev(g, EV.STAGE, 7, 1, g.evA);
+      const s = (g.evT - SV.laserTel) * SV.laserV, x = g.evA > 0 ? s : NC * CELL - s;
+      for (let q = 0; q < 2; q++) { const p = g.p[q]; if ((g.evB >> q) & 1 || abs(p.x - x) > SV.laserV) continue; g.evB |= 1 << q; if (p.y < SV.laserH) envHit(g, q, SV.laserD, p.x, 1000); }
+      if (s >= NC * CELL) { g.evK = 0; ev(g, EV.STAGE, 7, 2); }
+      return;
+    }
     case 6:                                          // Torino: đứng dưới đất thì trượt về đáy lòng chảo, tới đáy thì dừng
       if (g.evT === SV.wellTel) ev(g, EV.STAGE, 6, 1, g.evA);
       if (g.evT > SV.wellTel && g.evT <= SV.wellTel + SV.wellDur) for (let q = 0; q < 2; q++) { const p = g.p[q], d = g.evA * CELL - p.x; if (p.y === 0 && p.st !== S.THROWN && p.st !== S.GRAB && p.stop === 0) p.x += clamp(d, -SV.wellV, SV.wellV); }
@@ -1568,6 +1694,7 @@ function timers(g, i) {
   if (p.tog > 0) p.tog--; if (p.nomul > 0) p.nomul--; if (p.flick > 0) p.flick--;
   if (p.linkT > 0) p.linkT--; if (p.splitT > 0) p.splitT--;
   if (p.vo > 0 && --p.vo === 0) ev(g, EV.DUK, i, 23); if (p.hang > 0 && --p.hang === 0) ev(g, EV.DUK, i, 21);
+  if (p.ezT > 0) p.ezT--; if (p.swp > 0 && --p.swp === 0) ev(g, EV.WDT, i, 13);
   if (p.suit > 0 && --p.suit === 0) ev(g, EV.DUK, i, 2);
   if (p.chainT > 0 && --p.chainT === 0 && p.chain > 0) { p.chain = 0; ev(g, EV.CHAIN, i, 0, 0); }
   if (p.shT > 0 && --p.shT === 0 && p.sh > 0) { p.sh = 0; ev(g, EV.SHIELDPOP, i, 2); }
@@ -1679,7 +1806,7 @@ function melee(g, i, vi) {
   const a = g.p[i], h = HM[i];
   if (h.sd === 0) h.sd = a.x === g.p[vi].x ? a.face : (g.p[vi].x > a.x ? 1 : -1);
   const v = g.p[vi]; h.x = clamp(a.x + a.face * (HB + 900), Math.min(a.x, v.x - 600), Math.max(a.x, v.x + 600)); h.y = clamp(a.y + 2900, v.y + 900, v.y + HH - 400);
-  if (a.ch === 6 && h.proj) { h.x = v.x - a.face * 800; h.y = v.y + 2900; }   // tiếng hét, đèn nháy: chạm ngay trước ngực đối thủ dù đứng xa
+  if ((a.ch === 6 || a.ch === 8) && h.proj) { h.x = v.x - a.face * 800; h.y = v.y + 2900; }   // tiếng hét, đèn nháy: chạm ngay trước ngực đối thủ dù đứng xa
   const r = hitFighter(g, i, vi, h);
   if (r === 0) return;
   if (r === 5) { a.hph |= MB[i].ph || 1; if (MB[i].ph === 0) a.hit = 3; return; }

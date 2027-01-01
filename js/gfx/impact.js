@@ -43,6 +43,7 @@ function block(sc, F, e, f, P) {
 // ================= SỰ KIỆN =================
 export function onEvent(sc, g, e) {
   const F = sc.fx, p = e.p >= 0 && e.p < 2 ? g.p[e.p] : null, f = p ? sc.fig[e.p] : null, P = p ? sc.pal[e.p] : sc.pal[0], Q = p ? sc.pal[1 - e.p] : sc.pal[1], st = sc.stage, dust = dusty(sc);
+  if (e.t === EV.WDT) { EXTRA[8].event(sc, F, g, e, p, f, P, Q); return; }   // ez, đảo nút nằm trên người đối thủ nên không theo nhân vật của e.p
   if (p && EXTRA[p.ch] && EXTRA[p.ch].event && EXTRA[p.ch].event(sc, F, g, e, p, f, P, Q)) return;
   switch (e.t) {
     case EV.HIT: hit(sc, F, g, e, p, f, P, Q); break;
@@ -121,7 +122,7 @@ function whoosh(sc, F, g, e, p, f, P) {
 // ================= RA CHIÊU =================
 // nhãn công thức nhỏ hiện cạnh người ra chiêu
 export const CAP = [
-  { 6: ['p345', 'c0b'], 7: ['n32', 'n43'], 8: ['r2', 'r2'] }, { 6: ['e90', 'e180'], 7: ['ogh', 'ogh'], 8: ['tet', 'cub'] }, { 7: ['fer5', 'fer17'] }, { 6: ['ind', 'ind'], 8: ['fsum', 'fspl'] }, { 6: ['ph3', 'ph4'], 8: ['ap1', 'ap3'] }, { 6: ['fw5', 'fw7'], 7: ['ftm', 'fth'], 8: ['fdn', 'fdn'] }, { 6: ['sn1', 'sn1'], 7: ['sn2', 'sn2'], 8: ['sn3', 'sn3'] }, { 7: ['lin1', 'lin2'], 8: ['lag3', 'lag3'] },
+  { 6: ['p345', 'c0b'], 7: ['n32', 'n43'], 8: ['r2', 'r2'] }, { 6: ['e90', 'e180'], 7: ['ogh', 'ogh'], 8: ['tet', 'cub'] }, { 7: ['fer5', 'fer17'] }, { 6: ['ind', 'ind'], 8: ['fsum', 'fspl'] }, { 6: ['ph3', 'ph4'], 8: ['ap1', 'ap3'] }, { 6: ['fw5', 'fw7'], 7: ['ftm', 'fth'], 8: ['fdn', 'fdn'] }, { 6: ['sn1', 'sn1'], 7: ['sn2', 'sn2'], 8: ['sn3', 'sn3'] }, { 7: ['lin1', 'lin2'], 8: ['lag3', 'lag3'] }, { 6: ['wd1', 'wd1'], 7: ['wd2', 'wd2'] },
 ];
 // số khung khởi động của chiêu, để nét lấy đà khép lại đúng lúc chiêu bung ra
 const startup = (p, mv, v) => { const c = CH[p.ch], q = mv === M.S1 ? c.s1 : mv === M.S2 ? c.s2 : mv === M.S3 ? c.s3 : c.u; return q.s ?? (v ? q.sE : q.sW) ?? 8; };

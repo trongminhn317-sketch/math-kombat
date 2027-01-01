@@ -124,6 +124,25 @@ export const CH = [
     // bốn bình phương: thưởng ở đòn thứ tư, toàn những số phải cần đủ bốn bình phương mới viết được
     four: [15, 23, 28, 31],
   },
+  {
+    key: 'wangdat', name: 'Wang Đạt', hp: 1020, spd: 8,
+    W: W(26, 6), E: E(64, 12, { rg: o(2.3) }), D: D(57, 9, { y1: o(6.2) }), JW: JW(29), JE: JE(60),
+    dash: { dur: 18, can: 14, len: o(4.4) }, bdash: { dur: 14, len: o(3), inv: 5 }, thr: { rg: o(0.8), d: 78 },
+    // ⇒ ez. W: phóng mũi tên, E: lao theo mũi tên. Trúng thì đối thủ dính chữ ez trong ez khung, đòn kế tiếp đau hơn up%. Trượt thì chữ ez dính ngược vào thầy trong ezS khung
+    s1: { s: 11, r: 15, cd: 215, d: 49, v: 430, run: o(13), rx: 620, ry: 620, hs: 22, bs: 15, far: o(4), ez: 300, ezS: 180, up: 40, sE: 9, lE: o(4.6), tE: 13, dE: 56, rgE: o(1.3), rE: 12, miss: 21, blk: 17 },
+    // Đề ai chế: tờ đề nằm chờ, ai dẫm vào thì bị giữ chân ngồi giải. Đề sai thì giải lâu hơn, nhưng thầy dẫm cũng dính
+    s2: { s: 10, r: 14, cd: 330, xW: o(3), tW: 12, xE: o(7), tE: 24, arm: 16, life: 420, rad: 700, d: 33, hold: 42, holdS: 58 },
+    // Chuyên đã đỗ tôi: đảo nút chiêu 1 và chiêu 3 của đối thủ. E thì đổi luôn chỗ đứng của hai người
+    s3: { s: 12, sE: 17, a: 4, r: 16, cd: 420, dW: 56, dE: 40, rgW: o(2.6), rgE: o(7), swp: 240, hsW: 25, hsE: 24, bs: 15 },
+    // Ối dồi ôi. cut: cắt cảnh, at: lúc ba câu thơ rơi, lock: trước khi rơi bấy nhiêu khung thì thôi đuổi theo, end: câu kết rơi
+    u: { s: 8, r: 26, cut: 264, at: [26, 54, 82], lock: 9, v: 230, end: 132, but: 92, half: o(1.9), top: o(4.6), d: 42, hold: 32, dEnd: [160, 140, 125], halfE: o(2.6) },
+    wrong: 3,                       // cứ mấy chiêu thì một chiêu sai đề
+    fear: { max: 3, hs: 15, kv: 130 },   // trúng chiêu hình thì khựng thêm hs khung; lần thứ max thì thuộc bài
+    // chiêu hình chép được: 1 tam giác 3-4-5, 2 hình vuông và đường chéo, 3 ba hình vuông, 4 đường thẳng Euler, 5 khối đa diện, 6 đa giác 17 cạnh
+    chep: { s: 11, r: 15, list: [null,
+      { v: 420, d: 60, n: 1, hs: 24, kv: 60, lvy: 470, h: o(3.6) }, { v: 340, d: 58, n: 1, hs: 26, kv: 210, lvy: 0, h: o(3.6) }, { v: 300, d: 30, n: 3, hs: 24, kv: 60, lvy: 0, h: o(4.4) },
+      { v: 620, d: 56, n: 1, hs: 27, kv: 90, lvy: 0, h: o(3) }, { v: 260, d: 60, n: 1, hs: 28, kv: 180, lvy: 0, h: o(3.2) }, { v: 300, d: 17, n: 4, hs: 22, kv: 50, lvy: 0, h: o(3.6) }] },
+  },
 ];
 export const DUCK = 6;            // nhân vật bí ẩn
 // 15 = 9 + 4 + 1 + 1, 23 = 9 + 9 + 4 + 1, 28 = 25 + 1 + 1 + 1, 31 = 25 + 4 + 1 + 1
@@ -156,6 +175,7 @@ export const STAGES = [
   { key: 'berlin', name: 'Berlin', first: 640, every: 960 },
   { key: 'toulouse', name: 'Toulouse', first: 660, every: 900 },
   { key: 'torino', name: 'Torino', first: 700, every: 960 },
+  { key: 'quannet', name: 'Quán net', first: 700, every: 960 },
 ];
 export const NST = STAGES.length;
 export const SV = {
@@ -173,4 +193,6 @@ export const SV = {
   letter: 34, giftT: 300, giftHp: 45, giftRad: o(1.5),
   // Toulouse: ba ngọn đèn thả xuống ba ô, điểm có tổng khoảng cách tới ba đèn nhỏ nhất là ngọn ở giữa
   lampGap: 34, lampTel: 190, lampRad: o(1.25), lampEn: 8,
+  // Quán net: tia laser quét ngang sàn, từ đầu này sang đầu kia, mỗi người chỉ dính một lần; nhảy qua hoặc đỡ
+  laserTel: 80, laserV: 300, laserD: 34, laserH: 900,
 };

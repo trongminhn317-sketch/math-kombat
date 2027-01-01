@@ -16,6 +16,8 @@ export const F_KEYS = [
   // nội tại và chiêu của chính mình
   'nomul', 'sh', 'shT', 'shV', 'shAid', 'dig', 'digAid', 'chain', 'chainT', 'prime', 'linkT', 'linkS',
   'splitT', 'flick', 'flickN', 'flkAid', 'blk', 'blkAid', 'sqm', 'hov', 'duck', 'suit', 'vo', 'hang', 'four', 'fourN',
+  // Wang Đạt. de: đã ra mấy chiêu kể từ lần sai đề trước, sai: chiêu đang ra bị sai, so: trúng hình mấy lần, hoc: chiêu hình chép được; ezT: dính chữ ez, swp: bị đảo nút (hai thứ này ai cũng có thể dính)
+  'de', 'sai', 'so', 'hoc', 'ezT', 'swp',
   'pT0', 'pD0', 'pT1', 'pD1', 'pT2', 'pD2', 'pT3', 'pD3',
   // thống kê để cân bằng và hiện bảng kết quả
   // gd: phải lùi sẵn bấy nhiêu khung mới đỡ được (chỉ đặt cho máy, người luôn là 0); bk: đã lùi được mấy khung

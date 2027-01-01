@@ -1,7 +1,7 @@
 // Lời giới thiệu nhân vật, chiêu và định lý. Mọi con số lấy thẳng từ data.js nên luôn khớp với luật đang chạy.
 import { CH, UNI, SV, MINES, FOUR } from '../core/data.js';
 const s = (f) => (Math.round(f / 6) / 10).toString().replace('.', ',') + ' giây';   // khung ra giây
-const [P, E, G, C, D, F, N, L] = CH;
+const [P, E, G, C, D, F, N, L, DA] = CH;
 const rt = (v) => { const i = v.indexOf(' / '); return i < 0 ? v : v.slice(0, i); };
 export { rt };
 
@@ -133,6 +133,28 @@ export const INFO = [
     ],
     tips: ['Vạch vòng W rồi đứng ngay trong vòng mà đánh W W E: họ bị đẩy ra tới vạch là lại bị kéo về.', 'Đối thủ thích lao vào thì dựng vòng E quanh mình trước, rồi bắn nội suy từ trong vòng.', 'Nhớ đếm bốn ô vuông. Còn thiếu một ô thì để dành đòn thứ tư cho lúc chắc chắn trúng.'],
     combos: [['Cơ bản', 'W W E S1W'], ['Từ đỉnh cung', 'S1E W W E S2E'], ['Theo sau parabol', 'S2E → W W E S1W'], ['Ba thiên thể', 'W W D U']],
+  },  {
+    name: 'Wang Đạt', epi: 'Bậc thầy chế đề', years: 'Hồi nhỏ hay đi net', style: 'Bẫy và phá nhịp', shape: 'Phấn và laptop',
+    how: 'Ném đề ra chặn đường, ai dẫm phải thì đứng giải. Dán chữ ez cho đòn sau đau hơn. Nhớ nhìn dấu ? trên đầu: chiêu kế tiếp sẽ là chiêu sai đề.',
+    bars: { 'Tốc độ': 3, 'Sức đánh': 4, 'Tầm xa': 4, 'Chịu đòn': 3, 'Dễ dùng': 3 },
+    W: 'Chọc viên phấn', E: 'Quẹt phấn một vòng', D: 'Hất phấn lên trời', dash: 'Lướt, đề bay tứ tung', air: 'Gạch phấn xuống',
+    pas: { n: 'Sai đề', fk: 'wd0', t: () => `Cứ ${DA.wrong} chiêu thì có một chiêu sai đề, dấu ? hiện trên đầu để báo trước và chiêu đó chạy ngược. Thầy còn sợ hình: trúng chiêu Hình là kêu “Thôi chết, hình!” rồi khựng lại. Trúng lần thứ ${DA.fear.max} thì thuộc luôn, cả ván không sợ nữa, và lượt sai đề đổi thành chép đúng chiêu Hình đó.`,
+      th: 'Từ một giả thiết sai, suy ra được mọi điều.', w: 'Mệnh đề “nếu P thì Q” luôn đúng khi P sai. Nên đề sai thì chứng minh gì cũng xong.', x: 'Chiêu Hình là các chiêu vẽ hình của Pythagoras, Euler và Gauss.' },
+    mv: [
+      { n: '⇒ ez', fk: 'wd1', c: 'wd1', t: () => `Viết dấu suy ra rồi phóng đi. Trúng thì dán chữ ez lên người họ trong ${s(DA.s1.ez)}, đòn kế tiếp của thầy đau thêm. Đánh trượt thì chữ ez dính ngược vào thầy.`,
+        w: ['Phóng mũi tên', () => `Bay ngang, ${DA.s1.d}.`], e: ['Lao theo mũi tên', () => `Lao tới ${(DA.s1.lE / 1200).toString().replace('.', ',')} ô, ${DA.s1.dE}.`],
+        th: 'Dấu ⇒ đọc là “suy ra”: vế trái đúng thì vế phải đúng.', y: 'Chỗ nào dễ rồi thì thầy ghi ⇒ ez. Muốn viết ez thì phải chắc là dễ thật, không thì tự mình dính.' },
+      { n: 'Đề ai chế', fk: 'wd2', c: 'wd2', t: () => `Ném một tờ đề tự chế nằm chờ trên sàn. Ai dẫm phải thì mất ${DA.s2.d} và phải đứng giải ${s(DA.s2.hold)}. Nhảy qua được.`,
+        w: ['Đặt gần', () => 'Rơi xuống cách 3 ô.'], e: ['Ném xa', () => 'Bay vòng cung tới 7 ô.'],
+        th: 'Số chính phương chia cho 4 chỉ dư 0 hoặc 1.', y: 'Đề “tìm n để 4n + 3 là số chính phương” trông rất hiền, nhưng không có n nào cả. Đúng kiểu đề chế bị sai.' },
+      { n: 'Chuyên đã đỗ tôi', fk: 'wd3', c: 'wd3', t: () => `Nói lái một câu là đảo luôn nút của đối thủ: bấm Chiêu 1 ra Chiêu 3, bấm Chiêu 3 ra Chiêu 1, trong ${s(DA.s3.swp)}.`,
+        w: ['Đứng gần', () => `Tầm 2,6 ô, ${DA.s3.dW}.`], e: ['Đổi cả chỗ', () => `Tầm 7 ô, ${DA.s3.dE}, và hai người đổi chỗ cho nhau.`],
+        th: 'Đổi chỗ hai phần tử thì hoán vị đổi dấu.', y: '“Tôi đã đỗ chuyên” đổi chỗ hai chữ thành “chuyên đã đỗ tôi”. Vẫn đủ bốn chữ mà nghĩa ngược hẳn, y như dấu của hoán vị.' },
+      { n: 'Ối dồi ôi', fk: 'wdU', c: 'wdU', t: () => `Thầy mở laptop gõ thơ. Ba câu thơ rơi xuống như gạch, mỗi câu ${DA.u.d}, rồi “nhưng…” và một câu kết bốc thăm: ĐÚNG ${DA.u.dEnd[0]}, ⇒ ez ${DA.u.dEnd[1]}, hoặc quên rồi ${DA.u.dEnd[2]}.`,
+        th: 'Xác suất của cả ba câu kết cộng lại bằng 1.', y: 'Kết nào cũng có thể ra, nhưng chắc chắn phải ra một kết. Câu thơ cuối thì tới giờ vẫn chưa ai nhớ.' },
+    ],
+    tips: ['Có dấu ? trên đầu thì tung chiêu nào rẻ nhất cho qua lượt sai, rồi mới dùng chiêu mình cần.', 'Ném đề ra sau lưng đối thủ, đánh cho họ lùi vào đúng chỗ đó.', 'Gặp Pythagoras, Euler hay Gauss thì ba lần đầu rất khổ. Chịu đủ ba lần là thuộc bài, và có luôn chiêu của họ.'],
+    combos: [['Cơ bản', 'W W E S1W'], ['Giải đề đi', 'S2W → W W E S1W', 1.6], ['Lao theo ez', 'S1E W W E'], ['Ối dồi ôi', 'W W D U']],
   },
 ];
 
@@ -144,5 +166,6 @@ export const STAGE_INFO = [
   { n: 'Berlin', sub: 'Thư viện tủ ngăn kéo', ev: 'Năm thư, bốn ngăn', t: () => `Từng lá thư rơi vào một trong bốn ngăn. Ngăn nào có hai thư trước thì hiện quà hồi ${SV.giftHp} máu, ai tới trước được trước.`, w: 'Nhiều nhất năm lá thư là chắc chắn có quà: nguyên lý ngăn kéo.' },
   { n: 'Toulouse', sub: 'Quảng trường gạch hồng', ev: 'Ba ngọn đèn', t: () => `Ba ngọn đèn lần lượt thả xuống ba ô. Lúc đèn lóe lên, ai đang đứng dưới ngọn ở giữa thì mọi chiêu hồi xong ngay, thêm ${SV.lampEn} năng lượng.`, w: 'Fermat hỏi: điểm nào có tổng khoảng cách tới ba điểm là nhỏ nhất? Nếu ba điểm nằm trên một đường thẳng thì đó là điểm ở giữa.' },
   { n: 'Torino', sub: 'Quảng trường quê Lagrange', ev: 'Đáy lòng chảo', t: () => 'Sàn võng xuống như lòng chảo, kéo cả hai người trượt về đáy trong 2,5 giây. Chữ “Đáy” báo trước chỗ trũng nhất. Nhảy thì không bị kéo.', w: 'Định lý Lagrange: chỗ thế năng nhỏ nhất là chỗ cân bằng bền, lệch đi rồi cũng bị kéo về.', v: 'Tương truyền năm 1806 ông đang đọc bài về đường song song ở Viện Hàn lâm thì thấy sai, bèn nói “Để tôi nghĩ thêm đã” rồi cất vào túi.' },
+  { n: 'Quán net', sub: 'Máy số 7, còn 15 phút', ev: 'Mắt laser', t: () => `Mũi tên báo hướng trước, rồi tia laser quét hết sàn từ đầu này sang đầu kia, ${SV.laserD} sát thương. Nhảy qua vệt đỏ hoặc đỡ là thoát.`, w: 'Tia quét đều 15 ô mỗi giây, nên đứng cách đầu quét n ô thì có đúng n/15 giây để nhảy.' },
 ];
 export { UNI };

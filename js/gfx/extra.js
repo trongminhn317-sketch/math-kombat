@@ -3,4 +3,5 @@
 import { FERMAT } from './fermat.js';
 import { DUCKSIN } from './ducksin.js';
 import { LAGRANGE } from './lagrange.js';
-export const EXTRA = { 5: FERMAT, 6: DUCKSIN, 7: LAGRANGE };
+import { WANGDAT } from './wangdat.js';
+export const EXTRA = { 5: FERMAT, 6: DUCKSIN, 7: LAGRANGE, 8: WANGDAT };

@@ -47,6 +47,12 @@ const T = {
     lead: ['flute', 0.13, ['4 - 5 4 - 2 7 - - 6 - 5', '5 - 6 5 - 3 8 - - 7 - 6', '6 - 7 8 - 6 4 - - 5 - 6', '7 - - - - 4 2 - - - . .', '9 - 8 7 - 9 7 - 5 4 - 5', '5 - 7 10 - 8 7 - 5 3 - 5', '6 - 8 11 - 9 8 - 6 4 - 6', '7 - - - - - . . . 2 3 4']],
     arp: ['harp', 0.18, [0, 4, 2, 7, 4, 2], 1], pad: 0.05, bass: 'x.....x..x..', kick: 'x.....x.....', hat: '..x..x..x..x', snare: '......w..t.t',
   },
+  // Quán net: nhịp nhanh, tiếng rải bốn nốt dồn dập như gõ phím
+  stage7: {
+    bpm: 126, step: 4, len: 16, root: 164.81, scale: NAT.minor, title: 'Thêm một ván nữa', bars: 8, chords: [0, 5, 2, 6, 0, 5, 3, 4],
+    lead: ['lyre', 0.16, ['7 . 7 . 9 . 7 - 6 . 4 - . . 4 6', '7 . 7 . 5 - 3 . 5 - - - . . . .', '9 . 9 . 11 . 9 - 8 . 7 - . . 6 7', '8 - 6 . 8 - 10 . 8 - - - . . . .', '7 . 7 . 9 . 11 - 9 . 7 - . . 4 6', '7 . 9 . 7 - 5 . 3 - 5 - 7 - . .', '10 . 8 . 7 . 5 - 7 . 8 - 10 - . .', '11 - 9 - 8 - 6 - 4 - - - . . . .']],
+    arp: ['harp', 0.2, [0, 4, 7, 4, 2, 4, 7, 9], 1], pad: 0.05, bass: 'x..x..x.x..x..x.', kick: 'x...x...x...x...', hat: '..x...x...x...xx', snare: '....s.......s..t',
+  },
   // Berlin: năm câu nhạc xoay vòng qua bốn bè, nên lúc nào cũng có hai câu phải chung một bè
   stage4: {
     bpm: 112, step: 4, len: 16, root: 130.81, scale: NAT.harm, title: 'Năm câu, bốn bè', bars: 20, chords: [0, 3, 4, 0], canon: ['organ', 0.075, [

@@ -6,7 +6,7 @@ import { INFO } from './info.js';
 import { COMBOS } from './combos.js';
 import { DEMO } from './scenes.js';
 
-const [P, E, G, C, D, F, N, L] = CH, w = B.W, e = B.E;
+const [P, E, G, C, D, F, N, L, Z] = CH, w = B.W, e = B.E;
 const s = (f) => (Math.round(f / 6) / 10).toString().replace('.', ',') + ' giây';   // khung ra giây
 
 // ---------- đối thủ khi tập ----------
@@ -128,6 +128,16 @@ const SKILL = [
     { id: 's3E', what: `Vạch một vòng quanh mình. Ai bước vào thì mất ${L.s3.dE} và bị đẩy ra.`, use: 'Dựng lên khi đối thủ hay lao vào. Vòng còn thì cứ yên tâm bắn nội suy.', tip: 'Dựng vòng, đợi đối thủ bước vào', at: { gap: 5 }, foe: { t: 'come', mine: 1 }, n: 1, ok: hit(3, 1) },
     { id: 'u', what: `Ba thiên thể ở ba đỉnh tam giác đều đập lần lượt, mỗi cái ${L.u.d}, rồi tam giác sập vào tâm, ${L.u.dEnd}.`, use: 'Hất họ lên bằng ↓E rồi gọi ngay là chắc trúng. Gọi suông thì họ còn lướt ra kịp.', tip: 'Gọi chiêu cuối cho tam giác sập trúng', at: { gap: 2 }, n: 1, ok: (x) => x.dmg.dU >= L.u.dEnd },
   ],
+  [ // Wang Đạt
+    { id: 'pas', keys: ['S1W', 'S1W', 'S1W'], how: 'Nội tại, không có nút riêng. Cứ ba chiêu thì chiêu thứ ba sai đề.', what: `Cứ ${Z.wrong} chiêu thì một chiêu sai đề và chạy ngược, dấu ? hiện trên đầu để báo trước. Trúng chiêu Hình của Pythagoras, Euler, Gauss thì khựng lại; trúng lần thứ ${Z.fear.max} là thuộc bài, lượt sai đổi thành chép chiêu Hình đó.`, use: 'Thấy dấu ? thì tung chiêu nào cho qua lượt, rồi hẵng dùng chiêu cần.', tip: 'Tung Chiêu 1 ba lần, lần thứ ba sẽ bay ngược', at: { gap: 6 }, n: 1, ok: (x) => got(x, EV.WDT, 0, 11) },
+    { id: 's1W', what: `Phóng mũi tên ⇒, ${Z.s1.d}. Trúng thì dán chữ ez trong ${s(Z.s1.ez)}: đòn kế tiếp của bạn đau thêm ${Z.s1.up}%.`, use: 'Trượt thì chữ ez dính ngược vào bạn, nên chỉ phóng khi chắc trúng.', tip: 'Phóng trúng từ xa', at: { gap: 5 }, n: 2, ok: hit(1, 0), miss: 'Trượt rồi, chữ ez dính vào mình.' },
+    { id: 's1E', what: `Lao theo mũi tên ${(Z.s1.lE / 1200).toString().replace('.', ',')} ô, ${Z.s1.dE}, rồi dán chữ ez.`, use: 'Vào gần rồi đánh W W E ngay: đòn W đầu tiên ăn luôn phần đau thêm.', tip: 'Lao trúng đối thủ', at: { gap: 3 }, n: 2, ok: hit(1, 1), miss: 'Xa quá. Cách chừng 4 ô đổ lại là tới.' },
+    { id: 's2W', what: `Đặt một tờ đề trên sàn cách 3 ô. Ai dẫm phải mất ${Z.s2.d} và đứng giải ${s(Z.s2.hold)}.`, use: 'Đặt ngay dưới chân họ, họ đứng giải thì mình vào đánh.', tip: 'Cho đối thủ dẫm phải đề', at: { gap: 1.6 }, foe: { t: 'come' }, n: 1, ok: hit(2, 0) },
+    { id: 's2E', what: 'Ném tờ đề bay vòng cung ra xa 7 ô.', use: 'Chặn đường lùi, hoặc chặn từ xa khi họ đang lao tới.', tip: 'Ném đề trúng chỗ đối thủ', at: { gap: 5.6 }, foe: { t: 'come' }, n: 1, ok: hit(2, 1) },
+    { id: 's3W', what: `Nói lái một câu, ${Z.s3.dW}, và đảo nút: trong ${s(Z.s3.swp)} họ bấm Chiêu 1 ra Chiêu 3, bấm Chiêu 3 ra Chiêu 1.`, use: 'Dùng khi họ sắp tung chiêu quan trọng.', tip: 'Đảo nút của đối thủ', at: { gap: 1.2 }, n: 2, ok: hit(3, 0) },
+    { id: 's3E', what: `Tầm xa 7 ô, ${Z.s3.dE}, đảo nút và đổi luôn chỗ đứng của hai người.`, use: 'Bị dồn vào góc thì đổi chỗ: họ thành người đứng trong góc.', tip: 'Đổi chỗ với đối thủ', at: { gap: 4 }, n: 2, ok: hit(3, 1) },
+    { id: 'u', what: `Ba câu thơ rơi xuống như gạch, mỗi câu ${Z.u.d}, rồi “nhưng…” và một câu kết bốc thăm: ${Z.u.dEnd.join(', ')}.`, use: 'Đối thủ đang đứng giải đề hay bị hất lên thì gọi là chắc nhất.', tip: 'Gọi chiêu cuối cho thơ rơi trúng', at: { gap: 2 }, n: 1, ok: (x) => x.dmg.dU > 0 },
+  ],
 ];
 
 // ---------- mẹo từng combo ----------
@@ -140,6 +150,7 @@ const TRICK = [
   ['E vừa chạm thì ném bút: trúng lượt đi, rồi trúng cả lượt về.', 'Ném bút từ xa, lướt vào đúng lúc bút quay về. Đánh W W E rồi chui theo.', 'Chui ra sau lưng, đánh trúng thì nối W W E rồi ném bút.', 'Giữ hướng lên ở đỉnh cú nhảy rồi bổ E xuống. Chạm đất thì nối W W E và ném bút.'],
   ['E vừa chạm thì gọi xe: đối thủ còn khựng, xe tới là dính.', 'Nháy đèn trúng là họ đơ gần một giây. Lướt vào, đánh W W E rồi gọi xe.', 'Chụp từ xa cho họ đứng hình, lướt vào đánh W W E rồi hét.', 'Nháy đèn, lướt vào W W E, E vừa chạm thì gọi SƠNNNN.'],
   ['Bốn đòn liền tay, vừa đủ bốn ô vuông: nhát tiếp tuyến cuối được cộng thưởng.', 'Đứng cách chừng 5 ô rồi nhảy theo cung. Chạm đất là đánh W W E, E vừa chạm thì thả parabol.', 'Thả quả cầu parabol trước, lướt theo nó, tới nơi là đánh W W E rồi trượt theo dây cung.', 'Hai cái W rồi ↓E hất họ lên. Họ còn đang bay thì gọi ba thiên thể.'],
+  ['E vừa chạm thì phóng mũi tên, chữ ez dán lại cho lượt sau.', 'Đặt đề ngay dưới chân họ. Họ đứng giải thì lướt vào đánh W W E.', 'Lao theo mũi tên, chạm là dán ez. Đánh W W E ngay, cú W đầu ăn luôn phần đau thêm.', 'Hai cái W rồi ↓E hất họ lên, gọi thơ rơi xuống đầu.'],
 ];
 const STEP = { J: 'F+U', JE: 'E', JW: 'W', D: 'D+E', U: 'ULT', '→': 'DASH' };
 export const tokens = (b) => b.s.split(/[ +]/);
@@ -154,7 +165,7 @@ function full(c) {
     const demo = q.sc || (k < 0 ? Q.pas() : k === 3 ? Q.u : Q['s' + (k + 1)][v]);
     L.push({ t: k < 0 || k === 3 ? m.n : x || m.n, s: k < 0 ? 'Nội tại' : k === 3 ? 'Chiêu cuối' : `Chiêu ${k + 1}, ${VER[v]}`, keys: k === 3 ? ['ULT'] : [`S${k + 1}${VER[v][4]}`], stay: 0, ...q, k, v, fk: m.fk, cd: q.cd, demo, key: `${c}.${q.id}`, grp: 1, en: k === 3 || !!demo.en });
   }
-  COMBOS[c].forEach((b, i) => { if (b) L.push({ id: 'c' + i, key: `${c}.c${i}`, grp: 2, t: b.n, s: `${b.hits} đòn · ${b.dmg} máu`, combo: b, keys: tokens(b).map(keyOf), what: TRICK[c][i], use: `Đủ ${b.hits} đòn, ${b.dmg} sát thương. Tập ở tốc độ chậm trước cũng được tính.`, tip: 'Bấm theo thứ tự, nút sáng lên là tới lượt', at: { gap: b.gap, x0: 9, pre: c === 3 && /U$/.test(b.s) ? (g) => { g.p[0].hp = 600; } : undefined }, demo: { in: b.in.map(([a, l, m]) => [a, l, 0, m]), len: b.in[b.in.length - 1][0] + 110, gap: b.gap, x0: 9, en: /U$/.test(b.s) ? 1 : 0, pre: c === 3 && /U$/.test(b.s) ? (g) => { g.p[0].hp = 600; } : undefined }, en: /U$/.test(b.s) ? 1 : 0, n: 1, foe: STAND, ok: (x) => x.o.cbN >= b.hits }); });
+  COMBOS[c].forEach((b, i) => { if (b) L.push({ id: 'c' + i, key: `${c}.c${i}`, grp: 2, t: b.n, s: `${b.hits} đòn · ${b.dmg} máu`, combo: b, keys: tokens(b).map(keyOf), what: TRICK[c][i], use: `Đủ ${b.hits} đòn, ${b.dmg} sát thương. Tập ở tốc độ chậm trước cũng được tính.`, tip: 'Bấm theo thứ tự, nút sáng lên là tới lượt', at: { gap: b.gap, x0: 9, pre: c === 3 && /U$/.test(b.s) ? (g) => { g.p[0].hp = 600; } : undefined }, demo: { in: b.in.map(([a, l, m]) => [a, l, 0, m]), len: b.in[b.in.length - 1][0] + 110 + (/U$/.test(b.s) && CH[c].u.cut ? CH[c].u.cut + 100 : 0), gap: b.gap, x0: 9, en: /U$/.test(b.s) ? 1 : 0, pre: c === 3 && /U$/.test(b.s) ? (g) => { g.p[0].hp = 600; } : undefined }, en: /U$/.test(b.s) ? 1 : 0, n: 1, foe: STAND, ok: (x) => x.o.cbN >= b.hits }); });
   L.push({ id: 'spar', key: `${c}.spar`, grp: 3, t: 'Vào trận thử', s: 'Đấu tập', sign: 'VS', spar: 1, what: I.how, use: I.tips });
   return L;
 }

@@ -17,3 +17,5 @@ Tiếng hét là giọng đọc máy tiếng Việt: Piper, giọng `vi_VN-vais1
 | quack.mp3 | 445960 Cartoon - Duck Quack |
 | duck.mp3 | 685067 Rubber Duck |
 | shutter.mp3 | 431588 iPhone Camera Capture |
+| wtho1.mp3, wtho2.mp3, wtho3.mp3, wnhung.mp3 | giọng vais1000, bài thơ của chiêu Ối dồi ôi |
+| wchet.mp3, whinh.mp3, wthuoc.mp3, wez.mp3 | giọng vais1000, lời của Wang Đạt |

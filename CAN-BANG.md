@@ -251,3 +251,7 @@ Hạ độ chính xác xe và tiếng hét, sát thương giữ nguyên. Tham kh
 Theo ý chủ game: tầm, tốc độ và vùng trúng của xe, Nooooo, TỜ trả về như trước lần hạ độ chính xác; chỉ hạ sát thương: xe 72 xuống 62, đứng nóc xe 88 xuống 72 (vẫn hơn xe thường vì phải lao vào gần), Nooooo 7 xuống 6 mỗi nhịp, TỜ 84 xuống 70. Xe trúng người cách hơn 8 ô thì còn 38 (nóc xe 44), choáng ít. Duck Sin bị cấm ở rank.
 
 Vest: chỉ còn miễn lóa và đứng hình trước đèn của Duck Sin bên kia, choáng của nhân vật khác vẫn dính. Đang mặc vest thì tốc độ đi và nhảy tới từ 8 xuống 6 (bằng Gauss, Cauchy), lướt không đổi. Đo máy cấp 1, 24 trận mỗi cặp: khoảng 67% trước và sau, tức là gần như không đổi.
+
+## 1.29.0: Wang Đạt
+
+Đo máy với máy, không tính Duck Sin: mức Khó thắng khoảng 47% (314 trận), mức Vừa 56% (109 trận).

@@ -1,4 +1,4 @@
-fc869af03e4d
+6aac40ab2ccb
 index.html
 quytich.html
 js/ai/bot.js
@@ -54,8 +54,10 @@ js/gfx/stages/gottingen.js
 js/gfx/stages/index.js
 js/gfx/stages/konigsberg.js
 js/gfx/stages/paris.js
+js/gfx/stages/quannet.js
 js/gfx/stages/torino.js
 js/gfx/stages/toulouse.js
+js/gfx/wangdat.js
 js/main.js
 js/net/luu.js
 js/net/qr.js
@@ -121,3 +123,11 @@ snd/quack.mp3
 snd/shutter.mp3
 snd/son.mp3
 snd/to.mp3
+snd/wchet.mp3
+snd/wez.mp3
+snd/whinh.mp3
+snd/wnhung.mp3
+snd/wtho1.mp3
+snd/wtho2.mp3
+snd/wtho3.mp3
+snd/wthuoc.mp3

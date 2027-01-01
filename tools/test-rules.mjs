@@ -194,6 +194,33 @@ eq('mìn 4n+1', MINES[0].filter((q) => q % 4 === 1).join(), '5,13,17'); eq('mìn
   // chiêu cuối: ba nhịp rồi sập; tâm khóa nên lướt ra được
   { const r = ex({ x1: 12, en: 100, me: one(B.ULT), n: 260 }); eq('Ba thiên thể: ba nhịp rồi sập', r.d.length, 4); eq('...nhịp đầu', r.d[0], La.u.d); }
 }
+
+// ---- Wang Đạt ----
+{
+  const Z = CH[8]; const ex = (o) => { const g = match(8, o.c1 ?? 3, { x0: 8, x1: 11, en: o.en, ...o }), H = [], V = []; if (o.pre) o.pre(g); run(g, o.n || 170, o.me || (() => 0), o.foe || (() => 0), (e, q, k) => { if (e.t === EV.HIT) H.push([k, e.p, e.c]); if (e.t === EV.WDT) V.push([k, e.p, e.a, e.b, e.c]); if (o.see) o.see(q, k); }); return { g, H, V, d: H.filter((h) => h[1] === 1).map((h) => h[2]), me: H.filter((h) => h[1] === 0), w: (a) => V.filter((v) => v[2] === a) }; };
+  const one = (b) => (g, k) => (k < 3 ? b : 0);
+  // ez: trúng thì dán lên đối thủ và đòn kế đau hơn, trượt thì dính ngược
+  { const r = ex({ x1: 12, me: one(B.S1W), n: 60 }); eq('ez W trúng', r.d.join(), String(Z.s1.d)); eq('...dán lên đối thủ', r.w(1).map((v) => v[1] + '/' + v[3]).join(), '1/0'); yes('...còn hạn', r.g.p[1].ezT > 200, r.g.p[1].ezT); }
+  { const r = ex({ x1: 9.6, pre: (g) => { g.p[1].ezT = 100; }, me: one(B.W), n: 40 }); eq('đòn kế sau ez đau thêm', r.d[0], Math.floor(Z.W.d * (100 + Z.s1.up) / 100)); eq('...rồi hết ez', r.g.p[1].ezT, 0); }
+  { const r = ex({ x0: 3, x1: 22, me: one(B.S1W), n: 90 }); eq('ez trượt thì dính ngược vào mình', r.w(1).map((v) => v[1] + '/' + v[3]).join(), '0/1'); }
+  // đề: dẫm phải thì bị giữ chân
+  { const r = ex({ x1: 11, me: one(B.S2W), n: 70 }); eq('dẫm phải đề', r.d.join(), String(Z.s2.d)); eq('...báo đúng người dẫm', r.w(4)[0][1], 1); }
+  // đảo nút
+  { const r = ex({ x1: 11.5, me: one(B.S3W), n: 40 }); eq('S3 W đảo nút', r.w(5).length, 1); yes('...trong 4 giây', r.g.p[1].swp > 190 && r.g.p[1].swp <= Z.s3.swp, r.g.p[1].swp); }
+  { let a, b; const r = ex({ x1: 12, me: one(B.S3E), n: 50, pre: (g) => { a = g.p[0].x; b = g.p[1].x; } }); eq('S3 E đổi chỗ', r.w(5)[0][3], 1); yes('...thầy sang bên kia', r.g.p[0].x > r.g.p[1].x, r.g.p[0].x + ' ' + r.g.p[1].x + ' ' + a + ' ' + b); }
+  // cứ ba chiêu thì một chiêu sai đề
+  { const r = ex({ x1: 22, pre: (g) => { g.p[0].de = Z.wrong - 1; }, me: one(B.S1W), n: 20 }); eq('chiêu thứ ba sai đề', r.w(11).length, 1); eq('...rồi đếm lại từ đầu', r.g.p[0].de, 0); }
+  // sợ hình: hai lần đầu kêu, lần thứ ba thuộc bài
+  { const q = (so) => ex({ c1: 0, x1: 10.5, pre: (g) => { g.p[0].so = so; }, foe: one(B.S1E), n: 40 }); eq('trúng chiêu Hình thì sợ', q(0).w(6).length, 1); const r = q(Z.fear.max - 1); eq('lần thứ ba thì thuộc', r.w(7).length, 1); eq('...nhớ đúng hình', r.g.p[0].hoc, 1); }
+  { const r = ex({ x1: 12, pre: (g) => { g.p[0].hoc = 1; g.p[0].so = 3; g.p[0].de = 2; }, me: one(B.S1W), n: 60 }); eq('lượt sai đề thành chép hình', r.w(12).length, 1); eq('...trúng', r.d[0], Z.chep.list[1].d); }
+  // chiêu cuối: ba câu rồi câu kết
+  { const r = ex({ x1: 12, en: 100, me: one(B.ULT), n: 480 }); eq('Ối dồi ôi: ba câu rồi câu kết', r.w(8).length + r.w(10).length, 4); eq('...mỗi câu', r.d[0], Z.u.d); yes('...kết đúng bảng', Z.u.dEnd.includes(r.w(10).length && Z.u.dEnd[r.w(10)[0][3]]), ''); }
+}
+// ---- Quán net ----
+{
+  const go = (foe) => { const g = match(3, 1, { stage: 7, x0: 8, x1: 14 }), H = [0, 0]; g.live = 1; g.evK = 1; g.evT = 0; g.evA = 1; g.evB = 0; run(g, SV.laserTel + 110, () => 0, foe, (e) => { if (e.t === EV.HIT) H[e.p]++; }); return H; };
+  eq('laser quét mỗi người một lần', go(() => 0).join(), '1,1'); const at = SV.laserTel + Math.round(14 * 1200 / SV.laserV) - 16; eq('nhảy qua thì thoát', go((g, k) => (k >= at && k < at + 4 ? B.U : 0))[1], 0);
+}
 // ---- Luật chung ----
 { // bảng khung hình: lợi mấy khung khi trúng, hở mấy khung khi bị chặn
   for (let c = 0; c < NCH; c++) for (const [bt, h, b] of [[W, CH[c].W.hit, CH[c].W.blk], [E, CH[c].E.hit, CH[c].E.blk]]) for (const blk of [0, 1]) {

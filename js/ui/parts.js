@@ -15,7 +15,7 @@ void ACT;
 // Số nhân vật lấy thẳng từ dữ liệu: thêm người mới vào CH và INFO là mọi màn hình tự có thêm người đó
 export { DUCK };
 export const NCH = INFO.length, ALL = INFO.map((_, i) => i), SEC = { open: 0 }, list = () => ALL.filter((i) => i !== DUCK), full = () => (SEC.open ? [...list(), DUCK] : list()), anyC = () => Math.floor(Math.random() * list().length), anyS = () => Math.floor(Math.random() * STAGE_INFO.length);
-export const PICK = [['S1E'], ['S2W'], ['E'], ['W', 'W2', 'E'], ['S1W'], ['S1W'], ['S3W'], ['S1W']];   // động tác khi vừa được chọn
+export const PICK = [['S1E'], ['S2W'], ['E'], ['W', 'W2', 'E'], ['S1W'], ['S1W'], ['S3W'], ['S1W'], ['S1W']];   // động tác khi vừa được chọn
 const SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười', 'mười một', 'mười hai']; export const chu = (n) => SO[n] || String(n), Chu = (n) => chu(n)[0].toUpperCase() + chu(n).slice(1);
 
 // ---------- bệ nhân vật: hình gốc bằng giấy phía sau, nhân vật thở và ra đòn thử ----------
@@ -29,7 +29,7 @@ export class Stand {
     const g = this.g; g.m(0, 6, 0, 1, 0.16); c.beginPath(); c.arc(0, 0, 82, 0, 7); c.fillStyle = 'rgba(18,20,28,.24)'; c.fill(); if (this.o.idle && (this.next -= dt) < 0) { this.next = 4 + Math.random() * 4; this.f.play(IDLE[this.ch][hid(this.ch) && !this.o.lo ? 0 : Math.floor(Math.random() * 3)]); } this.f.update(dt * 60); this.f.draw(g, f * -8, 0, f, 1.06); if (dk) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.globalAlpha = 1; c.fillStyle = '#171922'; c.fillRect(0, 0, this.cv.width, this.cv.height); c.globalCompositeOperation = 'source-over'; }
   }
 }
-const IDLE = [[['W', 'W2', 'E'], ['D'], ['S2W']], [['W', 'E'], ['D'], ['S1W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S3W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S1W']], [['W', 'E'], ['S2W'], ['S3W'], ['S1W']], [['W', 'W2', 'E'], ['D'], ['S1W']]];
+const IDLE = [[['W', 'W2', 'E'], ['D'], ['S2W']], [['W', 'E'], ['D'], ['S1W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S3W']], [['W', 'E'], ['E'], ['S2W']], [['W', 'W2', 'E'], ['D'], ['S1W']], [['W', 'E'], ['S2W'], ['S3W'], ['S1W']], [['W', 'W2', 'E'], ['D'], ['S1W']], [['W', 'W2', 'E'], ['S2W'], ['S3W']]];
 // cả nhóm trên một bức: vẽ hết các hình phía sau trước rồi mới tới người, để không ai che mặt ai
 export class Cast {
   constructor(app, order) { this.app = app; this.cv = h('canvas.castc'); this.g = new C2(this.cv.getContext('2d')); this.t = 0; this.next = 1.6; this.F = order.map((c, i) => ({ c, f: new Figure(c, 0, app.isTouch ? 1.5 : 2), face: i < order.length / 2 ? 1 : -1, t: -0.25 - i * 0.12, hop: 0 })); }
@@ -40,7 +40,7 @@ export class Cast {
     this.F.forEach((q, i) => { q.t += dt; q.hop = Math.max(0, q.hop - dt * 2.4); const k = at(i); if (k > 0) shape(g, q.c, PAL[q.c], this.t + i * 2, 0.92 + 0.06 * Math.sin(q.hop * 9) * q.hop); }); this.F.forEach((q, i) => { const k = at(i); g.m(0, 4, 0, 1, 0.15); c.beginPath(); c.arc(0, 0, 70, 0, 7); c.fillStyle = 'rgba(18,20,28,.22)'; c.fill(); q.f.update(dt * 60); if (k > 0) q.f.draw(g, q.face * -8, 0, q.face, 1.02); });
   }
 }
-const SHOW = [[['W', 'W2', 'E'], ['S1E'], ['S2W'], ['WIN']], [['W', 'E'], ['S1W'], ['S2W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S3W'], ['S1W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S1W'], ['D'], ['WIN']], [['S2W'], ['S1W'], ['S3W'], ['WIN']], [['W', 'W2', 'E'], ['S1W'], ['S2W'], ['WIN']]];
+const SHOW = [[['W', 'W2', 'E'], ['S1E'], ['S2W'], ['WIN']], [['W', 'E'], ['S1W'], ['S2W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S3W'], ['S1W'], ['WIN']], [['W', 'E'], ['S2W'], ['S1W'], ['WIN']], [['W', 'W2', 'E'], ['S1W'], ['D'], ['WIN']], [['S2W'], ['S1W'], ['S3W'], ['WIN']], [['W', 'W2', 'E'], ['S1W'], ['S2W'], ['WIN']], [['S1W'], ['S2W'], ['S3W'], ['WIN']]];
 // hình gốc của từng người (tam giác vuông, đường tròn, 17 cạnh, dải hẹp dần, ngăn kéo, trang sách chừa lề)
 function shape(g, ch, P, t, k) {
   if (k <= 0) return; const m = hx(P.m), l = hx(P.l), sh = COL(0x12141c, 0.16), y0 = -128, W = COL(0xffffff), L = COL(tint(l, 0.2)), M = COL(m); const pl = (p, c, dx = 0, dy = 0) => g.poly(p.map((v, i) => (i & 1 ? (v - y0) * k + y0 + dy : v * k + dx)), c), s = Math.sin(t * 0.7) * 0.02;
@@ -51,6 +51,10 @@ function shape(g, ch, P, t, k) {
   else if (ch === 5) { // trang sách: lề bên trái chừa ra, đường cong có tiếp tuyến nằm ngang ở đỉnh
     const q = [-114, -262, 76, -262, 118, -220, 118, 4, -114, 4]; pl(q, sh, 7, 9); pl([-122, -270, 80, -270, 126, -224, 126, 12, -122, 12], W); pl(q, L); pl([76, -262, 76, -220, 118, -220], COL(tint(m, 0.45))); const X = (v) => v * k, Y = (v) => (v - y0) * k + y0;
     g.line(X(-66), Y(-256), X(-66), Y(-2), 2.5, COL(0xd0483a, 0.55)); for (let i = 0; i < 4; i++) g.line(X(-50), Y(-52 + i * 14), X(i === 3 ? 30 : 100), Y(-52 + i * 14), 3, COL(m, 0.22)); const c = []; for (let i = -10; i <= 10; i++) c.push(X(22 + i * 7.4), Y(-206 + i * i * 1.25)); g.path(c, 4, COL(m, 0.55)); g.line(X(-34), Y(-206), X(78), Y(-206), 2.5, M); g.circle(X(22), Y(-206), 6 + Math.sin(t * 2), M);
+  }
+  else if (ch === 8) { // cửa sổ Word: thanh xanh, vài dòng thơ, một dòng bị gạch đỏ, con trỏ nháy
+    const Y = (v) => (v - y0) * k + y0, B = (x, a, w, h, c, r) => g.box(x * k, Y(a), w * k, h * k, c, r); g.box(-120 * k + 7, Y(y0 - 122) + 9, 240 * k, 244 * k, sh); B(-126, y0 - 128, 252, 256, W); B(-120, y0 - 122, 240, 244, L); B(-120, y0 - 122, 240, 32, COL(0x2a62b8)); pl([-108, -116, -102, -98, -96, -110, -90, -98, -84, -116].map((v, i) => (i & 1 ? Y(y0 + v) : v * k)), W, 0, 0);
+    for (let i = 0; i < 4; i++) B(-92, y0 - 58 + i * 44, [150, 180, 164, 62][i], 9, COL(m, 0.4), 3); const q = []; for (let i = 0; i <= 10; i++) q.push((18 + i * 5.6) * k, Y(y0 + 46 + (i & 1 ? 5 : 0))); g.path(q, 3.4, COL(0xd0483a)); if (Math.sin(t * 5) > 0) B(-20, y0 + 64, 5, 26, M);
   }
   else if (ch === 7) { // tam giác đều ba thiên thể trên quỹ đạo tròn
     const Yk = (v) => (v - y0) * k + y0; g.circle(7, y0 + 9, 128 * k, sh); g.circle(0, y0, 130 * k, W); g.circle(0, y0, 124 * k, L); g.circle(0, y0, 98 * k, COL(m, 0.35), 3); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; g.line(Math.cos(a) * 114 * k, y0 + Math.sin(a) * 114 * k, Math.cos(a) * 122 * k, y0 + Math.sin(a) * 122 * k, 2, COL(m, 0.35)); } const a0 = t * 0.35 - 1.5708, q = polyPts(0, y0, 98 * k, 3, a0); g.path(q, 4, COL(m, 0.55), 1, 0, 0, true); for (let i = 0; i < 3; i++) { g.line(0, Yk(y0), q[i * 2], q[i * 2 + 1], 1.6, COL(m, 0.3)); g.circle(q[i * 2], q[i * 2 + 1], 15 * k, W); g.circle(q[i * 2], q[i * 2 + 1], 12 * k, i ? M : COL(0xd8a63a)); } g.circle(0, y0, 5, M);
@@ -78,7 +82,7 @@ export function reveal(app, c) { if (SEC.open || !c.includes(DUCK)) return 0; SE
 // Duck Sin không ngồi chung hàng với nhà toán học: list() chỉ có các nhà toán học, còn người này có ô riêng và luôn đứng cuối hàng
 export const mam = (...kids) => h('div.mam', null, ...kids);
 export const fm = (k, cls = '') => { const f = FM[k]; if (!f) return h('span'); const s = h('span.fmx', { cls, html: fsvg(k) }), v = s.firstChild; const [, , w, H] = f[0]; v.style.height = 'auto'; v.style.width = ((w + 60) / 1000).toFixed(2) + 'em'; v.style.maxWidth = '100%'; v.style.aspectRatio = `${w + 60} / ${H + 60}`; return s; };
-export const FMK = [['pyt0', 'pyt1', 'pyt2', 'pyt3', 'pytU'], ['eul0', 'eul1', 'eul2', 'eul3', 'eulU'], ['gau0', 'gau1', 'gau2', 'gau3', 'gauU'], ['cau0', 'cau1', 'cau2', 'cau3', 'cauU'], ['dir0', 'dir1', 'dir2', 'dir3', 'dirU'], ['fmt0', 'fmt1', 'fmt2', 'fmt3', 'fmtU'], ['sn0', 'sn1', 'sn2', 'sn3', 'snU']];
+export const FMK = [['pyt0', 'pyt1', 'pyt2', 'pyt3', 'pytU'], ['eul0', 'eul1', 'eul2', 'eul3', 'eulU'], ['gau0', 'gau1', 'gau2', 'gau3', 'gauU'], ['cau0', 'cau1', 'cau2', 'cau3', 'cauU'], ['dir0', 'dir1', 'dir2', 'dir3', 'dirU'], ['fmt0', 'fmt1', 'fmt2', 'fmt3', 'fmtU'], ['sn0', 'sn1', 'sn2', 'sn3', 'snU'], ['lag0', 'lag1', 'lag2', 'lag3', 'lagU'], ['wd0', 'wd1', 'wd2', 'wd3', 'wdU']];
 
 export const vars = (ch, alt = 0) => { const P = alt ? ALT[ch] : PAL[ch]; return { '--m': P.m, '--l': P.l, '--d': P.d }; };
 export function bars(ch) { const B = INFO[ch].bars; return h('div.bars', { style: vars(ch) }, Object.keys(B).map((k) => h('div.barr', null, h('span', null, k), h('i', null, ...[1, 2, 3, 4, 5].map((n) => h('b', { cls: n <= B[k] ? 'on' : '' })))))); }

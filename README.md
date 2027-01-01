@@ -50,7 +50,7 @@ Chặn: giữ phím lùi. Điện thoại: cần trái để đi, nút tròn bê
 |---|---|
 | `js/core` | Luật đấu. Toàn số nguyên, 60 khung mỗi giây, cùng đầu vào thì luôn cùng kết quả. Mọi con số nằm trong `data.js` |
 | `js/ai` | Máy đấu: thử trước nhiều cách đi bằng chính luật đấu, có phản xạ trễ như người, nhớ thói quen của đối thủ |
-| `js/gfx` | Vẽ bằng WebGL: nhân vật giấy cắt, 7 sàn, hiệu ứng chiêu |
+| `js/gfx` | Vẽ bằng WebGL: nhân vật giấy cắt, 8 sàn, hiệu ứng chiêu |
 | `js/audio` | Tiếng và nhạc, tổng hợp ngay trong trình duyệt |
 | `js/net` | Phòng, nối máy, quay lại khung |
 | `js/ui`, `js/game` | Màn hình, nút bấm, vòng lặp trận đấu |

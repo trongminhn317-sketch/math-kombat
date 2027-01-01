@@ -6,13 +6,15 @@ import { S, M, PH, EV, NC, VOHAN } from '../core/const.js';
 import { CH, UNI } from '../core/data.js';
 import { planet } from './lagrange.js';
 import { leaf } from './fermat.js';
+import { catCanh } from './wangdat.js';
 
 const WH = 0xffffff, INK = 0x22252b;
 export const ULT = [
   { a: 'HÌNH VUÔNG TRÊN', b: 'CẠNH HUYỀN', f: 'p345' }, { a: 'BẢY CÂY CẦU', b: 'KÖNIGSBERG', f: 'eulU' }, { a: 'EUREKA!', b: 'BA SỐ TAM GIÁC', f: 'eur' }, { a: 'DẤU BẰNG', b: 'XẢY RA', f: 'amgm' }, { a: 'NĂM NHỊP', b: 'BỐN CHUỒNG', f: 'dirU' }, { a: '“LỀ NÀY', b: 'HẸP QUÁ!”', f: 'fmtU' }, { a: 'SƠNNNNNN!', b: 'ĐÀN VỊT STOLZ', f: 'snU' },
-  { a: 'BA THIÊN THỂ', b: 'TAM GIÁC ĐỀU', f: 'lagU' },
+  { a: 'BA THIÊN THỂ', b: 'TAM GIÁC ĐỀU', f: 'lagU' }, { a: 'ỐI DỒI ÔI', b: 'ĐỀ AI CHẾ', f: 'wdU' },
 ];
-export const EPI = ['Vạn vật là số', 'Bậc thầy của tất cả chúng ta', 'Hoàng tử toán học', 'Người đặt nền cho sự chặt chẽ', 'Người giữ chuồng bồ câu', 'Ông hoàng nghiệp dư', 'Hoàng tử Sin số học', 'Kim tự tháp của toán học'];
+export const EPI = ['Vạn vật là số', 'Bậc thầy của tất cả chúng ta', 'Hoàng tử toán học', 'Người đặt nền cho sự chặt chẽ', 'Người giữ chuồng bồ câu', 'Ông hoàng nghiệp dư', 'Hoàng tử Sin số học', 'Kim tự tháp của toán học', 'Bậc thầy chế đề'];
+const FZ = (s) => s.cut || UNI.freeze;   // trận đứng hình bao lâu: Wang Đạt có đoạn cắt cảnh nên lâu hơn
 
 export class Cine {
   constructor(sc) { this.sc = sc; this.clear(); }
@@ -22,7 +24,7 @@ export class Cine {
   event(g, e) {
     const sc = this.sc; switch (e.t) {
       case EV.FIGHT: this.say('CHỨNG MINH!', { life: 46, s: 128, c: '#ffe27a', o: '#7a1f0a', slam: 1 }); sc.shake(10); sc.fx.shock((sc.fig[0].x + sc.fig[1].x) / 2, -170, 420, 0.03, 26); break;
-      case EV.SUPER: this.sup = { i: e.p, t: 0, v: e.a, rig: null }; this.mkPortrait(g, e.p); sc.flash(WH, 0.55, 0.09); break;
+      case EV.SUPER: this.sup = { i: e.p, t: 0, v: e.a, rig: null, cut: CH[g.p[e.p].ch].u.cut || 0 }; this.mkPortrait(g, e.p); sc.flash(WH, 0.55, 0.09); break;
       case EV.KO: { const why = e.a, w = e.p; this.ko = { t: 0, w, why }; if (!why) { sc.invert(5); sc.shake(24); const v = w >= 0 ? sc.fig[1 - w] : sc.fig[0]; sc.fx.shock(v.x, -v.y - 120, 620, 0.06, 40); sc.fx.rays(v.x, -v.y - 120, 60, 620, 26, WH, 30, 12); }
         const pf = w >= 0 && g.p[w].hp >= CH[g.p[w].ch].hp; const d = why ? 26 : 62; if (why) this.say('HẾT GIỜ LÀM BÀI!', { life: 60, s: 84 }); if (w < 0) this.say('HÒA!', { delay: d + 50, life: 80, sub: 'Hai lời giải đều đúng' }); else if (pf) this.say('LỜI GIẢI ĐẸP!', { delay: why ? 88 : d, life: 96, s: 104, c: '#ffe27a', o: '#7a1f0a', sub: 'Thắng mà không mất máu' }); else this.say('ĐPCM', { delay: why ? 88 : d, life: 96, s: 150, box: 1, sub: 'Điều phải chứng minh' }); break; }
       default: break;
@@ -35,9 +37,9 @@ export class Cine {
     if (g.ph === PH.INTRO && this.rk !== g.round) { this.rk = g.round; if (g.pt < 30) this.roundStart(g); }
     const sc = this.sc; this.focus = null; this.ab = 0; this.gray = 0; let dim = 0;
     for (let i = this.txt.length - 1; i >= 0; i--) { const t = this.txt[i]; t.t += dt; if (t.t > t.life && !t.keep) this.txt.splice(i, 1); }
-    if (this.sup) { const s = this.sup; s.t += dt; const f = sc.fig[s.i], P = sc.pal[s.i]; if (s.t < UNI.freeze + 2) { this.focus = { x: f.x + f.face * 40, s: 1.42, lift: -6, k: 0.2 }; dim = 0.86; sc.dimC = shade(P.d, 0.42); } else dim = 0.3 * cl(1 - (s.t - UNI.freeze) / 90); this.ab = s.t < 30 ? 0.006 : 0; if (s.t > 130) this.sup = null; if (s.rig) { s.rig.spin += dt * 0.05; s.rig.solve(); } }
+    if (this.sup) { const s = this.sup; s.t += dt; const f = sc.fig[s.i], P = sc.pal[s.i]; if (s.t < FZ(s) + 2) { this.focus = { x: f.x + f.face * 40, s: 1.42, lift: -6, k: 0.2 }; dim = 0.86; sc.dimC = shade(P.d, 0.42); } else dim = 0.3 * cl(1 - (s.t - FZ(s)) / 90); this.ab = s.t < 30 ? 0.006 : 0; if (s.t > FZ(s) + 90) this.sup = null; if (s.rig) { s.rig.spin += dt * 0.05; s.rig.solve(); } }
     // chiêu cuối kéo dài: nền tối suốt chiêu
-    for (let i = 0; i < 2; i++) { const p = g.p[i]; if (p.st === S.ATK && p.mv === M.U && !(this.sup && this.sup.t < UNI.freeze)) { if (p.ch === 1 && p.mph === 2) { dim = 0.8; sc.dimC = shade(sc.pal[i].d, 0.5); const v = sc.fig[1 - i]; this.focus = { x: v.x, s: 1.3, k: 0.14, lift: -16 }; } if (p.ch === 3 && p.mph === 0 && p.mf <= CH[3].u.s + 4) { dim = Math.max(dim, 0.42 * cl(p.mf / 8)); sc.dimC = shade(sc.pal[i].d, 0.5); } if (p.ch === 3 && p.mph === 1) { dim = 0.84; sc.dimC = shade(sc.pal[i].d, 0.5); this.focus = { x: (sc.fig[0].x + sc.fig[1].x) / 2, s: 1.36, k: 0.16, lift: -20 }; } } }
+    for (let i = 0; i < 2; i++) { const p = g.p[i]; if (p.st === S.ATK && p.mv === M.U && !(this.sup && this.sup.t < FZ(this.sup))) { if (p.ch === 1 && p.mph === 2) { dim = 0.8; sc.dimC = shade(sc.pal[i].d, 0.5); const v = sc.fig[1 - i]; this.focus = { x: v.x, s: 1.3, k: 0.14, lift: -16 }; } if (p.ch === 3 && p.mph === 0 && p.mf <= CH[3].u.s + 4) { dim = Math.max(dim, 0.42 * cl(p.mf / 8)); sc.dimC = shade(sc.pal[i].d, 0.5); } if (p.ch === 3 && p.mph === 1) { dim = 0.84; sc.dimC = shade(sc.pal[i].d, 0.5); this.focus = { x: (sc.fig[0].x + sc.fig[1].x) / 2, s: 1.36, k: 0.16, lift: -20 }; } } }
     if (this.ko) { const k = this.ko; k.t += dt; if (!k.why && k.t < 62) { const v = k.w >= 0 ? sc.fig[1 - k.w] : sc.fig[0]; this.focus = { x: v.x, s: 1.36, lift: -v.y * 0.35, k: 0.12 }; dim = Math.max(dim, 0.55 * cl(1 - k.t / 62)); if (k.t < 40) sc.dimC = 0x0b0d16; } else if (k.t >= 78 && k.w >= 0) { const v = sc.fig[k.w]; this.focus = { x: v.x, s: 1.5, k: 0.05, who: k.w }; } if (g.ph === PH.INTRO || g.ph === PH.FIGHT) this.ko = null; }
     if (g.ph === PH.INTRO && this.intro) { const t = g.pt; if (t < 46) this.focus = { x: sc.fig[0].x + 60, s: 1.55, k: 0.1, who: 0 }; else if (t < 92) this.focus = { x: sc.fig[1].x - 60, s: 1.55, k: 0.12, who: 1 }; }
     if (g.ph === PH.MATCH) { const w = Math.max(0, g.winner - 1); this.focus = { x: sc.fig[w].x + (sc.info.side || 0), s: 1.5, k: 0.05, who: w }; }
@@ -45,7 +47,7 @@ export class Cine {
   }
   // phía sau người chơi, trên nền tối
   behind(G, g) {
-    const sc = this.sc, s = this.sup, w = G.vw, h = G.vh; let i = -1, t = sc.t, a = sc.dim; if (s && s.t < UNI.freeze + 30) i = s.i; for (let q = 0; q < 2; q++) { const p = g.p[q]; if (p.st === S.ATK && p.mv === M.U && ((p.ch === 1 && p.mph === 2) || (p.ch === 3 && p.mph === 1))) i = q; } if (i < 0) return;
+    const sc = this.sc, s = this.sup, w = G.vw, h = G.vh; let i = -1, t = sc.t, a = sc.dim; if (s && !s.cut && s.t < FZ(s) + 30) i = s.i; for (let q = 0; q < 2; q++) { const p = g.p[q]; if (p.st === S.ATK && p.mv === M.U && ((p.ch === 1 && p.mph === 2) || (p.ch === 3 && p.mph === 1))) i = q; } if (i < 0) return;
     const P = sc.pal[i], c = sc.chs[i], sp = sc.world() || G.toScreen(sc.fig[i].x, -sc.fig[i].y - 110); G.screen(); const x = sp[0], y = sp[1], A = (v) => v * a;
     const p = g.p[i]; if (c === 1 && p.st === S.ATK && p.mv === M.U && p.mph === 2) { bridges(sc, G, g, i, a); return; } if (c === 3 && p.st === S.ATK && p.mv === M.U && p.mph === 1) { equal(sc, G, g, i, a); return; }
     if (c === 0) for (let k = 0; k < 7; k++) { const r = ((k * 150 + t * 7) % 1050) + 20; G.path(polyPts(x, y, r, 3, -Math.PI / 2 + t * 0.004 * (k & 1 ? 1 : -1)), 14 * (1 - r / 1080) + 2, COL(k & 1 ? P.l : P.m, A(0.75 * (1 - r / 1070))), 1, 8, COL(P.m, A(0.4)), true); }
@@ -55,7 +57,7 @@ export class Cine {
     sc.fm(ULT[c].f, w / 2, h * 0.86, 62, { a: A(0.0), c: '#ffffff', o: null });
   }
   draw(G, g) {
-    const sc = this.sc; G.screen(); if (this.sup && this.sup.t < 60) this.cutin(G, this.sup); if (g.ph === PH.INTRO && this.intro) this.plates(G, g);
+    const sc = this.sc; G.screen(); if (this.sup && this.sup.cut) catCanh(sc, G, this.sup); else if (this.sup && this.sup.t < 60) this.cutin(G, this.sup); if (g.ph === PH.INTRO && this.intro) this.plates(G, g);
     for (const t of this.txt) if (t.t >= 0) this.big(G, t); if (this.page > 0) this.sheet(G, this.page); void sc;
   }
   cutin(G, s) {

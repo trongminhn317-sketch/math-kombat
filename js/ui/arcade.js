@@ -15,6 +15,7 @@ const TIP = [
   'Bút của Fermat bay đi rồi bay về. Lượt về tới từ sau lưng, nên phải giữ hướng ngược lại mới chặn được. Lỡ dính trang sách thì tránh để trúng thêm đòn.',
   'Duck Sin hét thì đứng xa ra hoặc chặn, tiếng hét hết hơi là hở. Thấy điện thoại giơ lên thì chặn ngay, thấy còi xe thì nhảy.',
   'Lagrange vạch vòng quanh người bạn thì đừng chạy ra: cứ chặn khi chạm vạch, hoặc lướt lùi cho kịp. Quả cầu của ông bay tới chỗ bạn vừa đứng, nên bước đi một chút là hụt.',
+  'Wang Đạt ném đề xuống sàn thì nhảy qua, đừng dẫm. Cứ ba chiêu thầy lại sai đề một lần: thấy dấu ? trên đầu là lúc vào đánh. Biết chiêu Hình thì cứ tung, thầy sợ lắm.',
 ];
 let N = NCH + 1;   // số trận của một lượt, chưa mở nhân vật bí ẩn thì ít hơn một
 const count = () => { N = roster().length + 1; };

@@ -24,6 +24,7 @@ export const STYLE = [
   { pref: 2.8, k: 1.6, corner: 5, idle: 0, en: 0.6 },   // Fermat: tầm vừa, ném bút rồi lao vào kẹp hai đầu
   { pref: 2.6, k: 1.4, corner: 5, idle: 0, en: 0.6 },   // Duck Sin: hét đẩy ra, nháy đèn rồi gọi xe
   { pref: 2.6, k: 1.6, corner: 5, idle: 0, en: 0.6 },   // Lagrange: tầm vừa, vạch ràng buộc rồi ép đối thủ chạm vạch
+  { pref: 3.0, k: 1.5, corner: 5, idle: 0, en: 0.6 },   // Wang Đạt: tầm vừa, thả đề rồi phóng mũi tên
 ];
 // learn: độ tin vào thói quen của đối thủ mà máy đã đếm được.
 // hold: đã giữ lùi để chặn thì phải giữ ít nhất bấy nhiêu khung, như tay người. Không được nhấp lùi một hai khung rồi đứng lại.
@@ -117,6 +118,7 @@ export function busy(p) {
   switch (p.mv) {
     case M.W: return nm(d.W); case M.E: return nm(d.E); case M.D: return nm(d.D);
     case M.S1: switch (p.ch) {
+      case 8: return p.sai && p.hoc ? 26 - f : p.mvv === 0 ? (f > d.s1.s ? d.s1.s + d.s1.r - f : 0) : p.mph === 1 ? (p.hit === 1 ? d.s1.rE : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
       case 7: return p.mvv === 0 ? (p.mph === 1 && f > d.s1.gap + 4 ? d.s1.gap + 4 + (p.hit === 1 ? d.s1.r : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0) : p.mph === 1 ? (p.hit === 1 ? d.s1.r - 3 : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
       case 6: return p.mvv || f <= d.s1.s ? 0 : d.s1.s + d.s1.r - f;
       case 0: return p.mph === 2 ? (p.hit === 1 ? d.s1.hit : p.hit === 0 ? d.s1.miss : d.s1.blk) - f : 0;
@@ -129,7 +131,7 @@ export function busy(p) {
       case 2: return (p.mvv ? d.s2.sE : d.s2.sW) + d.s2.r - f; case 3: return p.mph === 0 && f >= 26 ? 44 - f : 0; case 5: case 7: { const s = p.mvv ? d.s2.sE : d.s2.sW; return f > s ? s + d.s2.r - f : 0; } default: return d.s2.s + d.s2.r - f;
     }
     case M.S3: switch (p.ch) {
-      case 6: { const s = p.mvv ? d.s3.sE : d.s3.sW; return f > s ? s + d.s3.a + d.s3.r - f : 0; }
+      case 6: case 8: { const s = p.mvv ? d.s3.sE : d.s3.sW || d.s3.s; return f > s ? s + d.s3.a + d.s3.r - f : 0; }
       case 0: return p.mph === 0 && f >= 26 ? 46 - f : 0; case 1: return (p.mvv ? d.s3.sE : d.s3.sW) + d.s3.r - f; case 5: return p.mph === 1 && f > d.s3.g + d.s3.a ? d.s3.g + d.s3.a + (p.hit === 0 ? d.s3.miss : d.s3.blk) - f : 0; default: return d.s3.s + d.s3.r - f;
     }
     case M.U: switch (p.ch) {
@@ -149,6 +151,7 @@ function chase(p, o, gap) { // nối đòn khi vừa đánh trúng
     case 1: if (p.cd2 === 0 && gap < 3000) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 2: if (p.cd2 === 0) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 6: if (p.cd3 === 0 && gap < 3 * CELL && p.mv !== M.S3) return B.S3W; if (p.cd1 === 0) return B.S1W; if (p.cd2 === 0) return B.S2W; return 0;
+    case 8: if (p.cd1 === 0) return gap < 4 * CELL ? B.S1E : B.S1W; if (p.cd3 === 0 && gap < 2.4 * CELL) return B.S3W; if (p.cd2 === 0) return B.S2W; return 0;
     case 5: if (p.cd3 === 0 && gap < 3 * CELL && o.lau === 0) return B.S3W; if (p.cd2 === 0) return B.S2W; if (p.cd1 === 0) return B.S1W; return 0;
     case 3: if (p.cd3 === 0 && o.orbT === 0) return B.S3W; if (p.cd1 === 0 && gap < d.s1.rg) return B.S1W; return 0;
     default: if (p.cd2 === 0) return B.S2W; return 0;
@@ -193,7 +196,7 @@ function side(g, i) {
   v += p.en / EU * (STYLE[p.ch].en || 0.85) + (p.en >= EMAX ? 6 : 0);
   if (!p.burst) v += 8;
   if (p.ch !== 0) v -= 9 * p.cd1 / d.s1.cd + 10 * p.cd2 / d.s2.cd + 9 * p.cd3 / d.s3.cd; else v += p.ch2 * 6 - 9 * p.cd1 / d.s1.cd - 9 * p.cd3 / d.s3.cd;
-  if (p.m32 > 0) v -= 13; if (p.m43 > 0) v -= 8; if (p.rev > 0) v -= 9; if (p.tog > 0) v -= 14;
+  if (p.m32 > 0) v -= 13; if (p.m43 > 0) v -= 8; if (p.rev > 0) v -= 9; if (p.tog > 0) v -= 14; if (p.ezT > 0) v -= 11; if (p.swp > 0) v -= 9;
   switch (p.ch) {
     case 1: v += p.dig * 9 + p.sh * 9; break;
     case 2: v += p.chain * 4 + (p.linkT > 0 ? 12 : 0); break;
@@ -214,7 +217,8 @@ function value(g, i) {
   let d = side(g, i) - side(g, 1 - i);
   for (let k = 0; k < NO; k++) {                    // đồ đang nằm trên sàn
     const b = g.o[k]; if (b.k === 0) continue; const s = b.ow === i ? 1 : -1, v = g.p[1 - b.ow];
-    if (b.k === K.MINE) d += s * (abs(b.x - v.x) < 3 * CELL ? 8 : 3);
+    if (b.k === K.DE) d += b.c === 0 ? s * (abs(b.x - v.x) < 3 * CELL ? 9 : 4) : 0;
+    else if (b.k === K.MINE) d += s * (abs(b.x - v.x) < 3 * CELL ? 8 : 3);
     else if (b.k === K.LEM) d += s * (0.85 * (CH[5].u.base + CH[5].u.page * b.a) * 1000 / CH[v.ch].hp);   // lời ghi bên lề: sớm muộn cũng nổ
     else if (b.k === K.RBC) d += b.c === 0 ? s * 9 : 0;                                                          // vạch ràng buộc còn đó thì đối thủ bị bó chân
     else if (b.k === K.BELL && b.c === 0) { const z = min(3, Math.floor(v.x / (6 * CELL))); d += s * ((b.a >> z) & 1 ? 70 : 22); }
@@ -225,7 +229,7 @@ function value(g, i) {
 function calm(g) {
   for (let i = 0; i < 2; i++) { const s = g.p[i].st; if (s !== S.IDLE && s !== S.WALK && s !== S.DOWN && s !== S.RISE && s !== S.LAND) return false; }
   for (let k = 0; k < NO; k++) {
-    const b = g.o[k]; if (b.k === 0 || b.k === K.MINE || b.k === K.RBC || b.k === K.VEC || b.k === K.GIFT || b.k === K.SQC || (b.k === K.LEM && b.t < CH[5].u.years - 40)) continue;
+    const b = g.o[k]; if (b.k === 0 || b.k === K.MINE || b.k === K.DE || b.k === K.RBC || b.k === K.VEC || b.k === K.GIFT || b.k === K.SQC || (b.k === K.LEM && b.t < CH[5].u.years - 40)) continue;
     if (b.k === K.OGH && b.t > 44) continue; if (b.k === K.PIG && b.t > 31) continue; if (b.k === K.COL && b.t > 33) continue;
     if (b.k === K.BELL && b.c === 0 && (b.t - CH[4].u.first + 480) % CH[4].u.beat < 26) continue;
     return false;
@@ -244,6 +248,7 @@ function rollout(base, i, a, b, H) {
     if (!db) { if (SIM.p[1 - i].stop > 0 && tb === 0) y = 0; else { y = hurt(SIM.p[1 - i]) ? -1 : drive(SIM, 1 - i, b, tb); if (y === -1) db = true; else tb++; } }
     if (x === -1) x = auto(SIM, i); if (y === -1) y = auto(SIM, 1 - i);
     if (i === 0) step(SIM, x, y); else step(SIM, y, x);
+    if (SIM.fz > UNI.freeze) SIM.fz = UNI.freeze;   // nghĩ thử thì không ngồi xem hết cắt cảnh
     if (SIM.ph !== PH.FIGHT) break;
     if (k >= 12 && da && db && calm(SIM)) break;
     if (k >= 70 && !hurt(SIM.p[0]) && !hurt(SIM.p[1])) break;

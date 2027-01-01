@@ -39,6 +39,11 @@ const DRAW = [
     p.forEach((q, i) => { const n = p[(i + 1) % 3], k = seg(t, 0.8 + i * 0.35, 0.5); if (k > 0) g.line(q[0], q[1], q[0] + (n[0] - q[0]) * k, q[1] + (n[1] - q[1]) * k, 4, c); const e = seg(t, 1.8, 0.5); if (e > 0) g.line(q[0], q[1], q[0] * (1 - e), q[1] * (1 - e), 1.6, l, 0, 0, 12); });
     p.forEach((q, i) => { const k = seg(t, 0.6 + i * 0.35, 0.35); if (k > 0) { g.circle(q[0], q[1], (24 - i * 5) * k, 0xffffffff); g.circle(q[0], q[1], (20 - i * 5) * k, c); } }); const e = seg(t, 2.2, 0.3); if (e > 0) g.circle(0, 0, 5 * e, c);
   },
+  (g, t, c, l) => { // Wang Đạt: mũi tên suy ra rồi chữ ez viết bằng phấn, gạch dưới hai nét
+    const pl = (P, k, w, q) => { const n = (P.length - 1) * k; for (let i = 0; i < n; i++) { const A = P[i], B = P[i + 1], u = Math.min(1, n - i); g.line(A[0], A[1], A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, w, q); } };
+    pl([[-230, -16], [-96, -16]], seg(t, 0.3, 0.5), 7, c); pl([[-230, 16], [-96, 16]], seg(t, 0.7, 0.5), 7, c); pl([[-122, -46], [-66, 0], [-122, 46]], seg(t, 1.1, 0.5), 7, c);
+    const E = []; for (let i = 0; i <= 22; i++) { const a = -0.1 - i / 22 * 5.2; E.push([52 + Math.cos(a) * 52, Math.sin(a) * 50]); } pl([[2, 2], [102, 2], ...E], seg(t, 1.7, 0.9), 9, c); pl([[132, -46], [222, -46], [134, 48], [228, 48]], seg(t, 2.7, 0.7), 9, c); pl([[-6, 86], [236, 78]], seg(t, 3.5, 0.3), 5, l); pl([[22, 104], [206, 98]], seg(t, 3.8, 0.3), 5, l);
+  },
 ];
 export class Sketch {
   constructor(cv) { this.cv = cv; this.g = new C2(cv.getContext('2d')); this.t = 0; this.i = Math.floor(Math.random() * DRAW.length); this.at = [0.34, 0.42, 1]; this.a = 0.5; this.only = -1; }
