@@ -1,6 +1,6 @@
 // Rank và bảng xếp hạng. Điểm chỉ lưu trong máy người chơi; điểm của bạn bè do hai máy tự gửi nhau khi đấu online.
 import { h, btn } from './dom.js';
-import { face, look, nameOf, hid, HV, vars, NCH, DUCK } from './parts.js';
+import { face, look, nameOf, hid, HV, vars, NCH, DUCK, WD } from './parts.js';
 import { INFO } from '../data/info.js';
 
 export const TIER = [[0, 'Tập đếm', '#8a8578'], [200, 'Cộng trừ', '#b8703a'], [500, 'Phương trình', '#5f7f9c'], [900, 'Hàm số', '#d8981c'], [1400, 'Tích phân', '#23795a'], [2000, 'Tiên đề', '#70489b'], [2800, 'Huyền thoại', '#c9382a']];
@@ -10,10 +10,10 @@ export const gainAI = (p, lv, r) => (r > 0 ? (p >= CAP[lv] ? 1 : Math.min(WIN[lv
 // đấu với người: thắng người điểm cao hơn thì được nhiều, thắng người điểm thấp hơn thì được ít
 export const gainNet = (p, q, r) => { const e = 1 / (1 + 10 ** ((q - p) / 400)), d = Math.round(48 * ((r + 1) / 2 - e)); return r > 0 ? Math.max(4, d) : r < 0 ? -Math.min(p, Math.max(4, -d)) : Math.max(-p, d); };
 
-export const CAM = DUCK;
+export const CAM = [DUCK, WD];
 const num = (v, m = 99999) => Math.max(0, Math.min(m, Math.floor(+v) || 0));
 export function myId(app) { const s = app.set; if (!/^[a-z0-9]{12}$/.test(s.id || '')) { s.id = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join(''); app.save(); } return s.id; }
-const topCh = (R) => { let b = -1, n = 0; for (const k in R.c) if (+k !== CAM && R.c[k][0] + R.c[k][1] > n) { n = R.c[k][0] + R.c[k][1]; b = +k; } return b; };
+const topCh = (R) => { let b = -1, n = 0; for (const k in R.c) if (!CAM.includes(+k) && R.c[k][0] + R.c[k][1] > n) { n = R.c[k][0] + R.c[k][1]; b = +k; } return b; };
 export const card = (app) => { const R = app.set.rank; return { t: 'rk', id: myId(app), n: app.set.name, p: R.p, w: R.w, l: R.l, c: topCh(R) }; };
 // nhận thẻ điểm của bạn kia; dữ liệu từ máy khác nên phải lọc
 export function meet(app, m) {
@@ -22,10 +22,10 @@ export function meet(app, m) {
   const K = Object.keys(B); if (K.length > 60) delete B[K.sort((x, y) => B[x].at - B[y].at)[0]]; app.save(); return { id: m.id, p: e.p };
 }
 // nhân vật bị cấm ở rank: trận có mặt người này, bên nào dùng cũng vậy, không tính điểm
-export const banned = (cs) => cs.includes(CAM);
+export const banned = (cs) => cs.some((c) => CAM.includes(c));
 // r: 1 thắng, -1 thua, 0 hòa. foe: { lv } là máy, { p, id } là người
 export function record(app, cs, i, r, foe) {
-  if (banned(cs)) return h('div.rks', null, h('span.rkt', { style: { '--c': '#12141c' } }, 'BAN'), h('small', null, `${INFO[CAM].name} bị cấm ở rank, trận này không tính điểm`)); const ch = cs[i];
+  if (banned(cs)) return h('div.rks', null, h('span.rkt', { style: { '--c': '#12141c' } }, 'BAN'), h('small', null, `${cs.filter((c, k) => CAM.includes(c) && cs.indexOf(c) === k).map(nameOf).join(' và ')} bị cấm ở rank, trận này không tính điểm`)); const ch = cs[i];
   const R = app.set.rank, p0 = R.p, d = foe.lv !== undefined ? gainAI(p0, foe.lv, r) : gainNet(p0, foe.p ?? p0, r); R.p = Math.max(0, p0 + d); R.b = Math.max(R.b, R.p); const c = R.c[ch] || (R.c[ch] = [0, 0]);
   if (r > 0) { R.w++; c[0]++; R.s++; R.m = Math.max(R.m, R.s); } else if (r < 0) { R.l++; c[1]++; R.s = 0; }
   const f = foe.id && app.set.ban[foe.id]; if (f && r) f.a[r > 0 ? 0 : 1]++; app.save(); return strip(p0, R.p, R.s);
@@ -45,12 +45,12 @@ function dangNhap(app, xong) {
 export const rankLabel = (app) => { const p = app.set.rank.p; return `Xếp hạng: ${TIER[tierOf(p)][1]}`; };
 export function rank(app) {
   const R = app.set.rank, k = tierOf(R.p), nx = TIER[k + 1], tc = topCh(R), B = app.set.ban, n = R.w + R.l;
-  const L = [{ me: 1, n: app.set.name || 'Bạn', p: R.p, c: tc, s: `${R.w} thắng, ${R.l} thua` }, ...Object.values(B).map((b) => ({ n: b.n || 'Bạn chưa đặt tên', p: b.p, c: b.c === CAM ? -1 : b.c, s: `Bạn bè, bạn thắng ${b.a[0]} thua ${b.a[1]}` })), ...[...BOT.keys()].filter((c) => c !== CAM).map((c) => ({ n: nameOf(c), p: BOT[c], c, bot: 1, s: 'Mốc của máy' }))].sort((a, b) => b.p - a.p || (a.me ? -1 : b.me ? 1 : 0));
+  const L = [{ me: 1, n: app.set.name || 'Bạn', p: R.p, c: tc, s: `${R.w} thắng, ${R.l} thua` }, ...Object.values(B).map((b) => ({ n: b.n || 'Bạn chưa đặt tên', p: b.p, c: CAM.includes(b.c) ? -1 : b.c, s: `Bạn bè, bạn thắng ${b.a[0]} thua ${b.a[1]}` })), ...[...BOT.keys()].filter((c) => !CAM.includes(c)).map((c) => ({ n: nameOf(c), p: BOT[c], c, bot: 1, s: 'Mốc của máy' }))].sort((a, b) => b.p - a.p || (a.me ? -1 : b.me ? 1 : 0));
   const nhan = () => (app.set.name ? `${app.set.name} ✎` : 'Đăng nhập'), dn = btn(nhan(), () => dangNhap(app, () => { dn.textContent = nhan(); dn.classList.remove('main'); const e = box.querySelector('.me .nm b'); if (e) e.textContent = app.set.name; }), app.set.name ? 'small' : 'small main', { 'aria-label': app.set.name ? 'Đổi tên' : 'Đăng nhập để hiện tên' });
   const pic = (o) => (o.c < 0 ? h('span.qq', null, '?') : hid(o.c) ? look(o.c, 44) : face(o.c, 44));
   const rows = L.map((o, i) => h('div.rkr', { cls: (o.me ? 'me' : '') + (o.bot ? ' bot' : ''), style: o.c < 0 ? {} : hid(o.c) ? HV : vars(o.c) }, h('b.no', null, i + 1), pic(o), h('div.nm', null, h('b', null, o.n), h('small', null, o.s)), badge(o.p), h('b.pt', null, o.p)));
   const me = h('div.paper.rkm', { style: { '--c': TIER[k][2] } }, h('small', null, 'Rank của bạn'), h('h3', null, TIER[k][1]), h('p.pts', null, h('b', null, R.p), ' điểm'), bar(R.p), h('small', null, nx ? `Còn ${nx[0] - R.p} điểm nữa lên ${nx[1]}` : 'Đã ở rank cao nhất'), h('dl', null, h('dt', null, 'Tỉ lệ thắng'), h('dd', null, n ? Math.round((100 * R.w) / n) + '%' : 'chưa đấu'), h('dt', null, 'Chuỗi thắng dài nhất'), h('dd', null, R.m), h('dt', null, 'Điểm cao nhất'), h('dd', null, R.b), h('dt', null, 'Hay dùng'), h('dd', null, tc >= 0 ? INFO[tc].name : 'chưa có')), h('div.row', null, btn('Đấu với máy', () => app.go('pick', { mode: 'ai' }), 'main def small'), btn('Đấu bạn bè', () => app.go('online'), 'small')));
-  const box = h('div.scroll.rkl', null, rows, h('p.rkn', null, h('small', null, `Đấu máy, vượt ải và đấu online đều tính điểm. ${hid(CAM) ? 'Nhân vật ???' : INFO[CAM].name} bị cấm: trận có nhân vật này không tính. Bạn bè hiện ở đây sau khi hai người vào chung một phòng. Điểm lưu trong máy này.`)));
+  const box = h('div.scroll.rkl', null, rows, h('p.rkn', null, h('small', null, `Đấu máy, vượt ải và đấu online đều tính điểm. ${CAM.map(nameOf).join(' và ')} bị cấm: trận có một trong hai nhân vật này không tính. Bạn bè hiện ở đây sau khi hai người vào chung một phòng. Điểm lưu trong máy này.`)));
   const el = h('section', null, h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, 'Bảng xếp hạng'), h('div.sp'), dn), h('div.rkg', null, me, box));
   return { el, a: 0.12, enter: () => { const m = box.querySelector('.me'); if (m) box.scrollTop = Math.max(0, m.offsetTop - box.offsetTop - box.clientHeight / 2 + m.offsetHeight / 2); const d = el.querySelector('.def'); if (d) d.focus({ preventScroll: true }); } };
 }
