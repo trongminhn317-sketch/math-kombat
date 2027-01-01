@@ -9,12 +9,13 @@ import { TOP } from '../gfx/rig.js';
 import { INFO, STAGE_INFO } from '../data/info.js';
 import { FM } from '../data/formulas.js';
 import { CH, DUCK } from '../core/data.js';
+import { AD } from './admin.js';
 import { ACT, keyName } from '../game/input.js';
 void ACT;
 
 // Số nhân vật lấy thẳng từ dữ liệu: thêm người mới vào CH và INFO là mọi màn hình tự có thêm người đó
 export { DUCK };
-export const NCH = INFO.length, ALL = INFO.map((_, i) => i), SEC = { open: 0 }, list = () => ALL.filter((i) => i !== DUCK), full = () => (SEC.open ? [...list(), DUCK] : list()), anyC = () => Math.floor(Math.random() * list().length), anyS = () => Math.floor(Math.random() * STAGE_INFO.length);
+export const NCH = INFO.length, ALL = INFO.map((_, i) => i), SEC = { open: 0 }, WD = 8, khoa = (v) => v === WD && !(AD.on && AD.mo), /* Wang Đạt đang khóa: chỉ máy đã đăng nhập admin mới chọn được */ mo = (v) => (khoa(v) ? 0 : v), list = () => ALL.filter((i) => i !== DUCK && !khoa(i)), full = () => (SEC.open ? [...list(), DUCK] : list()), anyC = () => Math.floor(Math.random() * list().length), anyS = () => Math.floor(Math.random() * STAGE_INFO.length);
 export const PICK = [['S1E'], ['S2W'], ['E'], ['W', 'W2', 'E'], ['S1W'], ['S1W'], ['S3W'], ['S1W'], ['S1W']];   // động tác khi vừa được chọn
 const SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười', 'mười một', 'mười hai']; export const chu = (n) => SO[n] || String(n), Chu = (n) => chu(n)[0].toUpperCase() + chu(n).slice(1);
 
@@ -75,7 +76,9 @@ export function shade(px) { const e = face(DUCK, px); e.classList.add('kin'); co
 // ô của nhân vật chưa mở ở Quỹ Tích: chỉ còn bóng đen, chưa có tên
 const TRONG = { m: '#0000', l: '#0000', d: '#0000' };   // không vẽ nền và viền, chỉ lấy hình người
 export function bong(ch, px) { const e = portrait(ch, Math.round(px * Math.min(2, devicePixelRatio || 1)), 0, 0, TRONG), c = e.getContext('2d'); e.className = 'face kin'; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = '#171922'; c.fillRect(0, 0, e.width, e.height); return e; }
-export const hid = (v) => v === DUCK && !SEC.open, HV = { '--m': '#2b2e38', '--l': '#c9cbd3', '--d': '#12141c' }, nameOf = (v) => (hid(v) ? '???' : INFO[v].name), look = (v, px) => (hid(v) ? shade(px) : face(v, px));
+// nhân vật đang khóa: bóng đen với dấu hỏi vàng
+function kinWD(px) { const e = bong(WD, px), c = e.getContext('2d'), s = e.width; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#ffd23f'; c.font = `900 ${Math.round(s * 0.46)}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', s * 0.54, s * 0.55); return e; }
+export const hid = (v) => (v === DUCK && !SEC.open) || khoa(v), HV = { '--m': '#2b2e38', '--l': '#c9cbd3', '--d': '#12141c' }, nameOf = (v) => (khoa(v) ? '?????' : hid(v) ? '???' : INFO[v].name), look = (v, px) => (khoa(v) ? kinWD(px) : hid(v) ? shade(px) : face(v, px));
 // vào trận có nhân vật bí ẩn: từ đây xem được bài học và bảng chiêu
 export function reveal(app, c) { if (SEC.open || !c.includes(DUCK)) return 0; SEC.open = 1; app.set.duck = 1; app.save(); return 1; }
 // công thức: chiều rộng tự co nếu khung hẹp
@@ -92,7 +95,7 @@ export const slider = (label, val, fn, end) => { const r = h('input', { type: 'r
 
 // ---------- cách bấm chiêu theo thiết bị ----------
 export function keycap(app, k, lay = 'solo', ch = -1) {
-  if (app.isTouch) { const T = { L: '←', R: '→', U: '↑', D: '↓', W: 'W', E: 'E', S1: '①', S2: '②', S3: '③', S1E: '①↑', S2E: '②↑', S3E: '③↑', ULT: 'CHIÊU CUỐI', DASH: 'LƯỚT', BURST: 'BUNG RA' }; return h('kbd', null, T[k] || k); } const m = app.set.keys[lay]; if (k === 'BURST') k = 'ULT'; if (/^S\dE$/.test(k) && app.input.giu(k.slice(0, 2), ch)) return h('span.giu', null, 'giữ ', h('kbd', null, keyName(m[k.slice(0, 2)]))); if (/^S\dE$/.test(k) && !m[k]) return h('span', null, h('kbd', null, keyName(m.MOD)), ' + ', h('kbd', null, keyName(m[k.slice(0, 2)]))); return h('kbd', null, keyName(m[k]));
+  if (app.isTouch) { const T = { L: '←', R: '→', U: '↑', D: '↓', W: 'W', E: 'E', S1: '①', S2: '②', S3: '③', S1E: '①↑', S2E: '②↑', S3E: '③↑', S4: '④', ULT: 'CHIÊU CUỐI', DASH: 'LƯỚT', BURST: 'BUNG RA' }; return h('kbd', null, T[k] || k); } const m = app.set.keys[lay]; if (k === 'BURST') k = 'ULT'; if (/^S\dE$/.test(k) && app.input.giu(k.slice(0, 2), ch)) return h('span.giu', null, 'giữ ', h('kbd', null, keyName(m[k.slice(0, 2)]))); if (/^S\dE$/.test(k) && !m[k]) return h('span', null, h('kbd', null, keyName(m.MOD)), ' + ', h('kbd', null, keyName(m[k.slice(0, 2)]))); return h('kbd', null, keyName(m[k]));
 }
 // một chiêu trong bảng: biểu tượng, tên, công thức, tác dụng, lý do toán học
 export function moveCard(app, ch, k, o = {}) {

@@ -4,6 +4,8 @@ import { COL } from './gl.js';
 import { polyPts } from './fx.js';
 
 const T = 0.2, PI = Math.PI, H = PI / 2;
+// chiêu hình thứ n là chiêu nào của ai: [nhân vật, chiêu]. Chiêu thứ tư của Wang Đạt mượn hình này, tô màu của thầy
+export const HINH = [null, [0, 0], [0, 2], [0, 3], [1, 1], [1, 2], [2, 1]];
 export function icon(G, ch, k, x, y, r, hex, a = 1) {
   const c = COL(hex, a), m = COL(hex, a * 0.42), X = (u) => x + u * r, Y = (v) => y + v * r, map = (p) => p.map((q, i) => (i & 1 ? Y(q) : X(q)));
   const L = (u0, v0, u1, v1, w = T, q = c) => G.line(X(u0), Y(v0), X(u1), Y(v1), w * r, q);

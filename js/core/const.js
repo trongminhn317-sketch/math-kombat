@@ -1,5 +1,5 @@
 // Hằng số chung của luật đấu. Mọi vị trí, tốc độ đều là SỐ NGUYÊN để hai máy không bao giờ tính lệch nhau.
-export const VER = '1.8';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
+export const VER = '1.9';          // đổi mỗi khi luật đấu đổi: hai bản khác nhau không được đấu online với nhau
 export const FPS = 60;
 export const CELL = 1200;          // 1 ô = 1200 đơn vị
 export const NC = 24;              // sàn 24 ô
@@ -16,7 +16,7 @@ export const ROUND_T = 90 * FPS;
 export const B = {
   L: 1, R: 2, U: 4, D: 8, W: 16, E: 32,
   S1W: 64, S1E: 128, S2W: 256, S2E: 512, S3W: 1024, S3E: 2048,
-  ULT: 4096, DASH: 8192,
+  ULT: 4096, DASH: 8192, S4: 16384,   // S4: chiêu thứ tư, chỉ Wang Đạt lúc đã thuộc hình mới có
 };
 export const DIRS = 15;
 
@@ -32,7 +32,7 @@ export const M = { NONE: 0, W: 1, E: 2, D: 3, JW: 4, JE: 5, S1: 6, S2: 7, S3: 8,
 
 // Lệnh đã nhận dạng từ nút bấm
 export const C = {
-  NONE: 0, W: 1, E: 2, D: 3, S1W: 4, S1E: 5, S2W: 6, S2E: 7, S3W: 8, S3E: 9, ULT: 10, DASH: 11, BDASH: 12,
+  NONE: 0, W: 1, E: 2, D: 3, S1W: 4, S1E: 5, S2W: 6, S2E: 7, S3W: 8, S3E: 9, ULT: 10, DASH: 11, BDASH: 12, S4: 13,
 };
 
 // Vật thể trên sàn

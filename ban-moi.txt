@@ -1,4 +1,4 @@
-6aac40ab2ccb
+bf904503e969
 index.html
 quytich.html
 js/ai/bot.js
@@ -124,8 +124,10 @@ snd/shutter.mp3
 snd/son.mp3
 snd/to.mp3
 snd/wchet.mp3
+snd/wde.mp3
 snd/wez.mp3
 snd/whinh.mp3
+snd/wlai.mp3
 snd/wnhung.mp3
 snd/wtho1.mp3
 snd/wtho2.mp3

@@ -1,12 +1,12 @@
 // Phím bấm trên máy tính: đổi phím, chọn cách ra bản E, và bấm thử ngay bên cạnh xem phím có ăn, có thuận tay không.
 import { h, btn } from './dom.js';
-import { Stand, seg, DUCK } from './parts.js';
+import { Stand, seg, DUCK, mo } from './parts.js';
 import { ACT, DEF_KEYS, GIU, keyName } from '../game/input.js';
 import { B } from '../core/const.js';
 
 const NAME = Object.fromEntries(ACT.map(([a, n]) => [a, n]));
-const G1 = [['Di chuyển', ['L', 'R', 'U', 'D', 'DASH']], ['Đòn và chiêu', ['W', 'E', 'S1', 'S2', 'S3', 'ULT']]], G2 = ['MOD', 'S1E', 'S2E', 'S3E'];
-const JKL = { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', W: 'KeyJ', E: 'KeyK', S1: 'KeyU', S2: 'KeyI', S3: 'KeyO', MOD: 'ShiftLeft', S1E: '', S2E: '', S3E: '', ULT: 'KeyL', DASH: 'Space' };
+const G1 = [['Di chuyển', ['L', 'R', 'U', 'D', 'DASH']], ['Đòn và chiêu', ['W', 'E', 'S1', 'S2', 'S3', 'ULT']]], G2 = ['MOD', 'S1E', 'S2E', 'S3E', 'S4'];
+const JKL = { L: 'KeyA', R: 'KeyD', U: 'KeyW', D: 'KeyS', W: 'KeyJ', E: 'KeyK', S1: 'KeyU', S2: 'KeyI', S3: 'KeyO', S4: 'KeyP', MOD: 'ShiftLeft', S1E: '', S2E: '', S3E: '', ULT: 'KeyL', DASH: 'Space' };
 // tên nút, bit, động tác chạy thử, ô phím tương ứng
 const OUT = [['W', 'Đòn nhẹ W', B.W], ['E', 'Đòn mạnh E', B.E], ['S1W', 'Chiêu 1 bản W', B.S1W], ['S1E', 'Chiêu 1 bản E', B.S1E], ['S2W', 'Chiêu 2 bản W', B.S2W], ['S2E', 'Chiêu 2 bản E', B.S2E], ['S3W', 'Chiêu 3 bản W', B.S3W], ['S3E', 'Chiêu 3 bản E', B.S3E], ['ULT', 'Chiêu cuối', B.ULT], ['DASH', 'Lướt', B.DASH], ['L', 'Sang trái', B.L], ['R', 'Sang phải', B.R], ['U', 'Nhảy', B.U], ['D', 'Phím xuống', B.D]];
 const T = Object.fromEntries(OUT.map(([k, n, b]) => [k, { n, b }])), MOVE = B.L | B.R | B.U | B.D;
@@ -14,7 +14,7 @@ const xao = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.flo
 
 export function phim(app) {
   const s = app.set, I = app.input, old = { on: I.on, lay: I.layouts }; let lay = 'solo', pv = 0, acc = 0, test = null, alt = 0, phu = 0; const seen = new Set(), chain = [];
-  const c0 = app.match ? app.match.o.c[0] : s.last[0], ch = c0 >= 0 && c0 !== DUCK ? c0 : 0, st = new Stand(app, { z: 0.92 }); st.set(ch);
+  const c0 = app.match ? app.match.o.c[0] : mo(s.last[0]), ch = c0 >= 0 && c0 !== DUCK ? c0 : 0, st = new Stand(app, { z: 0.92 }); st.set(ch);
   const rows = {}, left = h('div.kleft'), big = h('b.kbig'), sub = h('p.ksub'), tray = h('div.ktray'), act = h('div.row');
   const K = () => s.keys[lay], save = () => { I.clear(); seen.clear(); app.save(); paint(); };
   const peers = () => (lay === 'solo' ? ['solo'] : ['p1', 'p2']);   // hai người chung bàn phím thì không được trùng phím của nhau
@@ -31,7 +31,7 @@ export function phim(app) {
     const put = (v) => { stop(); s.keys[lay] = { ...(v ? JKL : DEF_KEYS[lay]) }; save(); build(); };
     left.replaceChildren(seg([['solo', 'Một người, online'], ['p1', 'Người 1'], ['p2', 'Người 2']], lay, (v) => { stop(); lay = v; build(); }),
       h('div.lab.col', null, h('span', null, 'Bản E của chiêu'), seg([[GIU[0], 'Giữ nhanh'], [GIU[1], 'Giữ vừa'], [GIU[2], 'Giữ lâu'], [0, 'Không giữ']], s.giu, (v) => { s.giu = v; stop(); save(); hint(); })),
-      h('div.kgr', null, G1.map(([t, L]) => h('div.kg', null, h('b', null, t), L.map(row))), phu ? h('div.kg.full', null, h('b', null, 'Bấm là ra bản E ngay, khỏi giữ'), h('div.k2', null, G2.map(row))) : null),
+      h('div.kgr', null, G1.map(([t, L]) => h('div.kg', null, h('b', null, t), L.map(row))), phu ? h('div.kg.full', null, h('b', null, 'Bấm là ra bản E ngay, khỏi giữ. Chiêu 4 chỉ Wang Đạt có'), h('div.k2', null, G2.map(row))) : null),
       h('div.row', null, hai ? btn('Trả về mặc định', () => put(0), 'small') : [btn('Mũi tên + W E A S D', () => put(0), kieu === 0 ? 'small on' : 'small'), btn('W A S D + U I O J K L', () => put(1), kieu === 1 ? 'small on' : 'small')], btn(phu ? 'Ẩn phím phụ' : 'Phím phụ', () => { stop(); phu = phu ? 0 : 1; build(); }, 'small'))); paint(); hint();
   };
   const cach = (k) => { const m = K(), a = k.slice(0, 2); if (/^S\dE$/.test(k)) return s.giu ? ['giữ ', h('kbd', null, keyName(m[a]))] : m[k] ? [h('kbd', null, keyName(m[k]))] : [h('kbd', null, keyName(m.MOD)), ' + ', h('kbd', null, keyName(m[a]))]; return [h('kbd', null, keyName(m[/^S\dW$/.test(k) ? a : k]))]; };

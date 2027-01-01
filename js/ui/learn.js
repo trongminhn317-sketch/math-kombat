@@ -1,6 +1,6 @@
 // Học chơi: danh sách bài của từng nhân vật, thẻ bài có mẫu chạy bên cạnh, rồi tập với dải nhắc và nút sáng lên cho tới khi làm được.
 import { h, btn } from './dom.js';
-import { Stand, seg, face, fm, vars, moveIcon, keycap, full, look, nameOf, DUCK, PICK } from './parts.js';
+import { Stand, seg, face, fm, vars, moveIcon, keycap, full, look, nameOf, DUCK, PICK, mo } from './parts.js';
 import { INFO } from '../data/info.js';
 import { lessonsOf, GROUPS, FOE, HALL } from '../data/lessons.js';
 import { fresh, play, passed, Foe, Watch, gapOf } from '../game/lesson.js';
@@ -21,7 +21,7 @@ const DIR = { F: ['R', 'L'], B: ['L', 'R'], U: ['U', 'U'], D: ['D', 'D'] };
 // Trên điện thoại, phím vẽ giống hệt nút tròn trên màn hình để nhìn là biết bấm nút nào. Trên máy tính là phím thật.
 function cap(app, c, x) {
   if (!app.isTouch) return keycap(app, /^S\dW$/.test(x) ? x.slice(0, 2) : x, 'solo', c);
-  if (/^[LRUD]$/.test(x)) return h('span.pb.js', { cls: 'j' + x }, h('b')); if (/^S\d/.test(x)) return h('span.pb.sk', { cls: x[2] === 'E' ? 'up' : '' }, moveIcon(c, x[1] - 1, 34), h('em', null, x[1]));
+  if (/^[LRUD]$/.test(x)) return h('span.pb.js', { cls: 'j' + x }, h('b')); if (x === 'S4') return h('span.pb.sk', null, moveIcon(0, 0, 34), h('em', null, '4')); if (/^S\d/.test(x)) return h('span.pb.sk', { cls: x[2] === 'E' ? 'up' : '' }, moveIcon(c, x[1] - 1, 34), h('em', null, x[1]));
   return h('span.pb', { cls: { W: 'k', E: 'k', DASH: 'da', ULT: 'ul', BURST: 'ul' }[x] || '' }, { DASH: 'LƯỚT', ULT: 'CHIÊU CUỐI', BURST: 'BUNG RA' }[x] || x);
 }
 function keyEl(app, c, k, sw) { const q = k.split('+'); return h('span.lk', null, q.flatMap((x, i) => [i ? h('i', null, '+') : null, cap(app, c, DIR[x] ? DIR[x][sw] : x)])); }
@@ -43,7 +43,7 @@ function badge(c, L, px = 34) { return L.k !== undefined && L.k >= 0 ? moveIcon(
 // nút chuyển giữa hai chế độ, g() là nhân vật đang chọn (hai chế độ xếp nhân vật cùng thứ tự)
 export function cheDo(app, v, g) { const e = seg([[0, 'Đối kháng'], [1, 'Quỹ Tích']], v, async (n) => { if (n === v) return; if (!(await moTap(app, n, { ch: g() }, { replace: 1 }))) e.put(v); }, 'ltc'); return e; }
 export function learn(app, q) {
-  let c = q.ch ?? Math.max(0, app.set.last[0]); if (!(c >= 0)) c = 0; const st = new Stand(app, { face: 1, idle: 1, lo: 1 }), tabs = full().map((i) => h('button.tab', { cls: i === DUCK ? 'mamt' : '', type: 'button', style: vars(i), 'data-snd': 'page', 'aria-label': nameOf(i), on: { click: () => { c = i; paint(1); } } }, look(i, 40), h('span', null, nameOf(i))));
+  let c = mo(q.ch ?? Math.max(0, app.set.last[0])); if (!(c >= 0)) c = 0; const st = new Stand(app, { face: 1, idle: 1, lo: 1 }), tabs = full().map((i) => h('button.tab', { cls: i === DUCK ? 'mamt' : '', type: 'button', style: vars(i), 'data-snd': 'page', 'aria-label': nameOf(i), on: { click: () => { c = i; paint(1); } } }, look(i, 40), h('span', null, nameOf(i))));
   const left = h('div.lhl'), list = h('div.lhr'), foot = h('footer.lhf'); const el = h('section', null, h('header.top', null, btn('‹', () => app.back(), 'round', { 'aria-label': 'Quay lại', 'data-snd': 'back' }), h('h2', null, 'Luyện tập'), cheDo(app, 0, () => c), h('div.tabs', null, tabs)), h('div.lh', null, left, list), foot);
   function paint(pop) {
     q.ch = c; const I = INFO[c], L = lessonsOf(c), [a, n] = progress(app, c), nx = nextOf(app, c); tabs.forEach((t, i) => t.classList.toggle('on', full()[i] === c)); for (const [k, v] of Object.entries(vars(c))) el.style.setProperty(k, v); app.sketch.show(c); st.set(c, 0, pop ? PICK[c].slice(0, 2) : null);

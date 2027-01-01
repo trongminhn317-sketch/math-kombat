@@ -137,11 +137,11 @@ export const CH = [
     // Ối dồi ôi. cut: cắt cảnh, at: lúc ba câu thơ rơi, lock: trước khi rơi bấy nhiêu khung thì thôi đuổi theo, end: câu kết rơi
     u: { s: 8, r: 26, cut: 264, at: [26, 54, 82], lock: 9, v: 230, end: 132, but: 92, half: o(1.9), top: o(4.6), d: 42, hold: 32, dEnd: [160, 140, 125], halfE: o(2.6) },
     wrong: 3,                       // cứ mấy chiêu thì một chiêu sai đề
-    fear: { max: 3, hs: 15, kv: 130 },   // trúng chiêu hình thì khựng thêm hs khung; lần thứ max thì thuộc bài
+    fear: { max: 3, near: o(7), hs: 15, kv: 130 },   // đối thủ ra chiêu hình cách không quá near là sợ, trúng thì khựng thêm hs khung; lần thứ max thì thuộc bài và có chiêu thứ tư
     // chiêu hình chép được: 1 tam giác 3-4-5, 2 hình vuông và đường chéo, 3 ba hình vuông, 4 đường thẳng Euler, 5 khối đa diện, 6 đa giác 17 cạnh
-    chep: { s: 11, r: 15, list: [null,
-      { v: 420, d: 60, n: 1, hs: 24, kv: 60, lvy: 470, h: o(3.6) }, { v: 340, d: 58, n: 1, hs: 26, kv: 210, lvy: 0, h: o(3.6) }, { v: 300, d: 30, n: 3, hs: 24, kv: 60, lvy: 0, h: o(4.4) },
-      { v: 620, d: 56, n: 1, hs: 27, kv: 90, lvy: 0, h: o(3) }, { v: 260, d: 60, n: 1, hs: 28, kv: 180, lvy: 0, h: o(3.2) }, { v: 300, d: 17, n: 4, hs: 22, kv: 50, lvy: 0, h: o(3.6) }] },
+    chep: { s: 11, r: 19, cd: 660, list: [null,
+      { v: 420, d: 42, n: 1, hs: 24, kv: 60, lvy: 470, h: o(3.6) }, { v: 340, d: 40, n: 1, hs: 26, kv: 210, lvy: 0, h: o(3.6) }, { v: 300, d: 20, n: 3, hs: 24, kv: 60, lvy: 0, h: o(4.4) },
+      { v: 620, d: 40, n: 1, hs: 27, kv: 90, lvy: 0, h: o(3) }, { v: 260, d: 42, n: 1, hs: 28, kv: 180, lvy: 0, h: o(3.2) }, { v: 300, d: 11, n: 4, hs: 22, kv: 50, lvy: 0, h: o(3.6) }] },
   },
 ];
 export const DUCK = 6;            // nhân vật bí ẩn

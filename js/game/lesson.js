@@ -64,8 +64,8 @@ export class Foe {
 }
 
 // ---------- từng nút của combo ----------
-const TOK = { W: [EV.WHOOSH, M.W], E: [EV.WHOOSH, M.E], D: [EV.WHOOSH, M.D], JW: [EV.WHOOSH, M.JW], JE: [EV.WHOOSH, M.JE], J: [EV.JUMP], '→': [EV.DASH, 1], U: [EV.CAST, M.U], S1W: [EV.CAST, M.S1, 0], S1E: [EV.CAST, M.S1, 1], S2W: [EV.CAST, M.S2, 0], S2E: [EV.CAST, M.S2, 1], S3W: [EV.CAST, M.S3, 0], S3E: [EV.CAST, M.S3, 1] };
-const BIT = { W: B.W, E: B.E, D: B.E, JW: B.W, JE: B.E, J: B.U, '→': B.DASH, U: B.ULT, S1W: B.S1W, S1E: B.S1E, S2W: B.S2W, S2E: B.S2E, S3W: B.S3W, S3E: B.S3E };
+const TOK = { W: [EV.WHOOSH, M.W], E: [EV.WHOOSH, M.E], D: [EV.WHOOSH, M.D], JW: [EV.WHOOSH, M.JW], JE: [EV.WHOOSH, M.JE], J: [EV.JUMP], '→': [EV.DASH, 1], U: [EV.CAST, M.U], S1W: [EV.CAST, M.S1, 0], S1E: [EV.CAST, M.S1, 1], S2W: [EV.CAST, M.S2, 0], S2E: [EV.CAST, M.S2, 1], S3W: [EV.CAST, M.S3, 0], S3E: [EV.CAST, M.S3, 1], S4: [EV.CAST, M.S1, 2] };
+const BIT = { W: B.W, E: B.E, D: B.E, JW: B.W, JE: B.E, J: B.U, '→': B.DASH, U: B.ULT, S1W: B.S1W, S1E: B.S1E, S2W: B.S2W, S2E: B.S2E, S3W: B.S3W, S3E: B.S3E, S4: B.S4 };
 const same = (t, e) => { const q = TOK[t]; return q[0] === e.t && (q[1] === undefined || q[1] === e.a) && (q[2] === undefined || q[2] === e.b); };
 const acts = (e) => e.p === 0 && (e.t === EV.CAST || e.t === EV.JUMP || (e.t === EV.WHOOSH && e.a !== 20) || (e.t === EV.DASH && e.a === 1));
 
@@ -89,7 +89,7 @@ export class Watch {
     for (const e of evs) {
       if (e.p === 0 && e.t === EV.CAST) x.last[e.a] = e.b;
       // ra đúng chiêu nhưng nhầm bản W với bản E thì nói ngay, khỏi đợi hụt
-      if (acts(e) && !this.toks && !L.any && L.k >= 0 && L.k < 3 && e.t === EV.CAST && e.a === M.S1 + L.k && !L.keys.includes(`S${L.k + 1}${e.b ? 'E' : 'W'}`)) this.bad = 'ver'; else if (acts(e) && this.mine(e)) { this.cast = this.t; this.bad = null; }
+      if (acts(e) && !this.toks && !L.any && L.k >= 0 && L.k < 3 && e.t === EV.CAST && e.b < 2 && e.a === M.S1 + L.k && !L.keys.includes(`S${L.k + 1}${e.b ? 'E' : 'W'}`)) this.bad = 'ver'; else if (acts(e) && this.mine(e)) { this.cast = this.t; this.bad = null; }
       if (e.t === EV.HIT && e.p === 0 && L.foe && L.foe.t === 'strike') this.beat = this.t;
     }
     if (this.toks) this.chain(g, evs);
@@ -105,7 +105,7 @@ export class Watch {
     return null;
   }
   // sự kiện này có phải động tác chính của bài không
-  mine(e) { const L = this.L; if (L.k >= 0) return e.t === EV.CAST && e.a === M.S1 + L.k; const k = this.cur.keys || L.keys || []; if (L.id === 'throw') return e.t === EV.WHOOSH && e.a <= M.E; return k.some((t) => t in TOK && same(t, e)); }
+  mine(e) { const L = this.L; if (L.k >= 0) return e.t === EV.CAST && e.b < 2 && e.a === M.S1 + L.k; const k = this.cur.keys || L.keys || []; if (L.id === 'throw') return e.t === EV.WHOOSH && e.a <= M.E; return k.some((t) => t in TOK && same(t, e)); }
   // theo dõi combo: nút nào đã ra, đứt ở đâu, vì bấm sớm, bấm muộn hay bấm nhầm
   chain(g, evs) {
     const p = g.p[0], o = g.p[1], T = this.toks, want = T[this.step], dn = p.in & ~this.in; this.in = p.in; if (want && dn & BIT[want]) this.press = this.t; if (this.fin && --this.fin === 0) this.step = 0; if (this.fin) return;

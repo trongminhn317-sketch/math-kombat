@@ -138,7 +138,7 @@ export const INFO = [
     how: 'Ném đề ra chặn đường, ai dẫm phải thì đứng giải. Dán chữ ez cho đòn sau đau hơn. Nhớ nhìn dấu ? trên đầu: chiêu kế tiếp sẽ là chiêu sai đề.',
     bars: { 'Tốc độ': 3, 'Sức đánh': 4, 'Tầm xa': 4, 'Chịu đòn': 3, 'Dễ dùng': 3 },
     W: 'Chọc viên phấn', E: 'Quẹt phấn một vòng', D: 'Hất phấn lên trời', dash: 'Lướt, đề bay tứ tung', air: 'Gạch phấn xuống',
-    pas: { n: 'Sai đề', fk: 'wd0', t: () => `Cứ ${DA.wrong} chiêu thì có một chiêu sai đề, dấu ? hiện trên đầu để báo trước và chiêu đó chạy ngược. Thầy còn sợ hình: trúng chiêu Hình là kêu “Thôi chết, hình!” rồi khựng lại. Trúng lần thứ ${DA.fear.max} thì thuộc luôn, cả ván không sợ nữa, và lượt sai đề đổi thành chép đúng chiêu Hình đó.`,
+    pas: { n: 'Sai đề', fk: 'wd0', t: () => `Cứ ${DA.wrong} chiêu thì có một chiêu sai đề, dấu ? hiện trên đầu để báo trước và chiêu đó chạy ngược. Thầy còn sợ hình: đối thủ ra chiêu hình cách dưới ${DA.fear.near / 1200} ô là kêu “Thôi chết, hình!”, trúng thì khựng lại. Đủ ${DA.fear.max} lần thì thuộc, cả trận hết sợ, và có thêm Chiêu 4 là đúng chiêu hình đó.`,
       th: 'Từ một giả thiết sai, suy ra được mọi điều.', w: 'Mệnh đề “nếu P thì Q” luôn đúng khi P sai. Nên đề sai thì chứng minh gì cũng xong.', x: 'Chiêu Hình là các chiêu vẽ hình của Pythagoras, Euler và Gauss.' },
     mv: [
       { n: '⇒ ez', fk: 'wd1', c: 'wd1', t: () => `Viết dấu suy ra rồi phóng đi. Trúng thì dán chữ ez lên người họ trong ${s(DA.s1.ez)}, đòn kế tiếp của thầy đau thêm. Đánh trượt thì chữ ez dính ngược vào thầy.`,
@@ -153,7 +153,7 @@ export const INFO = [
       { n: 'Ối dồi ôi', fk: 'wdU', c: 'wdU', t: () => `Thầy mở laptop gõ thơ. Ba câu thơ rơi xuống như gạch, mỗi câu ${DA.u.d}, rồi “nhưng…” và một câu kết bốc thăm: ĐÚNG ${DA.u.dEnd[0]}, ⇒ ez ${DA.u.dEnd[1]}, hoặc quên rồi ${DA.u.dEnd[2]}.`,
         th: 'Xác suất của cả ba câu kết cộng lại bằng 1.', y: 'Kết nào cũng có thể ra, nhưng chắc chắn phải ra một kết. Câu thơ cuối thì tới giờ vẫn chưa ai nhớ.' },
     ],
-    tips: ['Có dấu ? trên đầu thì tung chiêu nào rẻ nhất cho qua lượt sai, rồi mới dùng chiêu mình cần.', 'Ném đề ra sau lưng đối thủ, đánh cho họ lùi vào đúng chỗ đó.', 'Gặp Pythagoras, Euler hay Gauss thì ba lần đầu rất khổ. Chịu đủ ba lần là thuộc bài, và có luôn chiêu của họ.'],
+    tips: ['Có dấu ? trên đầu thì tung chiêu nào rẻ nhất cho qua lượt sai, rồi mới dùng chiêu mình cần.', 'Ném đề ra sau lưng đối thủ, đánh cho họ lùi vào đúng chỗ đó.', 'Gặp Pythagoras, Euler hay Gauss thì ba lần đầu rất khổ. Chịu đủ ba lần là thuộc bài, và có Chiêu 4 lấy từ chiêu của họ.'],
     combos: [['Cơ bản', 'W W E S1W'], ['Giải đề đi', 'S2W → W W E S1W', 1.6], ['Lao theo ez', 'S1E W W E'], ['Ối dồi ôi', 'W W D U']],
   },
 ];

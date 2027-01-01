@@ -46,6 +46,7 @@ export const BASICS = [
 
 // ---------- chiêu của từng nhân vật ----------
 // sc: lấy cảnh mẫu trong DEMO (-1 nội tại, [chiêu, bản], 3 chiêu cuối)
+const THUOC = (g) => { g.p[0].hoc = 1; g.p[0].so = Z.fear.max; };
 const LOW = (g) => { g.p[0].hp = 420; };
 const SKILL = [
   [ // Pythagoras
@@ -129,7 +130,9 @@ const SKILL = [
     { id: 'u', what: `Ba thiên thể ở ba đỉnh tam giác đều đập lần lượt, mỗi cái ${L.u.d}, rồi tam giác sập vào tâm, ${L.u.dEnd}.`, use: 'Hất họ lên bằng ↓E rồi gọi ngay là chắc trúng. Gọi suông thì họ còn lướt ra kịp.', tip: 'Gọi chiêu cuối cho tam giác sập trúng', at: { gap: 2 }, n: 1, ok: (x) => x.dmg.dU >= L.u.dEnd },
   ],
   [ // Wang Đạt
-    { id: 'pas', keys: ['S1W', 'S1W', 'S1W'], how: 'Nội tại, không có nút riêng. Cứ ba chiêu thì chiêu thứ ba sai đề.', what: `Cứ ${Z.wrong} chiêu thì một chiêu sai đề và chạy ngược, dấu ? hiện trên đầu để báo trước. Trúng chiêu Hình của Pythagoras, Euler, Gauss thì khựng lại; trúng lần thứ ${Z.fear.max} là thuộc bài, lượt sai đổi thành chép chiêu Hình đó.`, use: 'Thấy dấu ? thì tung chiêu nào cho qua lượt, rồi hẵng dùng chiêu cần.', tip: 'Tung Chiêu 1 ba lần, lần thứ ba sẽ bay ngược', at: { gap: 6 }, n: 1, ok: (x) => got(x, EV.WDT, 0, 11) },
+    { id: 'pas', keys: ['S1W', 'S1W', 'S1W'], how: 'Nội tại, không có nút riêng. Cứ ba chiêu thì chiêu thứ ba sai đề.', what: `Cứ ${Z.wrong} chiêu thì một chiêu sai đề và chạy ngược, dấu ? hiện trên đầu để báo trước.`, use: 'Thấy dấu ? thì tung chiêu nào cho qua lượt, rồi hẵng dùng chiêu cần.', tip: 'Tung Chiêu 1 ba lần, lần thứ ba sẽ bay ngược', at: { gap: 6 }, n: 1, ok: (x) => got(x, EV.WDT, 0, 11), sc: { in: [[0, 3, 0, B.S1W], [60, 3, 0, B.S1W], [120, 3, 0, B.S1W]], len: 210, gap: 5 } },
+    { id: 'hinh', k: -1, t: 'Thôi chết, hình!', s: 'Nội tại', keys: ['B'], how: 'Không có nút riêng. Cứ đứng gần cho đối thủ ra chiêu hình.', what: `Đối thủ ra chiêu hình cách dưới ${Z.fear.near / 1200} ô là thầy kêu “Thôi chết, hình!”, trúng thì khựng lâu hơn. Đủ ${Z.fear.max} lần thì thuộc, cả trận hết sợ và có thêm Chiêu 4.`, use: 'Chỉ Pythagoras, Euler và Gauss có chiêu hình. Đỡ được vẫn tính một lần, nên cứ đứng gần mà giữ nút lùi.', tip: `Để đối thủ ra chiêu hình ${Z.fear.max} lần`, at: { gap: 3 }, foe: strike([[0, 3, B.S1W]], 3, { rest: 30 }), stay: 1, n: 1, ok: (x) => got(x, EV.WDT, 0, 7), sc: { in: [[10, 3, 1, B.S1W], [110, 3, 1, B.S1W], [210, 3, 1, B.S1W]], len: 320, gap: 3 } },
+    { id: 's4', k: -1, t: 'Chiêu hình đã thuộc', s: 'Chiêu 4', keys: ['S4'], how: 'Nút Chiêu 4 chỉ hiện ra khi đã thuộc hình.', what: `Tung lại đúng chiêu hình vừa thuộc, màu của thầy. Mỗi ${s(Z.chep.cd)} dùng được một lần.`, use: 'Bay ngang khá nhanh, nối được sau đòn E. Mỗi đối thủ cho một hình khác nhau.', tip: 'Tung Chiêu 4 trúng đối thủ', at: { gap: 4, pre: THUOC }, n: 2, ok: (x) => x.dmg.d2 > 0, sc: { in: [[6, 3, 0, B.S4]], len: 120, gap: 4, pre: THUOC } },
     { id: 's1W', what: `Phóng mũi tên ⇒, ${Z.s1.d}. Trúng thì dán chữ ez trong ${s(Z.s1.ez)}: đòn kế tiếp của bạn đau thêm ${Z.s1.up}%.`, use: 'Trượt thì chữ ez dính ngược vào bạn, nên chỉ phóng khi chắc trúng.', tip: 'Phóng trúng từ xa', at: { gap: 5 }, n: 2, ok: hit(1, 0), miss: 'Trượt rồi, chữ ez dính vào mình.' },
     { id: 's1E', what: `Lao theo mũi tên ${(Z.s1.lE / 1200).toString().replace('.', ',')} ô, ${Z.s1.dE}, rồi dán chữ ez.`, use: 'Vào gần rồi đánh W W E ngay: đòn W đầu tiên ăn luôn phần đau thêm.', tip: 'Lao trúng đối thủ', at: { gap: 3 }, n: 2, ok: hit(1, 1), miss: 'Xa quá. Cách chừng 4 ô đổ lại là tới.' },
     { id: 's2W', what: `Đặt một tờ đề trên sàn cách 3 ô. Ai dẫm phải mất ${Z.s2.d} và đứng giải ${s(Z.s2.hold)}.`, use: 'Đặt ngay dưới chân họ, họ đứng giải thì mình vào đánh.', tip: 'Cho đối thủ dẫm phải đề', at: { gap: 1.6 }, foe: { t: 'come' }, n: 1, ok: hit(2, 0) },
@@ -161,7 +164,7 @@ const VER = ['bản W', 'bản E'];
 function full(c) {
   const I = INFO[c], Q = DEMO[c], L = BASICS.map((b) => ({ ...b, key: 'b.' + b.id, grp: 0 }));
   for (const q of SKILL[c]) {
-    const k = q.id === 'pas' ? -1 : q.id === 'u' ? 3 : +q.id[1] - 1, v = q.id[2] === 'E' ? 1 : 0, m = k < 0 ? I.pas : I.mv[k], x = k >= 0 && k < 3 ? (v ? m.e : m.w)[0] : '';
+    const k = q.k ?? (q.id === 'pas' ? -1 : q.id === 'u' ? 3 : +q.id[1] - 1), v = q.id[2] === 'E' ? 1 : 0, m = k < 0 ? I.pas : I.mv[k], x = k >= 0 && k < 3 ? (v ? m.e : m.w)[0] : '';
     const demo = q.sc || (k < 0 ? Q.pas() : k === 3 ? Q.u : Q['s' + (k + 1)][v]);
     L.push({ t: k < 0 || k === 3 ? m.n : x || m.n, s: k < 0 ? 'Nội tại' : k === 3 ? 'Chiêu cuối' : `Chiêu ${k + 1}, ${VER[v]}`, keys: k === 3 ? ['ULT'] : [`S${k + 1}${VER[v][4]}`], stay: 0, ...q, k, v, fk: m.fk, cd: q.cd, demo, key: `${c}.${q.id}`, grp: 1, en: k === 3 || !!demo.en });
   }

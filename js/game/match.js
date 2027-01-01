@@ -1,7 +1,7 @@
 // Một trận đấu: đọc nút bấm, chạy luật đúng 60 khung mỗi giây, đưa trạng thái cho phần hình và phần tiếng.
 import { newMatch, step } from '../core/sim.js';
 import { newState, packState, unpackState, STATE_LEN } from '../core/state.js';
-import { B, S, M, PH, EV, K, HB, HH } from '../core/const.js';
+import { B, S, M, PH, EV, K, HB, HH, CELL } from '../core/const.js';
 import { CH, UNI, SV } from '../core/data.js';
 import { COL } from '../gfx/gl.js';
 import { Brain } from '../ai/brain.js';
@@ -34,7 +34,7 @@ export class Match {
     if (this.net) this.bg();
     const sc = this.sc, o = this.o; sc.load(o.c[0], o.c[1], o.stage); sc.hud.names = o.names || null; sc.hud.you = o.you ?? -1; sc.hud.hide = 0; sc.hud.keys = this.labels(); this.app.snd.music('stage' + o.stage); this.run = 1; this.last = 0; this.raf = requestAnimationFrame(this.loop); this.app.input.layouts = this.ctl.filter((c) => c.t === 'me' && c.keys).map((c) => c.keys); this.app.input.on = 1; this.app.input.clear();
   }
-  labels() { if (this.app.isTouch) return null; const L = this.ctl.map((c) => { if (c.t !== 'me' || !c.keys) return null; const m = this.app.set.keys[c.keys]; return [keyName(m.S1), keyName(m.S2), keyName(m.S3)]; }); return L[0] || L[1] ? L : null; }
+  labels() { if (this.app.isTouch) return null; const L = this.ctl.map((c) => { if (c.t !== 'me' || !c.keys) return null; const m = this.app.set.keys[c.keys]; return [keyName(m.S1), keyName(m.S2), keyName(m.S3), keyName(m.S4)]; }); return L[0] || L[1] ? L : null; }
   stop() { this.run = 0; if (this.offBg) this.offBg(); cancelAnimationFrame(this.raf); this.br.forEach((b) => b && b.stop()); this.app.input.on = 0; if (this.net) this.net.close && this.net.close(); }
   again(o = {}) { this.br.forEach((b) => b && b.stop()); Object.assign(this.o, o); if (!o.seed) this.o.seed = 0; if (this.o.rd && this.o.pool) Object.assign(this.o, boc(this.o.sel, this.o.pool)); this.make(); this.sc.load(this.o.c[0], this.o.c[1], this.o.stage); this.paused = 0; this.app.input.on = 1; this.app.input.clear(); this.app.snd.music('stage' + this.o.stage); }
   pause(v) { this.paused = v ? 1 : 0; this.app.input.on = v ? 0 : 1; this.app.input.clear(); this.app.touch.release(); this.app.snd.duck(v ? 0.35 : 1); }
@@ -53,6 +53,8 @@ export class Match {
   dummy(i) {
     if (this.train.dummy === 'ai') { const L = this.train.level | 0; let b = this.br[i]; if (!b || b.lv !== L) { if (b) b.stop(); b = this.br[i] = new Brain(i, L, this.seed + i * 7 + 1); b.lv = L; } return b.input(this.g); } if (this.br[i]) { this.br[i].stop(); this.br[i] = null; }
     const t = this.train, g = this.g, p = g.p[i], o = g.p[1 - i], bk = o.x > p.x ? B.L : B.R, m = t.dummy; if (m === 'jump') return p.st === S.IDLE && g.f % 8 < 4 ? B.U : 0; const hit = p.st === S.HSTUN || p.st === S.AIRHIT || p.st === S.BSTUN || p.st === S.DOWN || p.st === S.RISE || p.st === S.HOLD; if (hit) this.dum.t = 45; else if (this.dum.t > 0) this.dum.t--;
+    if (m === 'hinh') { // ra chiêu hình lúc đứng gần, để tập nội tại của Wang Đạt
+      const q = { 0: B.S1W, 1: B.S2W, 2: B.S2W }[p.ch], gap = Math.abs(o.x - p.x) - 2 * HB; if (!q || p.st !== S.IDLE && p.st !== S.WALK) { this.dum.h = 50; return 0; } if (gap > 4 * CELL) return bk ^ 3; this.dum.h = (this.dum.h ?? 50) - 1; if (this.dum.h > 0) return 0; if (this.dum.h < -3) this.dum.h = 80; return q; }
     if (m === 'block' || (m === 'after' && this.dum.t > 0)) return hit ? bk : guard(g, i);
     if (m === 'hitback' && this.dum.t > 0 && (p.st === S.IDLE || p.st === S.WALK)) { this.dum.t = 0; return B.E; } return 0;
   }

@@ -173,11 +173,11 @@ export class Sfx {
   // Wang Đạt: gõ phím, dán giấy, và giọng thầy
   wang(g, e, P) {
     const s = this.s, now = s.c.currentTime; switch (e.a) {
-      case 1: this.ping(988, 0.22, P); this.slap(1600, 0.05, 0.3, P); if (!e.b) s.clip('wez', { g: 0.9, pan: P, rev: 0.12 }); else this.arp('reed', [330, 262], 0.1, 0.16, P, { d: 0.14 }); break;
+      case 1: this.ping(988, 0.22, P); this.slap(1600, 0.05, 0.3, P); if (!e.b) s.clip('wez', { g: 1.2, pan: P, rev: 0.12 }); else this.arp('reed', [330, 262], 0.1, 0.16, P, { d: 0.14 }); break;
       case 2: this.arp('bell', [988, 1318, 1568], 0.03, 0.26, P); this.slap(1100, 0.07, 0.4, P); this.boomy(0.4, P); break;
       case 3: this.paper(0.24, 0.12, P); break;
-      case 4: this.paper(0.3, 0.2, P); this.arp('reed', [392, 370, 349], 0.09, 0.15, P, { d: 0.12 }); break;
-      case 5: this.arp('lyre', [523, 784, 523, 784], 0.05, 0.28, P); this.whoosh(500, 2600, 0.2, 0.4, P); if (e.b) { this.whoosh(2600, 500, 0.24, 0.5, P); this.boomy(0.4, P); } break;
+      case 4: this.paper(0.3, 0.2, P); s.clip('wde', { g: 1, pan: P, rev: 0.12 }); s.drum('school', { t: now + 0.84, g: 0.9, rate: 0.6, pan: P }); s.tone({ t: now + 0.84, f: 150, f1: 48, d: 0.24, g: 0.5 }); break;
+      case 5: this.arp('lyre', [523, 784, 523, 784], 0.05, 0.28, P); this.whoosh(500, 2600, 0.2, 0.4, P); if (e.b) { this.whoosh(2600, 500, 0.24, 0.5, P); this.boomy(0.4, P); } s.clip('wlai', { g: 1, pan: P, rev: 0.12 }); break;
       case 6: s.clip('wchet', { g: 1, pan: P, rev: 0.1 }); s.clip('whinh', { t: now + 0.48, g: 1.15, pan: P, rev: 0.35 }); break;
       case 7: s.clip('wchet', { g: 1, pan: P, rev: 0.1 }); s.clip('wthuoc', { t: now + 0.6, g: 1.1, pan: P, rev: 0.2 }); this.arp('bell', [523, 659, 784, 1046], 0.06, 0.24, P); break;
       case 8: this.boomy(0.7 + e.b * 0.1, P); this.thump(170 - e.b * 24, 36, 0.3, 0.85, P); s.drum('wood', { g: 0.5, rate: 0.55, pan: P }); this.paper(0.3, 0.16, P); break;
