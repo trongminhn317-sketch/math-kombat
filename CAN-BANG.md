@@ -281,3 +281,5 @@ Theo ý chủ game: thuộc mấy chiêu hình thì có bấy nhiêu nút riêng
 Chiêu 2 không còn nằm trong lượt "ba chiêu một lần sai đề" nữa mà bốc thăm riêng, 25% sai.
 
 1.34.1: hình của đề ai chế trước đó lần nào cũng đóng dấu SAI ĐỀ dù luật tính là đúng. Nay đề đúng in đề giải được và đóng dấu ĐÚNG ĐỀ.
+
+1.35.0: dựng lại cắt cảnh chiêu cuối của Wang Đạt thành năm cảnh. Chỉ đổi hình và tiếng; độ dài, sát thương giữ nguyên.
