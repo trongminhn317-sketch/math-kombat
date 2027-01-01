@@ -210,3 +210,4 @@ input[type=text] { user-select:text; -webkit-user-select:text; border:0; border-
 .boqua { position:absolute; z-index:60; right:calc(var(--sr) + 1.1rem); top:calc(var(--st) + 4.2rem); padding:.5rem 1.1rem; min-height:2.7rem; font-size:1.05rem; font-weight:800; color:#fff; background:#12141ccc; border:0; border-radius:.45rem; box-shadow:0 0 0 .12rem #ffffffb0; cursor:pointer; touch-action:none }
 .boqua:active { transform:translateY(1px) }
 .catc .trn > :not(.trb, .trp) { visibility:hidden }
+.card.st .kins { display:grid; place-items:center; flex:1 1 0; min-height:0; width:100%; border-radius:.25rem; font:900 3rem system-ui,sans-serif; color:#ffd23f; background:#12141c } .card.st.bian small { color:#c9cbd3 }

@@ -286,3 +286,5 @@ Chiêu 2 không còn nằm trong lượt "ba chiêu một lần sai đề" nữa
 
 1.35.1: đổi ván hay rời trận thì tiếng còn dở của ván cũ tắt theo (luyện tập, Quỹ Tích, Sổ định lý). Chiêu cuối của Wang Đạt rơi khối chữ nổi và con dấu thay cho bảng giấy; tầm trúng, sát thương giữ nguyên.
 Luyện tập có nút Bỏ qua lúc cắt cảnh; đấu thật thì không.
+
+1.35.2: sàn Quán net khóa cùng Wang Đạt (ô ?????), ngẫu nhiên và Vượt ải không rơi vào; mở khi chủ nó mở.

@@ -15,7 +15,7 @@ void ACT;
 
 // Số nhân vật lấy thẳng từ dữ liệu: thêm người mới vào CH và INFO là mọi màn hình tự có thêm người đó
 export { DUCK };
-export const NCH = INFO.length, ALL = INFO.map((_, i) => i), SEC = { open: 0 }, WD = 8, khoa = (v) => v === WD && !(AD.on && AD.mo), /* Wang Đạt đang khóa: chỉ máy đã đăng nhập admin mới chọn được */ mo = (v) => (khoa(v) ? 0 : v), list = () => ALL.filter((i) => i !== DUCK && !khoa(i)), full = () => (SEC.open ? [...list(), DUCK] : list()), anyC = () => Math.floor(Math.random() * list().length), anyS = () => Math.floor(Math.random() * STAGE_INFO.length);
+export const NCH = INFO.length, ALL = INFO.map((_, i) => i), SEC = { open: 0 }, WD = 8, khoa = (v) => v === WD && !(AD.on && AD.mo), /* Wang Đạt đang khóa: chỉ máy đã đăng nhập admin mới chọn được */ mo = (v) => (khoa(v) ? 0 : v), list = () => ALL.filter((i) => i !== DUCK && !khoa(i)), full = () => (SEC.open ? [...list(), DUCK] : list()), anyC = () => Math.floor(Math.random() * list().length), WDS = 7, khoaS = (i) => i === WDS && khoa(WD), /* sàn của Wang Đạt khóa cùng với chủ nó */ sans = () => STAGE_INFO.map((_, i) => i).filter((i) => !khoaS(i)), anyS = () => { const L = sans(); return L[Math.floor(Math.random() * L.length)]; };
 export const PICK = [['S1E'], ['S2W'], ['E'], ['W', 'W2', 'E'], ['S1W'], ['S1W'], ['S3W'], ['S1W'], ['S1W']];   // động tác khi vừa được chọn
 const SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười', 'mười một', 'mười hai']; export const chu = (n) => SO[n] || String(n), Chu = (n) => chu(n)[0].toUpperCase() + chu(n).slice(1);
 

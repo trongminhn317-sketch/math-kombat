@@ -3,7 +3,7 @@ import { boc } from '../core/rut.js';
 import { IOS } from '../audio/sound.js';
 import { h, btn, clamp } from './dom.js';
 import { vuot } from './vuot.js';
-import { DUCK, Stand, Cast, bars, seg, toggle, slider, face, fm, moveIcon, moveCard, thCard, vars, keycap, FMK, NCH, list as roster, mam, ALL, SEC, hid, HV, nameOf, look, PICK, anyC, anyS, chu, Chu, khoa, mo, WD } from './parts.js';
+import { DUCK, Stand, Cast, bars, seg, toggle, slider, face, fm, moveIcon, moveCard, thCard, vars, keycap, FMK, NCH, list as roster, mam, ALL, SEC, hid, HV, nameOf, look, PICK, anyC, anyS, chu, Chu, khoa, mo, WD, khoaS } from './parts.js';
 import { INFO, STAGE_INFO } from '../data/info.js';
 import { PAL } from '../gfx/c2d.js';
 import { keyName } from '../game/input.js';
@@ -69,9 +69,10 @@ function moves(app, ch, at = -1) { const e = h('div.mvs', null, h('h3', null, IN
 export function basics(app, ch, lay = 'solo') { const I = INFO[ch], K = (k) => keycap(app, k, lay), r = (k, t) => h('li', null, k, ' ', t); return h('ul.basic', { style: vars(ch) }, r(K('W'), I.W), r(K('E'), I.E), r([K('D'), ' + ', K('E')], I.D), r([K('U'), ' rồi ', K('E')], I.air), r(app.isTouch ? K('DASH') : [K('R'), K('R')], I.dash)); }
 
 // ---------- chọn sàn ----------
+const KHS = 'Sàn này đang khóa.';
 export function stage(app, q) {
-  const set = app.set; let s = q.s ?? 0; const cards = STAGE_INFO.map((I, i) => h('button.card.st', { type: 'button', 'data-mute': 1, on: { click: () => { if (s === i) go(); else { s = i; app.snd.ui('pick'); paint(); } } } }, h('img', { src: `img/stage${i}.webp`, alt: '', draggable: 'false' }), h('b', null, I.n), h('small', null, I.sub))), band = vuot(app, cards, { cls: 'stages', key: 1, pick: (i) => { s = i; app.snd.ui('pick'); paint(); } }); const info = h('div.sti', null, STAGE_INFO.map((I) => h('div', null, h('b', null, I.ev), h('p', null, I.t()), h('p.y', null, h('b', null, 'Ý toán: '), I.w), I.v ? h('p.y', null, h('b', null, 'Chuyện vui: '), I.v) : null))); const paint = () => { cards.forEach((c, i) => c.classList.toggle('on', i === s)); band.go(s, band.at < 0); [...info.children].forEach((e, i) => e.classList.toggle('on', i === s)); info.classList.toggle('off', !set.live); };
-  const go = () => { q.s = s; (q.mode === 'two' ? startTwo : startAI)(app, q.sel.slice(), s); }; const rnd = btn('Sàn ngẫu nhiên', () => { s = anyS(); paint(); app.snd.ui('pick'); }, '', { 'data-mute': 1 });
+  const set = app.set; let s = khoaS(q.s) ? 0 : q.s ?? 0; const cards = STAGE_INFO.map((I, i) => h(khoaS(i) ? 'button.card.st.bian' : 'button.card.st', { type: 'button', 'data-mute': 1, on: { click: () => { if (s === i) go(); else { s = i; app.snd.ui('pick'); paint(); } } } }, khoaS(i) ? h('span.kins', null, '?') : h('img', { src: `img/stage${i}.webp`, alt: '', draggable: 'false' }), h('b', null, khoaS(i) ? '?????' : I.n), h('small', null, khoaS(i) ? 'Đang khóa' : I.sub))), band = vuot(app, cards, { cls: 'stages', key: 1, pick: (i) => { s = i; app.snd.ui('pick'); paint(); } }); const info = h('div.sti', null, STAGE_INFO.map((I, i) => khoaS(i) ? h('div', null, h('b', null, '?????'), h('p', null, KHS)) : h('div', null, h('b', null, I.ev), h('p', null, I.t()), h('p.y', null, h('b', null, 'Ý toán: '), I.w), I.v ? h('p.y', null, h('b', null, 'Chuyện vui: '), I.v) : null))); const paint = () => { cards.forEach((c, i) => c.classList.toggle('on', i === s)); band.go(s, band.at < 0); [...info.children].forEach((e, i) => e.classList.toggle('on', i === s)); info.classList.toggle('off', !set.live); };
+  const go = () => { if (khoaS(s)) { app.snd.ui('tick'); app.toast(KHS); return; } q.s = s; (q.mode === 'two' ? startTwo : startAI)(app, q.sel.slice(), s); }; const rnd = btn('Sàn ngẫu nhiên', () => { s = anyS(); paint(); app.snd.ui('pick'); }, '', { 'data-mute': 1 });
   const el = h('section', null, top(app, 'Chọn sàn đấu'), band.el, info, h('footer', null, toggle('Bản đồ sống', set.live, (v) => { set.live = v; app.save(); paint(); }), h('div.lab', null, h('span', null, 'Thắng trước'), seg([[1, '1 hiệp'], [2, '2 hiệp'], [3, '3 hiệp'], [VOHAN, 'Vô hạn']], set.wins, (v) => { set.wins = v; app.save(); })), h('div.sp'), rnd, btn('VÀO TRẬN', go, 'main def big'))); paint(); return { el, a: 0.1, enter: () => el.querySelector('.def').focus({ preventScroll: true }) };
 }
 
